@@ -1,0 +1,205 @@
+\documentclass[tikz,border=4mm]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{shapes.multipart,shapes.geometric,calc}
+
+\tikzset{
+  classbox/.style={
+    rectangle split,
+    rectangle split parts=3,
+    rectangle split draw splits=true,
+    rectangle split part align={center,left,left},
+    draw=black,
+    line width=0.45pt,
+    fill=white,
+    text width=3.75cm,
+    minimum width=3.9cm,
+    inner sep=3pt,
+    font=\scriptsize,
+    align=left
+  },
+  relation/.style={draw=black,line width=0.45pt},
+  mult/.style={font=\tiny,fill=white,inner sep=1pt}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[classbox] (KHU_VUC) at (0,0) {
+  \textbf{\texttt{KHU\_\hspace{0pt}VUC}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}khu\_\hspace{0pt}vuc}\\
+  \texttt{+str ten\_\hspace{0pt}khu\_\hspace{0pt}vuc}\\
+  \texttt{+Optional[str] mo\_\hspace{0pt}ta}\\
+  \texttt{+str trang\_\hspace{0pt}thai}
+  \nodepart{third}
+};
+\node[classbox] (BAN) at (4.6,0) {
+  \textbf{\texttt{BAN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}ban}\\
+  \texttt{+str ma\_\hspace{0pt}khu\_\hspace{0pt}vuc}\\
+  \texttt{+str ten\_\hspace{0pt}ban}\\
+  \texttt{+int suc\_\hspace{0pt}chua}\\
+  \texttt{+str trang\_\hspace{0pt}thai}\\
+  \texttt{+Optional[str] ghi\_\hspace{0pt}chu}
+  \nodepart{third}
+  \texttt{+co\_\hspace{0pt}the\_\hspace{0pt}phuc\_\hspace{0pt}vu() : bool}
+};
+\node[classbox] (CHI_TIET_DAT_BAN) at (9.2,0) {
+  \textbf{\texttt{CHI\_\hspace{0pt}TIET\_\hspace{0pt}DAT\_\hspace{0pt}BAN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}chi\_\hspace{0pt}tiet\_\hspace{0pt}dat}\\
+  \texttt{+str ma\_\hspace{0pt}dat\_\hspace{0pt}ban}\\
+  \texttt{+str ma\_\hspace{0pt}ban}\\
+  \texttt{+Optional[str] ghi\_\hspace{0pt}chu}
+  \nodepart{third}
+};
+\node[classbox] (PHIEU_DAT_BAN) at (13.8,0) {
+  \textbf{\texttt{PHIEU\_\hspace{0pt}DAT\_\hspace{0pt}BAN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}dat\_\hspace{0pt}ban}\\
+  \texttt{+str ten\_\hspace{0pt}nguoi\_\hspace{0pt}dat}\\
+  \texttt{+str so\_\hspace{0pt}dien\_\hspace{0pt}thoai}\\
+  \texttt{+int so\_\hspace{0pt}luong\_\hspace{0pt}khach}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}den}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}ket\_\hspace{0pt}thuc\_\hspace{0pt}du\_\hspace{0pt}kien}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}tao}\\
+  \texttt{+str trang\_\hspace{0pt}thai}\\
+  \texttt{+Optional[str] yeu\_\hspace{0pt}cau\_\hspace{0pt}dac\_\hspace{0pt}biet}\\
+  \texttt{+Optional[str] ghi\_\hspace{0pt}chu}
+  \nodepart{third}
+  \texttt{+kiem\_\hspace{0pt}tra\_\hspace{0pt}khoang\_\hspace{0pt}thoi\_\hspace{0pt}gian() : bool}
+};
+\node[classbox] (PHIEN_PHUC_VU) at (18.4,0) {
+  \textbf{\texttt{PHIEN\_\hspace{0pt}PHUC\_\hspace{0pt}VU}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}phien}\\
+  \texttt{+Optional[str] ma\_\hspace{0pt}dat\_\hspace{0pt}ban}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}bat\_\hspace{0pt}dau}\\
+  \texttt{+Optional[datetime] thoi\_\hspace{0pt}gian\_\hspace{0pt}ket\_\hspace{0pt}thuc}\\
+  \texttt{+int so\_\hspace{0pt}luong\_\hspace{0pt}khach}\\
+  \texttt{+str trang\_\hspace{0pt}thai}\\
+  \texttt{+Optional[str] ghi\_\hspace{0pt}chu}
+  \nodepart{third}
+  \texttt{+dang\_\hspace{0pt}mo() : bool}
+};
+\node[classbox] (PHAN_BO_BAN) at (23.0,0) {
+  \textbf{\texttt{PHAN\_\hspace{0pt}BO\_\hspace{0pt}BAN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}phan\_\hspace{0pt}bo}\\
+  \texttt{+str ma\_\hspace{0pt}phien}\\
+  \texttt{+str ma\_\hspace{0pt}ban}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}bat\_\hspace{0pt}dau}\\
+  \texttt{+Optional[datetime] thoi\_\hspace{0pt}gian\_\hspace{0pt}ket\_\hspace{0pt}thuc}\\
+  \texttt{+Optional[str] ly\_\hspace{0pt}do\_\hspace{0pt}ket\_\hspace{0pt}thuc}
+  \nodepart{third}
+  \texttt{+dang\_\hspace{0pt}hieu\_\hspace{0pt}luc() : bool}
+};
+
+\node[classbox] (NHAN_VIEN) at (0,-6.6) {
+  \textbf{\texttt{NHAN\_\hspace{0pt}VIEN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}nhan\_\hspace{0pt}vien}\\
+  \texttt{+str ho\_\hspace{0pt}ten}\\
+  \texttt{+Optional[str] so\_\hspace{0pt}dien\_\hspace{0pt}thoai}\\
+  \texttt{+str vai\_\hspace{0pt}tro}\\
+  \texttt{+str trang\_\hspace{0pt}thai}\\
+  \texttt{+str ten\_\hspace{0pt}dang\_\hspace{0pt}nhap}\\
+  \texttt{+str mat\_\hspace{0pt}khau\_\hspace{0pt}hash}
+  \nodepart{third}
+  \texttt{+dang\_\hspace{0pt}lam\_\hspace{0pt}viec() : bool}
+};
+\node[classbox] (PHAN_CONG_PHUC_VU) at (4.6,-6.6) {
+  \textbf{\texttt{PHAN\_\hspace{0pt}CONG\_\hspace{0pt}PHUC\_\hspace{0pt}VU}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}phan\_\hspace{0pt}cong}\\
+  \texttt{+str ma\_\hspace{0pt}nhan\_\hspace{0pt}vien}\\
+  \texttt{+str ma\_\hspace{0pt}phien}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}bat\_\hspace{0pt}dau}\\
+  \texttt{+Optional[datetime] thoi\_\hspace{0pt}gian\_\hspace{0pt}ket\_\hspace{0pt}thuc}\\
+  \texttt{+str vai\_\hspace{0pt}tro\_\hspace{0pt}phuc\_\hspace{0pt}vu}\\
+  \texttt{+str trang\_\hspace{0pt}thai}
+  \nodepart{third}
+};
+\node[classbox] (CHI_TIET_NHOM_GOP) at (9.2,-6.6) {
+  \textbf{\texttt{CHI\_\hspace{0pt}TIET\_\hspace{0pt}NHOM\_\hspace{0pt}GOP}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}chi\_\hspace{0pt}tiet\_\hspace{0pt}nhom}\\
+  \texttt{+str ma\_\hspace{0pt}nhom\_\hspace{0pt}gop}\\
+  \texttt{+str ma\_\hspace{0pt}phien}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}tham\_\hspace{0pt}gia}\\
+  \texttt{+Optional[datetime] thoi\_\hspace{0pt}gian\_\hspace{0pt}roi}\\
+  \texttt{+Optional[str] vai\_\hspace{0pt}tro\_\hspace{0pt}trong\_\hspace{0pt}nhom}
+  \nodepart{third}
+};
+\node[classbox] (NHOM_GOP_PHIEN) at (13.8,-6.6) {
+  \textbf{\texttt{NHOM\_\hspace{0pt}GOP\_\hspace{0pt}PHIEN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}nhom\_\hspace{0pt}gop}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}tao}\\
+  \texttt{+Optional[datetime] thoi\_\hspace{0pt}gian\_\hspace{0pt}ket\_\hspace{0pt}thuc}\\
+  \texttt{+str trang\_\hspace{0pt}thai}\\
+  \texttt{+Optional[str] ghi\_\hspace{0pt}chu}
+  \nodepart{third}
+};
+\node[classbox] (SU_KIEN_TACH_PHIEN) at (18.4,-6.6) {
+  \textbf{\texttt{SU\_\hspace{0pt}KIEN\_\hspace{0pt}TACH\_\hspace{0pt}PHIEN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}su\_\hspace{0pt}kien}\\
+  \texttt{+str ma\_\hspace{0pt}phien\_\hspace{0pt}goc}\\
+  \texttt{+datetime thoi\_\hspace{0pt}gian\_\hspace{0pt}tach}\\
+  \texttt{+int so\_\hspace{0pt}khach\_\hspace{0pt}truoc\_\hspace{0pt}tach}\\
+  \texttt{+int so\_\hspace{0pt}khach\_\hspace{0pt}con\_\hspace{0pt}lai}\\
+  \texttt{+Optional[str] ly\_\hspace{0pt}do\_\hspace{0pt}tach}\\
+  \texttt{+Optional[str] ghi\_\hspace{0pt}chu}
+  \nodepart{third}
+};
+\node[classbox] (CHI_TIET_TACH_PHIEN) at (23.0,-6.6) {
+  \textbf{\texttt{CHI\_\hspace{0pt}TIET\_\hspace{0pt}TACH\_\hspace{0pt}PHIEN}}
+  \nodepart{second}
+  \texttt{+str ma\_\hspace{0pt}chi\_\hspace{0pt}tiet\_\hspace{0pt}tach}\\
+  \texttt{+str ma\_\hspace{0pt}su\_\hspace{0pt}kien}\\
+  \texttt{+str ma\_\hspace{0pt}phien\_\hspace{0pt}moi}\\
+  \texttt{+int so\_\hspace{0pt}khach\_\hspace{0pt}tach}\\
+  \texttt{+Optional[str] ghi\_\hspace{0pt}chu}
+  \nodepart{third}
+};
+
+\draw[relation] (KHU_VUC.east) -- (BAN.west)
+  node[pos=0.15,above,mult]{1} node[pos=0.85,above,mult]{0..*};
+\node[diamond,draw,fill=black,inner sep=1.4pt] at ($(KHU_VUC.east)!0.08!(BAN.west)$) {};
+
+\draw[relation] (BAN.east) -- (CHI_TIET_DAT_BAN.west)
+  node[pos=0.15,above,mult]{1} node[pos=0.85,above,mult]{0..*};
+\draw[relation] (PHIEU_DAT_BAN.west) -- (CHI_TIET_DAT_BAN.east)
+  node[pos=0.15,above,mult]{1} node[pos=0.85,above,mult]{1..*};
+\node[diamond,draw,fill=black,inner sep=1.4pt] at ($(PHIEU_DAT_BAN.west)!0.08!(CHI_TIET_DAT_BAN.east)$) {};
+\draw[relation] (PHIEU_DAT_BAN.east) -- (PHIEN_PHUC_VU.west)
+  node[pos=0.15,above,mult]{0..1} node[pos=0.85,above,mult]{0..*};
+\draw[relation] (PHIEN_PHUC_VU.east) -- (PHAN_BO_BAN.west)
+  node[pos=0.15,above,mult]{1} node[pos=0.85,above,mult]{1..*};
+\node[diamond,draw,fill=black,inner sep=1.4pt] at ($(PHIEN_PHUC_VU.east)!0.08!(PHAN_BO_BAN.west)$) {};
+
+\draw[relation] (BAN.north) -- ++(0,0.9) -| (PHAN_BO_BAN.north)
+  node[pos=0.02,above,mult]{1} node[pos=0.98,above,mult]{0..*};
+\draw[relation] (NHAN_VIEN.east) -- (PHAN_CONG_PHUC_VU.west)
+  node[pos=0.15,above,mult]{1} node[pos=0.85,above,mult]{0..*};
+\draw[relation] (NHOM_GOP_PHIEN.west) -- (CHI_TIET_NHOM_GOP.east)
+  node[pos=0.15,above,mult]{1} node[pos=0.85,above,mult]{2..*};
+\node[diamond,draw,fill=black,inner sep=1.4pt] at ($(NHOM_GOP_PHIEN.west)!0.08!(CHI_TIET_NHOM_GOP.east)$) {};
+
+\draw[relation] (PHIEN_PHUC_VU.south) -- ++(0,-0.7) -| (CHI_TIET_NHOM_GOP.north)
+  node[pos=0.12,left,mult]{1} node[pos=0.91,left,mult]{0..*};
+\draw[relation] (PHIEN_PHUC_VU.south) -- (SU_KIEN_TACH_PHIEN.north)
+  node[pos=0.15,left,mult]{1} node[pos=0.85,left,mult]{0..*};
+\draw[relation] (SU_KIEN_TACH_PHIEN.east) -- (CHI_TIET_TACH_PHIEN.west)
+  node[pos=0.15,above,mult]{1} node[pos=0.85,above,mult]{1..*};
+\node[diamond,draw,fill=black,inner sep=1.4pt] at ($(SU_KIEN_TACH_PHIEN.east)!0.08!(CHI_TIET_TACH_PHIEN.west)$) {};
+\draw[relation] (PHIEN_PHUC_VU.south east) -- ++(0.7,-0.7) -| (CHI_TIET_TACH_PHIEN.north)
+  node[pos=0.12,right,mult]{1} node[pos=0.91,right,mult]{0..1};
+\draw[relation] (PHIEN_PHUC_VU.south) -- ++(0,-1.2) -| (PHAN_CONG_PHUC_VU.north)
+  node[pos=0.08,left,mult]{1} node[pos=0.95,left,mult]{1..*};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,140 @@
+  % !TeX program = pdflatex
+\documentclass[a4paper,12pt,oneside,openany]{report}
+
+% Tiếng Việt và font chữ (pdfLaTeX)
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage[protrusion=false]{microtype}
+
+% Khổ giấy, bố cục in hai mặt, trang trắng giữa các chương
+\usepackage[left=3cm,right=2cm,top=2cm,bottom=2cm,includeheadfoot,headheight=16pt,headsep=10pt,footskip=23pt]{geometry}
+\usepackage{emptypage}
+\usepackage{indentfirst}
+\usepackage{setspace}
+\setstretch{1.1}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+
+% Hình, bảng, công thức, mã nguồn và sơ đồ
+\usepackage{graphicx,float,rotating}
+\usepackage{array,tabularx,xltabular,booktabs,multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{calc,shapes.geometric,arrows.meta,positioning}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm,algpseudocode}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=colon}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible,showstringspaces=false,numbers=left,numberstyle=\tiny,tabsize=4}
+
+% Tiêu đề chương, mục và mục con
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Large\centering}
+  {CHƯƠNG \thechapter:}{1ex}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\bfseries\Large\centering}{}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% Header/footer: số trang ở góc ngoài, trang mở chương đồng bộ
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\nouppercase{\leftmark}}
+\fancyfoot[LE,RO]{\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+\renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter. #1}{}}
+\fancypagestyle{plain}{%
+  \fancyhf{}\fancyfoot[LE,RO]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0.5pt}%
+}
+\fancypagestyle{appendixpage}{%
+  \fancyhf{}\fancyfoot[LE,RO]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% Liên kết, bookmark PDF và tệp con (hyperref gần cuối preamble)
+\usepackage[unicode,hidelinks,pdfpagelabels,plainpages=false]{hyperref}
+\usepackage{subfiles}
+\input{config}
+\hypersetup{pdftitle={Báo cáo Phân tích và thiết kế hệ thống},pdfauthor={\ReportGroup}}
+
+% Gợi ý cần thay thế trong bản nộp
+\newcommand{\todoText}[1]{\textit{\textcolor{gray}{[#1]}}}
+% Hình minh họa: tự tạo khung chờ nếu chưa có ảnh; thay file đúng tên để hiện ảnh.
+% Dùng \subfix để chạy được cả main.tex và từng tệp con.
+\newcommand{\reportfigure}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{\subfix{../figures/#1}}{%
+      \includegraphics[width=0.94\linewidth,height=0.57\textheight,keepaspectratio]{\subfix{../figures/#1}}%
+    }{%
+      \fbox{\parbox[c][3.4cm][c]{0.86\linewidth}{\centering\small\textit{Chèn hình: #2}\\[4pt]\texttt{\detokenize{#1}}}}%
+    }
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\subfile{frontmatter/cover}
+\cleardoublepage
+
+% Phần đầu: i, ii, iii...; trang bìa và trang trắng không hiện số.
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\subfile{frontmatter/loi_gioi_thieu}
+\cleardoublepage
+\begingroup
+  \setstretch{1}
+  \renewcommand{\contentsname}{MỤC LỤC}
+  \pdfbookmark[0]{MỤC LỤC}{toc}
+  \tableofcontents
+\endgroup
+\cleardoublepage
+\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC HÌNH VẼ}
+\listoffigures
+\cleardoublepage
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}
+\listoftables
+\cleardoublepage
+
+% Nội dung chính: 1, 2, 3...; các chương bắt đầu trang lẻ.
+\pagenumbering{arabic}
+\subfile{chapters/chuong01}
+\subfile{chapters/chuong02}
+\subfile{chapters/chuong03}
+\subfile{chapters/chuong04}
+\subfile{chapters/chuong05}
+\subfile{chapters/chuong06}
+\subfile{chapters/chuong07}
+\subfile{chapters/chuong08}
+\subfile{chapters/chuong09}
+\subfile{chapters/chuong10}
+
+% Tài liệu tham khảo (tùy yêu cầu của giảng viên, bỏ dấu % để sử dụng).
+% \subfile{frontmatter/tai_lieu_tham_khao}
+
+\subfile{chapters/phuluc}
+\end{document}

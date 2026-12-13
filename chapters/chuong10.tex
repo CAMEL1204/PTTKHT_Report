@@ -1,0 +1,37 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+% Khi biên dịch riêng, giữ đúng số chương.
+\ifSubfilesClassLoaded{\setcounter{chapter}{9}}{}
+\chapter{Kết luận}\label{chap:ket-luan}
+
+\section{Kết quả đạt được}
+
+Báo cáo đã hoàn thiện quá trình khảo sát, phân tích yêu cầu, thiết kế kiến trúc, cơ sở dữ liệu, luồng nghiệp vụ và giao diện cho hệ thống quản lý vận hành nhà hàng theo mô hình ứng dụng web đa vai trò. Các kết quả chính đạt được gồm:
+
+\begin{itemize}
+  \item \textbf{Bao phủ nghiệp vụ và phân quyền theo vai trò.} Hệ thống xác định rõ luồng xử lý cho năm nhóm người dùng gồm Phục vụ, Lễ tân, Quầy chế biến, Thu ngân và Quản lý, phủ các nghiệp vụ từ đặt bàn, mở phiên, gọi món, chế biến, thanh toán đến điều hành ca và báo cáo cuối ngày.
+  \item \textbf{Kiến trúc và mẫu thiết kế có đối chiếu mã nguồn.} Các thành phần cốt lõi được tổ chức tách bạch giữa giao diện, nghiệp vụ và truy xuất dữ liệu; việc áp dụng các mẫu như \emph{Observer} cho cập nhật sự kiện và \emph{Adapter} cho lớp kết nối cơ sở dữ liệu giúp giảm phụ thuộc và dễ mở rộng.
+  \item \textbf{Thiết kế giao diện bám sát ngữ cảnh sử dụng.} Giao diện duy trì hệ thống nhận diện thống nhất, hỗ trợ cả thao tác trên máy tính tại quầy và màn hình hẹp trên điện thoại theo \texttt{NFR04}, đồng thời gắn trực tiếp từng màn hình với các \emph{Use Case} và quy tắc nghiệp vụ liên quan.
+\end{itemize}
+
+\section{Hạn chế và đánh giá}
+
+Bên cạnh các hạng mục đã hoàn thiện trên bản thiết kế và bản triển khai hiện tại, quá trình rà soát và đối chiếu cho thấy một số hạn chế cần lưu ý:
+
+\begin{itemize}
+  \item \textbf{Còn tồn tại sai lệch quy tắc nghiệp vụ ở quầy chế biến.} Luồng chuyển trạng thái phiếu chế biến trên bản hiện tại vẫn còn trường hợp cho phép đi tắt sang \emph{Sẵn sàng} từ \emph{Đang chờ}, chưa tuân thủ trọn vẹn thứ tự trạng thái bắt buộc theo \texttt{BR19} và cần được tách bạch rõ với các ca kiểm thử như \texttt{NT12}.
+  \item \textbf{Mức độ kiểm chứng thực tế chưa toàn diện.} Một số tiêu chí về độ trễ phản hồi, số bước thao tác, xử lý giao dịch phức tạp (như thanh toán kết hợp, lỗi, hoàn tiền, đóng phiên trong \texttt{NT17}) và độ ổn định khi mất kết nối mới dừng ở mức xác định tiêu chí hoặc kiểm thử trên dữ liệu mẫu, chưa đo đạc đầy đủ trên hạ tầng và thiết bị vận hành thực tế.
+  \item \textbf{Phạm vi triển khai ở mức đồ án.} Hệ thống mới đáp ứng bộ nghiệp vụ cốt lõi của bài toán đặt ra, chưa tích hợp sâu các hệ thống bên ngoài như kế toán, hóa đơn điện tử hay quản lý chuỗi nhiều cơ sở quy mô lớn.
+\end{itemize}
+
+\section{Hướng phát triển}
+
+Để nâng cao độ tin cậy và khả năng áp dụng thực tế của hệ thống, nhóm đề xuất các hướng phát triển tiếp theo:
+
+\begin{itemize}
+  \item \textbf{Khắc phục triệt để các điểm chưa khớp quy tắc nghiệp vụ.} Rà soát và đồng bộ kiểm soát trạng thái phiếu chế biến ở cả giao diện và tầng dịch vụ theo \texttt{BR19}, bổ sung bộ kiểm thử tự động và kịch bản kiểm thử hồi quy cho các luồng quan trọng.
+  \item \textbf{Đánh giá hiệu năng và trải nghiệm trên thiết bị thực.} Tiến hành đo đạc thực tế độ trễ cập nhật trạng thái, khả năng chịu tải đồng thời và thao tác trên điện thoại của nhân viên phục vụ trong điều kiện mạng biến động.
+  \item \textbf{Mở rộng chức năng quản trị và tích hợp.} Bổ sung phân tích doanh thu, tồn kho chi tiết hơn cho vai trò Quản lý, hoàn thiện cơ chế sao lưu/phục hồi dữ liệu và chuẩn bị giao diện tích hợp với các dịch vụ thanh toán hoặc quản lý tài chính bên ngoài.
+\end{itemize}
+
+\end{document}

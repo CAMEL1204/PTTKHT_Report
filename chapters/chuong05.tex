@@ -1,0 +1,382 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+% Khi biên dịch riêng, giữ đúng số chương.
+\ifSubfilesClassLoaded{\setcounter{chapter}{4}}{}
+\chapter{Phân tích hướng đối tượng}\label{chap:phan-tich-doi-tuong}
+
+\section{Use Case}
+
+Từ đặc tả yêu cầu chức năng và phi chức năng ở Chương~3, hệ thống Web App chuẩn PWA chạy trên mạng LAN nội bộ của \textbf{Nhà hàng Bia hơi Bách Khoa} phục vụ \textbf{5 tác nhân (\textit{Actors})} tương ứng với 5 giá trị vai trò trên bảng \texttt{NHAN\_VIEN}. Mọi nhân viên đăng nhập qua màn hình tối giản \texttt{UI-00} (tên đăng nhập \texttt{TenDangNhap} và mật khẩu \texttt{MatKhauHash} do Quản lý cấp), được xác thực bằng Bearer Token (HMAC-SHA256) và tự động điều hướng vào đúng không gian làm việc theo vai trò:
+
+\begin{itemize}
+  \item \textbf{Quản lý (\texttt{QUAN\_LY}):} Sử dụng Web App trên PC với 5 màn hình quản trị cốt lõi (\texttt{UI-10}, \texttt{UI-01}, \texttt{UI-04}, \texttt{UI-05}, \texttt{UI-08}) để cấu hình khu vực/bàn, cấp/khóa/đặt lại mật khẩu tài khoản nhân viên, quản lý thực đơn/quầy, cấu hình khuyến mãi và chạy báo cáo AI cuối ngày.
+  \item \textbf{Lễ tân (\texttt{LE\_TAN}):} Sử dụng trên PC (\texttt{UI-02}, \texttt{UI-01}, \texttt{UI-03}, \texttt{UI-04}) để tiếp nhận đặt bàn, xếp bàn, mở phiên (\texttt{1:0..N}), chuyển bàn và phân công nhân viên phục vụ.
+  \item \textbf{Nhân viên phục vụ (\texttt{PHUC\_VU}):} Sử dụng Mobile PWA trên điện thoại qua Wi-Fi LAN hoặc trên PC (\texttt{UI-01}, \texttt{UI-03}, \texttt{UI-06}) để mở phiên vãng lai, chuyển/gộp/tách phiên, gọi món, nhận thông báo \texttt{SAN\_SANG}, xác nhận giao món và hủy/đổi món.
+  \item \textbf{Nhân viên quầy chế biến (\texttt{QUAY\_CHE\_BIEN}):} Sử dụng màn hình KDS trên PC (\texttt{UI-07}, \texttt{UI-05}) tại 3 quầy \texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG} để tiếp nhận, cập nhật tiến độ \texttt{PHIEU\_CHE\_BIEN} và báo tạm hết món.
+  \item \textbf{Thu ngân (\texttt{THU\_NGAN}):} Sử dụng trên PC (\texttt{UI-09}, \texttt{UI-01}) để theo dõi bàn chờ thanh toán, lập hóa đơn gộp/tách, áp khuyến mãi hóa đơn và ghi nhận các giao dịch thu/hoàn tiền.
+\end{itemize}
+
+Toàn bộ nghiệp vụ của hệ thống được bao phủ bởi \textbf{13 Use Case (\texttt{UC-01} -- \texttt{UC-13})} tổng hợp tại Bảng~\ref{tab:uc-list}.
+
+\begin{xltabular}{\linewidth}{@{}c Y p{3.6cm} p{2.8cm} c@{}}
+\caption{Danh mục 13 Use Case của hệ thống Web App Nhà hàng Bia hơi Bách Khoa}\label{tab:uc-list}\\
+\toprule
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Tác nhân chính} & \textbf{Thiết bị / Giao diện} & \textbf{Phân hệ} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Tác nhân chính} & \textbf{Thiết bị / Giao diện} & \textbf{Phân hệ} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{UC-01} & Quản lý khu vực và sơ đồ bàn & \texttt{QUAN\_LY} \textit{(xem/vận hành: \texttt{LE\_TAN}, \texttt{PHUC\_VU}, \texttt{THU\_NGAN})} & Web PC / Mobile PWA & \texttt{FR01} \\
+\texttt{UC-02} & Tiếp nhận, xác nhận và hủy phiếu đặt bàn & \texttt{LE\_TAN} & Web PC & \texttt{FR02} \\
+\texttt{UC-03} & Tiếp nhận khách đặt bàn và phân bổ bàn mở phiên (\texttt{1:0..N}) & \texttt{LE\_TAN} & Web PC & \texttt{FR02}, \texttt{FR03} \\
+\texttt{UC-04} & Mở phiên khách vãng lai và chuyển bàn & \texttt{PHUC\_VU}, \texttt{LE\_TAN} & Mobile PWA / Web PC & \texttt{FR03} \\
+\texttt{UC-05} & Gộp nhiều phiên phục vụ vào nhóm gộp & \texttt{PHUC\_VU}, \texttt{LE\_TAN} & Mobile PWA / Web PC & \texttt{FR03} \\
+\texttt{UC-06} & Tách một phiên phục vụ thành nhiều phiên mới & \texttt{PHUC\_VU}, \texttt{LE\_TAN} & Mobile PWA / Web PC & \texttt{FR03} \\
+\texttt{UC-07} & Quản lý tài khoản nhân viên và phân công phục vụ phiên & \texttt{QUAN\_LY} \textit{(cấp TK)}, \texttt{LE\_TAN} \textit{(phân công)} & Web PC & \texttt{FR04} \\
+\texttt{UC-08} & Quản lý danh mục, thực đơn, giá bán và quầy xử lý & \texttt{QUAN\_LY}, \texttt{QUAY\_CHE\_BIEN} \textit{(báo hết)} & Web PC & \texttt{FR05} \\
+\texttt{UC-09} & Ghi nhận đơn gọi món và phân quầy từ \texttt{CHI\_TIET\_ORDER} & \texttt{PHUC\_VU} & Mobile PWA / Web PC & \texttt{FR06} \\
+\texttt{UC-10} & Cập nhật \texttt{PHIEU\_CHE\_BIEN}, giao món và hủy/đổi món & \texttt{QUAY\_CHE\_BIEN}, \texttt{PHUC\_VU} & Web PC (KDS) / Mobile PWA & \texttt{FR06} \\
+\texttt{UC-11} & Quản lý và áp dụng khuyến mãi (\texttt{MUA\_TANG} / \texttt{GIAM\_PHAN\_TRAM}) & \texttt{QUAN\_LY}, \texttt{PHUC\_VU}, \texttt{THU\_NGAN} & Web PC / Mobile PWA & \texttt{FR07} \\
+\texttt{UC-12} & Lập hóa đơn (gộp/tách) và ghi nhận giao dịch thanh toán & \texttt{THU\_NGAN} & Web PC & \texttt{FR08} \\
+\texttt{UC-13} & Khai thác Báo cáo tổng kết cuối ngày bằng AI (\texttt{READ-ONLY}) & \texttt{QUAN\_LY} & Web PC & \texttt{FR08} \\
+\end{xltabular}
+
+Biểu đồ Use Case tổng thể (Hình~\ref{fig:usecase}) thể hiện mối liên kết giữa 5 tác nhân và 13 Use Case trong phạm vi hệ thống. Để thuận tiện trình bày các quan hệ \texttt{<<include>>} (bắt buộc kèm theo) và \texttt{<<extend>>} (mở rộng tùy tình huống), hệ thống được tách thành 4 biểu đồ chi tiết:
+
+\reportfigure{use-case.pdf}{Biểu đồ Use Case tổng thể của hệ thống}{fig:usecase}
+
+\begin{itemize}
+  \item \textbf{Nhóm 1 -- Đặt bàn, Phân bổ và Điều hành Phiên (Hình~\ref{fig:uc-g1}):} \texttt{UC-02} bắt buộc bao gồm (\texttt{<<include>>}) kiểm tra trùng lịch \texttt{BR02}; các thao tác \texttt{UC-03}, \texttt{UC-04} và \texttt{UC-06} đều bắt buộc bao gồm kiểm tra chống chồng lấn thời gian phân bổ bàn \texttt{BR01}.
+  \item \textbf{Nhóm 2 -- Gọi món và Điều phối Chế biến (Hình~\ref{fig:uc-g2}):} \texttt{UC-09} bao gồm bước phân từng dòng \texttt{CHI\_TIET\_ORDER} xuống đúng quầy và khởi tạo \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO}, đồng thời mở rộng (\texttt{<<extend>>}) xét áp dụng \texttt{MUA\_TANG} mức phiên; \texttt{UC-10} bao gồm gửi thông báo WebSocket khi \texttt{SAN\_SANG} và xác nhận \texttt{DA\_PHUC\_VU}, đồng thời mở rộng xử lý hủy/đổi món đồng bộ (\texttt{DA\_HUY}).
+  \item \textbf{Nhóm 3 -- Khuyến mãi, Hóa đơn và Thanh toán (Hình~\ref{fig:uc-g3}):} \texttt{UC-12} bao gồm phân bổ \texttt{CHI\_TIET\_HOA\_DON} (\texttt{BR14}) và ghi nhận 3 kịch bản \texttt{GIAO\_DICH\_THANH\_TOAN} (\texttt{BR15}); đồng thời mở rộng áp \texttt{GIAM\_PHAN\_TRAM} chỉ trên các món không tặng (\texttt{BR21}).
+  \item \textbf{Nhóm 4 -- Quản trị Nền, Tài khoản, Phân công và Báo cáo AI cuối ngày (Hình~\ref{fig:uc-g4}):} \texttt{UC-08} mở rộng thao tác báo tạm hết món (\texttt{TAM\_HET}) cho quầy chế biến; \texttt{UC-13} bao gồm tổng kết doanh thu, thống kê món hết/hủy và thống kê các đơn phục vụ quá lâu kèm bàn, khu vực, quầy và nhân viên phục vụ (\texttt{BR22}, \texttt{NFR08}).
+\end{itemize}
+
+\reportfigure{use-case-g1.pdf}{Biểu đồ Use Case nhóm Đặt bàn, Phân bổ và Điều hành Phiên}{fig:uc-g1}
+\reportfigure{use-case-g2.pdf}{Biểu đồ Use Case nhóm Gọi món, Phân quầy và Phiếu chế biến}{fig:uc-g2}
+\reportfigure{use-case-g3.pdf}{Biểu đồ Use Case nhóm Khuyến mãi, Hóa đơn và Thanh toán}{fig:uc-g3}
+\reportfigure{use-case-g4.pdf}{Biểu đồ Use Case nhóm Quản trị Nền, Tài khoản và Báo cáo AI cuối ngày}{fig:uc-g4}
+
+\section{Use Case Specification}
+
+Mục này đặc tả đầy đủ cả \textbf{13 Use Case (\texttt{UC-01} -- \texttt{UC-13})} theo cấu trúc chuẩn 10 thuộc tính của đề cương học phần (Bảng~\ref{tab:uc-01} đến Bảng~\ref{tab:uc-13}).
+
+% --- UC-01 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-01}: Quản lý khu vực và sơ đồ bàn}\label{tab:uc-01}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-01} -- Quản lý khu vực và sơ đồ bàn \\
+Mục tiêu & Cho phép Quản lý theo dõi toàn cảnh 3 khu vực (\textit{Ngoài sân}, \textit{Trong nhà -- Tầng 1}, \textit{Trong nhà -- Tầng 2}), các bàn 4 chỗ và 6 chỗ (không có phòng VIP) và bật/tắt trạng thái bảo trì bàn; đồng thời cho phép Lễ tân, Phục vụ và Thu ngân quan sát trạng thái bàn theo thời gian thực. \\
+Tác nhân & \texttt{QUAN\_LY} \textit{(giám sát, bảo trì bàn)}; \texttt{LE\_TAN}, \texttt{PHUC\_VU}, \texttt{THU\_NGAN} \textit{(xem trạng thái theo quyền)}. \\
+Tiền điều kiện & Nhân viên đã đăng nhập hợp lệ qua \texttt{UI-00} (Bearer Token còn hiệu lực, \texttt{TrangThai = 'DANG\_LAM\_VIEC'}). \\
+Kích hoạt & Người dùng mở màn hình \texttt{UI-01} (Sơ đồ bàn theo khu vực) hoặc chọn tab lọc khu vực/trạng thái. \\
+Luồng chính & 1. Giao diện gửi yêu cầu lấy danh sách \texttt{KHU\_VUC} đang hoạt động và các \texttt{BAN} kèm thông tin phiên đang mở, nhân viên được phân công và số phiếu \texttt{SAN\_SANG}. \newline 2. Hệ thống hiển thị lưới thẻ bàn theo 5 màu chuẩn (\texttt{TRONG}, \texttt{DA\_DAT}, \texttt{DANG\_PHUC\_VU}, \texttt{BAO\_TRI}). \newline 3. Khi bàn ở trạng thái \texttt{TRONG}, Quản lý hoặc Lễ tân/Phục vụ có thể chuyển bàn sang \texttt{BAO\_TRI} (hoặc mở lại từ \texttt{BAO\_TRI} về \texttt{TRONG}); hệ thống phát sự kiện WebSocket làm mới sơ đồ cho mọi máy đang kết nối. \\
+Luồng thay thế & 3a. Khi bấm nút thao tác trên thẻ bàn đang \texttt{DANG\_PHUC\_VU}, giao diện tự hiển thị đúng nút theo vai trò: Phục vụ mở \texttt{UI-06}/\texttt{UI-03}, Thu ngân mở \texttt{UI-09}, Lễ tân mở \texttt{UI-02}/\texttt{UI-03}, Quản lý chỉ giám sát và quản trị bảo trì bàn. \\
+Ngoại lệ & 3b. Bàn đang có phiên phục vụ hoạt động (\texttt{DANG\_PHUC\_VU}): hệ thống chặn chuyển sang \texttt{BAO\_TRI} và yêu cầu kết thúc hoặc chuyển phiên trước. \\
+Hậu điều kiện & Trạng thái \texttt{BAN.TrangThai} được cập nhật chính xác trong CSDL và đồng bộ tới các thiết bị trong mạng LAN. \\
+Quy tắc liên quan & \texttt{FR01}, \texttt{NFR01}, \texttt{NFR04}; bảng \texttt{KHU\_VUC}, \texttt{BAN}, \texttt{PHAN\_BO\_BAN}, \texttt{PHIEN\_PHUC\_VU}. \\
+\end{xltabular}
+
+% --- UC-02 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-02}: Tiếp nhận, xác nhận và hủy phiếu đặt bàn}\label{tab:uc-02}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-02} -- Tiếp nhận, xác nhận và hủy phiếu đặt bàn \\
+Mục tiêu & Cho phép tạo phiếu đặt bàn trước cho một hoặc nhiều bàn 4/6 chỗ theo khung giờ dự kiến, kiểm tra chống trùng lịch đặt và quản lý vòng đời phiếu đặt. \\
+Tác nhân & \texttt{LE\_TAN} (chính). \\
+Tiền điều kiện & Tài khoản vai trò \texttt{LE\_TAN} đang \texttt{DANG\_LAM\_VIEC}; các bàn dự kiến chọn không ở trạng thái \texttt{BAO\_TRI}. \\
+Kích hoạt & Lễ tân mở màn hình \texttt{UI-02} và chọn chức năng tạo mới hoặc cập nhật phiếu đặt bàn. \\
+Luồng chính & 1. Lễ tân nhập \texttt{TenNguoiDat}, \texttt{SoDienThoai}, \texttt{SoLuongKhach > 0}, \texttt{ThoiGianDen}, \texttt{ThoiGianKetThucDuKien} ($> \text{ThoiGianDen}$) và \texttt{YeuCauDacBiet}. \newline 2. Hệ thống truy vấn \texttt{BAN} và \texttt{CHI\_TIET\_DAT\_BAN}, hiển thị các bàn khả dụng trong khung giờ yêu cầu. \newline 3. Lễ tân chọn một hoặc nhiều bàn đủ sức chứa và bấm xác nhận đặt bàn. \newline 4. Hệ thống kiểm tra quy tắc \texttt{BR02} (không trùng lịch \texttt{DA\_XAC\_NHAN} trên cùng \texttt{MaBan}), lưu \texttt{PHIEU\_DAT\_BAN} (\texttt{DA\_XAC\_NHAN}) và các dòng \texttt{CHI\_TIET\_DAT\_BAN} trong một Transaction. \\
+Luồng thay thế & 4a. Khách hủy đặt trước hoặc quá giờ không đến: Lễ tân cập nhật \texttt{PHIEU\_DAT\_BAN.TrangThai} sang \texttt{DA\_HUY} hoặc \texttt{KHONG\_DEN} và giải phóng trạng thái giữ chỗ trên bàn. \\
+Ngoại lệ & 2a. Không còn bàn đủ sức chứa trong khung giờ chọn: hệ thống gợi ý khung giờ lân cận hoặc đổi sang khu vực khác. \newline 4b. Vi phạm \texttt{BR02} (có lịch đặt \texttt{DA\_XAC\_NHAN} bị giao khoảng thời gian trên cùng bàn): Transaction thực hiện \texttt{ROLLBACK} và báo lỗi xung đột lịch. \\
+Hậu điều kiện & Lưu đầy đủ \texttt{PHIEU\_DAT\_BAN} và \texttt{CHI\_TIET\_DAT\_BAN} với mốc \texttt{ThoiGianTao} và phát sự kiện WebSocket cập nhật \texttt{UI-01}/\texttt{UI-02}. \\
+Quy tắc liên quan & \texttt{BR02}, \texttt{FR02}; bảng \texttt{KHU\_VUC}, \texttt{BAN}, \texttt{PHIEU\_DAT\_BAN}, \texttt{CHI\_TIET\_DAT\_BAN}. \\
+\end{xltabular}
+
+% --- UC-03 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-03}: Tiếp nhận khách đặt bàn và phân bổ bàn mở phiên}\label{tab:uc-03}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-03} -- Tiếp nhận khách đặt bàn và phân bổ bàn mở phiên (\texttt{1:0..N}) \\
+Mục tiêu & Chuyển phiếu đặt bàn đã xác nhận thành một hoặc nhiều phiên phục vụ độc lập theo mô hình \texttt{1:0..N} khi khách đến nhà hàng và ghi nhận lịch sử phân bổ bàn. \\
+Tác nhân & \texttt{LE\_TAN} (chính). \\
+Tiền điều kiện & Tồn tại \texttt{PHIEU\_DAT\_BAN} ở trạng thái \texttt{DA\_XAC\_NHAN}. \\
+Kích hoạt & Khách đã đặt bàn đến quán và Lễ tân bấm \textbf{Nhận bàn} tại màn hình \texttt{UI-02}. \\
+Luồng chính & 1. Lễ tân tìm \texttt{PHIEU\_DAT\_BAN} theo mã đặt bàn, tên khách hoặc số điện thoại. \newline 2. Lễ tân chọn hình thức mở \textbf{1 phiên chung} hoặc \textbf{nhiều phiên riêng} (\texttt{1:0..N}), gán bàn và nhập số khách cho từng phiên, có thể chọn nhân viên phục vụ chính. \newline 3. Hệ thống kiểm tra chống chồng lấn thời gian thực tế trên từng bàn (\texttt{BR01}). \newline 4. Trong một Transaction: hệ thống tạo các \texttt{PHIEN\_PHUC\_VU} (\texttt{DANG\_PHUC\_VU}, gắn \texttt{MaDatBan}), chèn \texttt{PHAN\_BO\_BAN} (\texttt{ThoiGianBatDau = NOW()}), gán \texttt{PHAN\_CONG\_PHUC\_VU} (nếu có), chuyển \texttt{BAN.TrangThai = 'DANG\_PHUC\_VU'} và cập nhật \texttt{PHIEU\_DAT\_BAN.TrangThai = 'DA\_NHAN\_BAN'}. \\
+Luồng thay thế & 2a. Đoàn khách đông chia thành 2 nhóm bàn riêng (ví dụ nhóm trẻ em và nhóm người lớn): Lễ tân chọn tạo 2 phiên phục vụ độc lập từ cùng 1 \texttt{MaDatBan}. \\
+Ngoại lệ & 3a. Bàn dự kiến đặt vẫn chưa giải phóng từ phiên trước hoặc đang \texttt{BAO\_TRI}: hệ thống báo vi phạm \texttt{BR01}, thực hiện \texttt{ROLLBACK} để Lễ tân chọn bàn trống thay thế. \\
+Hậu điều kiện & Ít nhất một \texttt{PHIEN\_PHUC\_VU} mở thành công, gắn đúng bàn trên \texttt{PHAN\_BO\_BAN} và phiếu đặt chuyển \texttt{DA\_NHAN\_BAN}. \\
+Quy tắc liên quan & \texttt{BR01}, \texttt{BR18}, \texttt{FR02}, \texttt{FR03}; bảng \texttt{PHIEU\_DAT\_BAN}, \texttt{PHIEN\_PHUC\_VU}, \texttt{PHAN\_BO\_BAN}, \texttt{BAN}, \texttt{PHAN\_CONG\_PHUC\_VU}. \\
+\end{xltabular}
+
+% --- UC-04 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-04}: Mở phiên khách vãng lai và chuyển bàn}\label{tab:uc-04}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-04} -- Mở phiên khách vãng lai và chuyển bàn trong phiên \\
+Mục tiêu & Mở phiên phục vụ trực tiếp cho khách không đặt trước (\texttt{MaDatBan = NULL}) hoặc chuyển khách đang ngồi sang bàn mới mà không làm gián đoạn đơn gọi món đã tạo. \\
+Tác nhân & \texttt{PHUC\_VU}, \texttt{LE\_TAN}. \\
+Tiền điều kiện & Có ít nhất một bàn \texttt{TRONG} không vướng chồng lấn \texttt{BR01}; khi chuyển bàn, phiên phải đang \texttt{DANG\_PHUC\_VU} hoặc \texttt{CHO\_THANH\_TOAN}. \\
+Kích hoạt & Nhân viên bấm \textbf{Mở phiên ngay} trên bàn trống tại \texttt{UI-01} hoặc chọn tab \textbf{Mở / Chuyển bàn} tại \texttt{UI-03}. \\
+Luồng chính & 1. \textit{Mở phiên vãng lai:} Nhân viên chọn một hoặc nhiều bàn trống, nhập \texttt{SoLuongKhach > 0}, hệ thống kiểm tra \texttt{BR01}, tạo \texttt{PHIEN\_PHUC\_VU} (\texttt{MaDatBan = NULL}), tạo \texttt{PHAN\_BO\_BAN} và cập nhật \texttt{BAN.TrangThai = 'DANG\_PHUC\_VU'}. \newline 2. \textit{Chuyển bàn:} Nhân viên chọn phiên đang mở, chọn bàn cũ và bàn đích còn trống. \newline 3. Hệ thống kiểm tra \texttt{BR01} trên bàn đích. \newline 4. Trong Transaction: hệ thống chốt dòng \texttt{PHAN\_BO\_BAN} cũ (\texttt{ThoiGianKetThuc = NOW()}, \texttt{LyDoKetThuc = 'CHUYEN\_BAN'}), trả bàn cũ về \texttt{TRONG}, tạo dòng \texttt{PHAN\_BO\_BAN} mới cho bàn đích và chuyển bàn đích thành \texttt{DANG\_PHUC\_VU}. \\
+Luồng thay thế & 1a. Tự động tạo dòng \texttt{PHAN\_CONG\_PHUC\_VU} (\texttt{PHUC\_VU\_CHINH}) cho nhân viên mở phiên nếu chọn người phụ trách ngay lúc mở. \\
+Ngoại lệ & 3a. Bàn đích vừa được phiên khác nhận trước đó vài giây hoặc đang \texttt{BAO\_TRI}: hệ thống chặn chuyển bàn theo \texttt{BR01} và yêu cầu chọn bàn khác. \\
+Hậu điều kiện & Phiên mới đi vào hoạt động hoặc lịch sử chuyển bàn được ghi nhận đầy đủ trong \texttt{PHAN\_BO\_BAN}, các \texttt{DON\_GOI\_MON} cũ giữ nguyên. \\
+Quy tắc liên quan & \texttt{BR01}, \texttt{FR03}; bảng \texttt{BAN}, \texttt{PHIEN\_PHUC\_VU}, \texttt{PHAN\_BO\_BAN}, \texttt{PHAN\_CONG\_PHUC\_VU}. \\
+\end{xltabular}
+
+% --- UC-05 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-05}: Gộp nhiều phiên phục vụ vào nhóm gộp}\label{tab:uc-05}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-05} -- Gộp nhiều phiên phục vụ vào một nhóm gộp \\
+Mục tiêu & Liên kết từ 2 phiên phục vụ đang hoạt động trở lên vào cùng một \texttt{NHOM\_GOP\_PHIEN} để phục vụ và thanh toán gộp mà không hợp nhất hay sửa đổi \texttt{MaPhien} của các đơn gọi món gốc. \\
+Tác nhân & \texttt{PHUC\_VU}, \texttt{LE\_TAN}. \\
+Tiền điều kiện & Có tối thiểu 2 \texttt{PHIEN\_PHUC\_VU} đang hoạt động (\texttt{DANG\_PHUC\_VU} hoặc \texttt{CHO\_THANH\_TOAN}) và chưa nằm trong nhóm gộp khác. \\
+Kích hoạt & Nhân viên mở tab \textbf{Gộp phiên} tại màn hình \texttt{UI-03}. \\
+Luồng chính & 1. Nhân viên chọn danh sách từ 2 phiên trở lên (\texttt{BR04}) và chỉ định 1 phiên làm \texttt{PHIEN\_CHINH} (các phiên còn lại là \texttt{PHIEN\_THANH\_VIEN}). \newline 2. Hệ thống kiểm tra từng phiên chưa tham gia nhóm gộp nào đang \texttt{DANG\_HOAT\_DONG} (\texttt{BR05}). \newline 3. Trong Transaction: hệ thống tạo \texttt{NHOM\_GOP\_PHIEN} (\texttt{TrangThai = 'DANG\_HOAT\_DONG'}, \texttt{ThoiGianTao = NOW()}) và thêm các dòng \texttt{CHI\_TIET\_NHOM\_GOP} (\texttt{ThoiGianRoi = NULL}); giữ nguyên hoàn toàn \texttt{DON\_GOI\_MON.MaPhien} gốc (\texttt{BR03}). \\
+Luồng thay thế & 3a. Khi một nhóm khách tách ra thanh toán riêng sớm: nhân viên chọn rời nhóm gộp để cập nhật \texttt{ThoiGianRoi = NOW()}; nếu nhóm còn dưới 2 phiên hoạt động thì tự động kết thúc \texttt{NHOM\_GOP\_PHIEN} (\texttt{DA\_KET\_THUC}). \\
+Ngoại lệ & 1a. Chọn ít hơn 2 phiên: hệ thống báo lỗi vi phạm \texttt{BR04}. \newline 2a. Một phiên đã nằm trong nhóm gộp đang hoạt động: hệ thống báo lỗi vi phạm \texttt{BR05} kèm mã nhóm gộp hiện tại. \\
+Hậu điều kiện & Tạo nhóm gộp hợp lệ trên \texttt{NHOM\_GOP\_PHIEN} và \texttt{CHI\_TIET\_NHOM\_GOP} để Thu ngân có thể lập hóa đơn gộp tại \texttt{UI-09}. \\
+Quy tắc liên quan & \texttt{BR03}, \texttt{BR04}, \texttt{BR05}, \texttt{FR03}; bảng \texttt{PHIEN\_PHUC\_VU}, \texttt{NHOM\_GOP\_PHIEN}, \texttt{CHI\_TIET\_NHOM\_GOP}, \texttt{DON\_GOI\_MON}. \\
+\end{xltabular}
+
+% --- UC-06 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-06}: Tách một phiên phục vụ thành nhiều phiên mới}\label{tab:uc-06}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-06} -- Tách một phiên phục vụ thành một hoặc nhiều phiên mới \\
+Mục tiêu & Tách một phần khách từ phiên gốc sang một hoặc nhiều phiên phục vụ mới (có phân bổ bàn mới) đồng thời bảo toàn chính xác tổng số khách trước và sau tách. \\
+Tác nhân & \texttt{PHUC\_VU}, \texttt{LE\_TAN}. \\
+Tiền điều kiện & Phiên gốc đang ở trạng thái \texttt{DANG\_PHUC\_VU} hoặc \texttt{CHO\_THANH\_TOAN}; có bàn trống để cấp cho các phiên tách mới. \\
+Kích hoạt & Nhân viên mở tab \textbf{Tách phiên} trên màn hình \texttt{UI-03}. \\
+Luồng chính & 1. Nhân viên chọn phiên gốc đang có \texttt{SoKhachTruocTach}. \newline 2. Nhân viên khai báo $k \ge 1$ phiên tách mới (\texttt{BR06}), nhập \texttt{SoKhachConLai} ở phiên gốc và cặp (\texttt{MaBanMoi}, \texttt{SoKhachTach}) cho mỗi phiên mới. \newline 3. Hệ thống kiểm tra phương trình cân bằng số khách $\text{SoKhachTruocTach} = \text{SoKhachConLai} + \sum \text{SoKhachTach}$ (\texttt{BR07}) và kiểm tra chống chồng lấn bàn \texttt{BR01}. \newline 4. Trong Transaction (Stored Procedure \texttt{sp\_tach\_phien} trên MySQL 8.0): tạo \texttt{SU\_KIEN\_TACH\_PHIEN}, tạo các \texttt{PHIEN\_PHUC\_VU} mới, ghi \texttt{CHI\_TIET\_TACH\_PHIEN} (\texttt{MaPhienMoi} duy nhất), cập nhật \texttt{SoLuongKhach} phiên gốc, cấp \texttt{PHAN\_BO\_BAN} và kế thừa phân công phục vụ chính cho các phiên mới. \\
+Luồng thay thế & 4a. Trường hợp tách toàn bộ khách (\texttt{SoKhachConLai = 0}): hệ thống chốt phân bổ bàn cũ của phiên gốc với \texttt{LyDoKetThuc = 'TACH\_PHIEN'}, trả bàn cũ về \texttt{TRONG} và đóng phiên gốc (\texttt{DA\_KET\_THUC}). \\
+Ngoại lệ & 3a. Tổng số khách sau tách không bằng \texttt{SoKhachTruocTach}: báo lỗi vi phạm \texttt{BR07}. \newline 3b. Bàn đích bị trùng phân bổ \texttt{BR01} hoặc đang \texttt{BAO\_TRI}: \texttt{ROLLBACK} toàn bộ Transaction. \\
+Hậu điều kiện & Lưu đầy đủ vết tách phiên tại \texttt{SU\_KIEN\_TACH\_PHIEN}, \texttt{CHI\_TIET\_TACH\_PHIEN} và các phiên mới sẵn sàng gọi món độc lập. \\
+Quy tắc liên quan & \texttt{BR01}, \texttt{BR06}, \texttt{BR07}, \texttt{FR03}; bảng \texttt{PHIEN\_PHUC\_VU}, \texttt{SU\_KIEN\_TACH\_PHIEN}, \texttt{CHI\_TIET\_TACH\_PHIEN}, \texttt{PHAN\_BO\_BAN}. \\
+\end{xltabular}
+
+% --- UC-07 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-07}: Quản lý tài khoản nhân viên và phân công phục vụ phiên}\label{tab:uc-07}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-07} -- Quản lý tài khoản \texttt{NHAN\_VIEN} và phân công \texttt{PHAN\_CONG\_PHUC\_VU} \\
+Mục tiêu & Chỉ cho phép Quản lý cấp mới tài khoản đăng nhập cho nhân viên, đặt lại mật khẩu và khóa/mở tài khoản; đồng thời cho phép Quản lý hoặc Lễ tân phân công nhân viên đang làm việc phụ trách từng phiên phục vụ. \\
+Tác nhân & \texttt{QUAN\_LY} \textit{(quản trị tài khoản và phân công)}; \texttt{LE\_TAN} \textit{(xem nhân sự và phân công phục vụ)}. \\
+Tiền điều kiện & Người thực hiện thao tác cấp/đổi mật khẩu/khóa tài khoản phải mang Bearer Token có \texttt{VaiTro = 'QUAN\_LY'}; nhân viên được phân công phải ở trạng thái \texttt{DANG\_LAM\_VIEC}. \\
+Kích hoạt & Quản lý hoặc Lễ tân truy cập màn hình \texttt{UI-04} (Nhân sự \& Phân công phục vụ). \\
+Luồng chính & 1. \textit{Cấp tài khoản (chỉ \texttt{QUAN\_LY}):} Quản lý nhập Họ tên, SĐT, Vai trò, \texttt{TenDangNhap} (3--30 ký tự) và mật khẩu ban đầu ($\ge 6$ ký tự); hệ thống kiểm tra trùng tên đăng nhập, băm mật khẩu bằng \texttt{PBKDF2-HMAC-SHA256} kèm salt 16 byte vào \texttt{MatKhauHash} và lưu bản ghi \texttt{NHAN\_VIEN} ở trạng thái \texttt{DANG\_LAM\_VIEC}. \newline 2. \textit{Phân công phục vụ (\texttt{QUAN\_LY} / \texttt{LE\_TAN}):} Chọn nhân viên đang làm việc, chọn phiên đang mở và \texttt{VaiTroPhucVu} (\texttt{PHUC\_VU\_CHINH} hoặc \texttt{HO\_TRO}) để lưu vào \texttt{PHAN\_CONG\_PHUC\_VU} (\texttt{DANG\_PHAN\_CONG}). \\
+Luồng thay thế & 1a. Quản lý bấm \textbf{Đổi MK} để cấp mật khẩu mới cho nhân viên quên mật khẩu, hoặc bấm \textbf{Khóa} (\texttt{NGHI\_VIEC}) / \textbf{Mở lại} (\texttt{DANG\_LAM\_VIEC}). \newline 2a. Bấm \textbf{Kết thúc} phân công để ghi \texttt{ThoiGianKetThuc = NOW()} và \texttt{TrangThai = 'DA\_KET\_THUC'}. \\
+Ngoại lệ & 1b. Nhân viên không phải \texttt{QUAN\_LY} cố gọi API tạo tài khoản, sửa trạng thái hoặc đặt lại mật khẩu: hệ thống từ chối ngay với mã lỗi \texttt{403 Forbidden}. \newline 1c. Trùng \texttt{TenDangNhap} (\texttt{409 Conflict}) hoặc mật khẩu $< 6$ ký tự. \newline 1d. Tài khoản bị khóa (\texttt{NGHI\_VIEC}) sẽ bị chặn đăng nhập và vô hiệu hóa Token hiện hành ngay lập tức. \\
+Hậu điều kiện & Tài khoản nhân viên được quản trị tập trung an toàn và lịch sử phân công phục vụ (\texttt{PHAN\_CONG\_PHUC\_VU}) sẵn sàng cho cơ chế giao món \texttt{BR10} và báo cáo AI cuối ngày. \\
+Quy tắc liên quan & \texttt{BR10}, \texttt{BR11}, \texttt{BR20}, \texttt{FR04}, \texttt{NFR06}; bảng \texttt{NHAN\_VIEN}, \texttt{PHAN\_CONG\_PHUC\_VU}, \texttt{PHIEN\_PHUC\_VU}. \\
+\end{xltabular}
+
+% --- UC-08 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-08}: Quản lý danh mục, thực đơn, giá bán và quầy xử lý}\label{tab:uc-08}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-08} -- Quản lý danh mục, thực đơn theo quy cách bán và quầy xử lý \\
+Mục tiêu & Cho phép Quản lý cấu hình danh mục món, khai báo từng quy cách bán (cốc 500ml, ca 3L, bom 5L) thành một mã \texttt{MaMon} độc lập gắn với quầy mặc định (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}); đồng thời cho phép Quầy chế biến cập nhật nhanh trạng thái tạm hết món (\texttt{TAM\_HET}). \\
+Tác nhân & \texttt{QUAN\_LY} (quản trị đầy đủ), \texttt{QUAY\_CHE\_BIEN} (xem thực đơn và báo hết/mở bán món). \\
+Tiền điều kiện & Nhân viên đã đăng nhập với vai trò \texttt{QUAN\_LY} hoặc \texttt{QUAY\_CHE\_BIEN}; 3 quầy chuẩn trong \texttt{QUAY\_XU\_LY} đã được khai báo. \\
+Kích hoạt & Người dùng mở màn hình \texttt{UI-05} (Quản trị Thực đơn \& Quầy) hoặc bấm nút báo hết món ngay trên \texttt{UI-07}. \\
+Luồng chính & 1. Hệ thống tải danh sách \texttt{DANH\_MUC\_MON}, danh sách \texttt{MON} (từng quy cách bán kèm \texttt{DonViTinh}, \texttt{DonGia}, \texttt{MaQuayMacDinh}, \texttt{TrangThai}) và 3 quầy \texttt{QUAY\_XU\_LY} (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}). \newline 2. Quản lý nhập tên món, quy cách/đơn vị tính, đơn giá ($\ge 0$), danh mục và quầy xử lý mặc định để thêm món mới. \newline 3. Quản lý hoặc Quầy chế biến chuyển đổi nhanh \texttt{MON.TrangThai} giữa \texttt{DANG\_BAN}, \texttt{TAM\_HET} và \texttt{NGUNG\_BAN}. \\
+Luồng thay thế & 3a. Khi chuyển giá bán món ở \texttt{UI-05}, các hóa đơn và dòng \texttt{CHI\_TIET\_ORDER} cũ đã chốt vẫn giữ nguyên đơn giá snapshot tại thời điểm gọi. \\
+Ngoại lệ & 2a. Giá bán âm hoặc thiếu tên món/đơn vị tính: hệ thống chặn lưu và thông báo lỗi nhập liệu. \\
+Hậu điều kiện & Dữ liệu thực đơn và định tuyến quầy được cập nhật và phát sự kiện WebSocket sang màn hình gọi món \texttt{UI-06}. \\
+Quy tắc liên quan & \texttt{BR08}, \texttt{BR09}, \texttt{FR05}; bảng \texttt{DANH\_MUC\_MON}, \texttt{MON}, \texttt{QUAY\_XU\_LY}. \\
+\end{xltabular}
+
+% --- UC-09 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-09}: Ghi nhận đơn gọi món và phân quầy từ \texttt{CHI\_TIET\_ORDER}}\label{tab:uc-09}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-09} -- Ghi nhận đơn gọi món và phân từng dòng xuống quầy xử lý \\
+Mục tiêu & Cho phép Nhân viên phục vụ gọi món nhiều đợt cho một phiên, lưu đầy đủ snapshot giá tại thời điểm gọi vào \texttt{CHI\_TIET\_ORDER} và tự động định tuyến từng dòng xuống đúng quầy để sinh \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO}. \\
+Tác nhân & \texttt{PHUC\_VU} (chính). \\
+Tiền điều kiện & Phiên phục vụ đang ở trạng thái \texttt{DANG\_PHUC\_VU} hoặc \texttt{CHO\_THANH\_TOAN}; các món đặt phải ở trạng thái \texttt{DANG\_BAN}. \\
+Kích hoạt & Nhân viên phục vụ mở màn hình \texttt{UI-06} trên Mobile PWA hoặc Web PC, chọn món vào giỏ và bấm \textbf{Xác nhận gửi quầy}. \\
+Luồng chính & 1. Nhân viên chọn phiên đang mở, lọc thực đơn theo danh mục, tăng số lượng món theo từng quy cách (cốc, ca 3L, bom 5L, đĩa...) và nhập ghi chú nếu có. \newline 2. Hệ thống kiểm tra trạng thái hiện hành của từng \texttt{MON} (\texttt{BR08}). \newline 3. Trong một Transaction: hệ thống tạo \texttt{DON\_GOI\_MON} (\texttt{DA\_XAC\_NHAN}, \texttt{ThoiGianXacNhan = NOW()}); tạo từng dòng \texttt{CHI\_TIET\_ORDER} với snapshot \texttt{TenMonTaiThoiDiemGoi}, \texttt{DonViTinhTaiThoiDiemGoi}, \texttt{DonGiaNiemYet}, \texttt{DonGiaTinhTien}, \texttt{ThanhTien = SoLuong $\times$ DonGiaTinhTien}, \texttt{LoaiDong = 'MUA'}, \texttt{TrangThaiDong = 'HOP\_LE'}, \texttt{ThoiGianGoi = NOW()}. \newline 4. Căn cứ \texttt{MON.MaQuayMacDinh}, hệ thống phân từng dòng xuống đúng quầy (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}) và tạo mỗi dòng đúng 1 \texttt{PHIEU\_CHE\_BIEN} (\texttt{BR09}) ở \texttt{DANG\_CHO} kèm \texttt{ThoiGianTao = NOW()}. \newline 5. Hệ thống tự động xét chương trình \texttt{MUA\_TANG} nếu bật tùy chọn áp dụng ngay và phát sự kiện WebSocket tới KDS. \\
+Luồng thay thế & 1a. Món ở trạng thái \texttt{TAM\_HET}: nút chọn bị khóa trên giao diện và gợi ý món khác cùng \texttt{DANH\_MUC\_MON}. \\
+Ngoại lệ & 2a. Món vừa chuyển sang \texttt{TAM\_HET} hoặc \texttt{NGUNG\_BAN} trước khi bấm xác nhận: Transaction \texttt{ROLLBACK} và báo vi phạm \texttt{BR08}. \\
+Hậu điều kiện & Đơn gọi món, các dòng order snapshot và các phiếu chế biến \texttt{DANG\_CHO} xuất hiện ngay trên hàng đợi KDS của đúng quầy tương ứng. \\
+Quy tắc liên quan & \texttt{BR08}, \texttt{BR09}, \texttt{BR12}, \texttt{BR13}, \texttt{FR06}; bảng \texttt{DON\_GOI\_MON}, \texttt{CHI\_TIET\_ORDER}, \texttt{PHIEU\_CHE\_BIEN}, \texttt{MON}, \texttt{QUAY\_XU\_LY}. \\
+\end{xltabular}
+
+% --- UC-10 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-10}: Cập nhật \texttt{PHIEU\_CHE\_BIEN}, giao món và hủy/đổi món}\label{tab:uc-10}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-10} -- Cập nhật \texttt{PHIEU\_CHE\_BIEN}, xác nhận giao món và hủy/đổi món đồng bộ \\
+Mục tiêu & Số hóa vòng đời xử lý món từ lúc quầy tiếp nhận đến khi phục vụ giao xong tới bàn (lưu đủ 4 trạng thái và 5 mốc \texttt{DATETIME}), đồng thời cho phép hủy hoặc đổi món đồng bộ giữa Quầy và Phục vụ. \\
+Tác nhân & \texttt{QUAY\_CHE\_BIEN}, \texttt{PHUC\_VU}. \\
+Tiền điều kiện & Tồn tại \texttt{PHIEU\_CHE\_BIEN} gắn với dòng \texttt{CHI\_TIET\_ORDER} hợp lệ; chỉ chuyển trạng thái đúng thứ tự hợp lệ (\texttt{BR19}). \\
+Kích hoạt & Nhân viên quầy thao tác trên màn hình KDS (\texttt{UI-07}) hoặc Phục vụ thao tác tại \texttt{UI-06} / chuông thông báo. \\
+Luồng chính & 1. Trên \texttt{UI-07}, nhân viên quầy xem các phiếu \texttt{DANG\_CHO} phân về quầy mình (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}) và bấm \textbf{Bắt đầu làm} $\rightarrow$ cập nhật \texttt{DANG\_CHE\_BIEN} (\texttt{ThoiGianBatDauXuLy = NOW()}). \newline 2. Khi làm xong, nhân viên quầy bấm \textbf{Báo sẵn sàng} $\rightarrow$ cập nhật \texttt{SAN\_SANG} (\texttt{ThoiGianHoanThanh = NOW()}). \newline 3. Hệ thống kích hoạt cơ chế Observer (\texttt{BR11}, \texttt{BR20}) phát thông báo thời gian thực qua WebSocket kèm âm báo tới thiết bị của nhân viên được phân công (\texttt{MaPhanCong} nếu có hoặc nhóm \texttt{DANG\_PHAN\_CONG} của phiên) và ghi \texttt{ThoiGianThongBao = NOW()}. \newline 4. Nhân viên phục vụ bưng món ra bàn và bấm \textbf{Đã phục vụ} $\rightarrow$ kiểm tra \texttt{BR10}, cập nhật \texttt{DA\_PHUC\_VU} và ghi \texttt{ThoiGianGiaoMon = NOW()}. \\
+Luồng thay thế & 1a/4a \textit{(Hủy món):} Quầy (do hết nguyên liệu) hoặc Phục vụ (theo yêu cầu khách) xác nhận hủy $\rightarrow$ trong Transaction cập nhật đồng thời \texttt{CHI\_TIET\_ORDER.TrangThaiDong = 'DA\_HUY'} và \texttt{PHIEU\_CHE\_BIEN.TrangThaiXuLy = 'DA\_HUY'} kèm lý do. \newline 1b/4b \textit{(Đổi món):} Cập nhật dòng/phiếu cũ thành \texttt{DA\_HUY} đồng thời sinh ngay dòng \texttt{CHI\_TIET\_ORDER} mới phân về đúng quầy với \texttt{PHIEU\_CHE\_BIEN} mới ở \texttt{DANG\_CHO}. \\
+Ngoại lệ & 1c. Cố chuyển nhảy cóc trạng thái (ví dụ từ \texttt{DANG\_CHO} thẳng sang \texttt{DA\_PHUC\_VU}): chặn theo quy tắc \texttt{BR19}. \newline 4c. Món đã chuyển \texttt{DA\_PHUC\_VU} hoặc \texttt{DA\_HUY} không thể hủy lại. \\
+Hậu điều kiện & Các mốc thời gian chế biến/giao món được lưu đầy đủ phục vụ phân tích SLA cuối ngày; thông báo giữa KDS và Mobile PWA đồng bộ tức thời. \\
+Quy tắc liên quan & \texttt{BR10}, \texttt{BR11}, \texttt{BR19}, \texttt{BR20}, \texttt{FR06}; bảng \texttt{PHIEU\_CHE\_BIEN}, \texttt{CHI\_TIET\_ORDER}, \texttt{PHAN\_CONG\_PHUC\_VU}, \texttt{QUAY\_XU\_LY}. \\
+\end{xltabular}
+
+% --- UC-11 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-11}: Quản lý và áp dụng khuyến mãi}\label{tab:uc-11}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-11} -- Cấu hình và áp dụng khuyến mãi (\texttt{MUA\_TANG} \& \texttt{GIAM\_PHAN\_TRAM}) \\
+Mục tiêu & Cho phép Quản lý cấu hình 2 loại chương trình khuyến mãi chuẩn và bảo đảm áp dụng đúng quy tắc cộng dồn: \texttt{MUA\_TANG} sinh dòng tặng giá 0đ ở mức phiên, còn \texttt{GIAM\_PHAN\_TRAM} chỉ giảm trên tổng giá trị các món không tặng ở mức hóa đơn. \\
+Tác nhân & \texttt{QUAN\_LY} (cấu hình), \texttt{PHUC\_VU} (áp \texttt{MUA\_TANG}), \texttt{THU\_NGAN} (áp \texttt{GIAM\_PHAN\_TRAM}). \\
+Tiền điều kiện & Chương trình \texttt{KHUYEN\_MAI} có \texttt{TrangThai = 'HOAT\_DONG'} và thời điểm áp dụng nằm trong $[\text{ThoiGianBatDau}, \text{ThoiGianKetThuc}]$. \\
+Kích hoạt & Quản lý lưu chương trình mới tại \texttt{UI-08}; Phục vụ kích hoạt \texttt{MUA\_TANG} tại \texttt{UI-06}; Thu ngân chọn mã giảm giá tại \texttt{UI-09}. \\
+Luồng chính & 1. \textit{Cấu hình (\texttt{QUAN\_LY}):} Chọn loại \texttt{MUA\_TANG} (nhập \texttt{MaMonMua}, \texttt{SoLuongMua}, \texttt{MaMonTang}, \texttt{SoLuongTang}) hoặc \texttt{GIAM\_PHAN\_TRAM} (nhập \texttt{TyLeGiam} $\in (0, 100]$, \texttt{GiaTriHoaDonToiThieu}) khớp ràng buộc bảng \texttt{KHUYEN\_MAI} (\texttt{BR16}). \newline 2. \textit{Áp dụng \texttt{MUA\_TANG} mức phiên:} Hệ thống tính tổng số lượng mua hợp lệ chưa từng dùng thưởng của \texttt{MaMonMua} trong phiên (\texttt{BR13}, \texttt{BR17}). Nếu đủ bội số \texttt{SoLuongMua}, hệ thống tạo dòng \texttt{CHI\_TIET\_ORDER} tặng (\texttt{LoaiDong = 'TANG'}, \texttt{DonGiaTinhTien = 0}, \texttt{ThanhTien = 0}, \texttt{BR12}), tạo \texttt{PHIEU\_CHE\_BIEN} xuống quầy và ghi \texttt{AP\_DUNG\_KHUYEN\_MAI} (\texttt{MaPhien}, \texttt{MaChiTietOrderTang}, \texttt{SoLuongMuaDaSuDung}, \texttt{SoLuongTangThucTe}). \newline 3. \textit{Áp dụng \texttt{GIAM\_PHAN\_TRAM} mức hóa đơn:} Khi lập \texttt{HOA\_DON}, hệ thống tính $\text{GiaTriTinhGiam}$ là tổng giá trị \textbf{các món không tặng} (loại trừ dòng \texttt{TANG} và phần giá trị tương ứng \texttt{SoLuongMuaDaSuDung} đã nhận quà \texttt{MUA\_TANG}, \texttt{BR21}); nếu đạt ngưỡng tối thiểu thì tính \texttt{SoTienGiam} (tối đa 1 chương trình giảm \% mỗi hóa đơn) và ghi \texttt{AP\_DUNG\_KHUYEN\_MAI} (\texttt{MaHoaDon}). \\
+Luồng thay thế & 1a. Quản lý chuyển nhanh trạng thái chương trình sang \texttt{TAM\_NGUNG} hoặc \texttt{HET\_HAN} trên \texttt{UI-08}. \\
+Ngoại lệ & 2a. Số lượng mua khả dụng chưa đạt ngưỡng \texttt{SoLuongMua} (hoặc đã dùng hết ở lần áp dụng trước theo \texttt{BR17}): hệ thống không sinh dòng tặng. \newline 3a. Giá trị phần món không tặng nhỏ hơn \texttt{GiaTriHoaDonToiThieu}: hệ thống báo không đủ điều kiện hưởng \texttt{GIAM\_PHAN\_TRAM}. \\
+Hậu điều kiện & Khuyến mãi được ghi vết minh bạch tại \texttt{AP\_DUNG\_KHUYEN\_MAI}, không xảy ra ưu đãi kép hay dùng trùng số lượng mua. \\
+Quy tắc liên quan & \texttt{BR12}, \texttt{BR13}, \texttt{BR16}, \texttt{BR17}, \texttt{BR21}, \texttt{FR07}; bảng \texttt{KHUYEN\_MAI}, \texttt{AP\_DUNG\_KHUYEN\_MAI}, \texttt{CHI\_TIET\_ORDER}, \texttt{HOA\_DON}. \\
+\end{xltabular}
+
+% --- UC-12 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-12}: Lập hóa đơn (gộp/tách) và ghi nhận giao dịch thanh toán}\label{tab:uc-12}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-12} -- Lập hóa đơn gộp/tách và ghi nhận 3 kịch bản thanh toán \\
+Mục tiêu & Cho phép Thu ngân lập hóa đơn cho phiên đơn, nhóm gộp phiên hoặc tách thành nhiều hóa đơn theo số lượng/giá trị; ghi nhận nhiều giao dịch thu/hoàn/lỗi và tự động đóng phiên, giải phóng bàn khi thu đủ. \\
+Tác nhân & \texttt{THU\_NGAN} (chính). \\
+Tiền điều kiện & Phiên hoặc \texttt{NHOM\_GOP\_PHIEN} có ít nhất 1 dòng \texttt{CHI\_TIET\_ORDER} ở trạng thái \texttt{HOP\_LE} còn nghĩa vụ chưa thanh toán hết. \\
+Kích hoạt & Thu ngân mở màn hình \texttt{UI-09}, chọn phiên hoặc nhóm gộp cần thanh toán. \\
+Luồng chính & 1. Thu ngân chọn chế độ \textbf{Gộp nhóm} (lập 1 \texttt{HOA\_DON} cho tất cả các dòng còn lại của phiên/nhóm) hoặc \textbf{Tách hóa đơn} (phân bổ từng dòng theo \texttt{SO\_LUONG} hoặc \texttt{GIA\_TRI}). \newline 2. Hệ thống kiểm tra không phân bổ vượt quá số lượng/số tiền còn lại trên từng dòng \texttt{CHI\_TIET\_ORDER} (\texttt{BR14}), tính giảm giá \texttt{BR21} và lưu \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON}. \newline 3. Thu ngân ghi nhận giao dịch vào \texttt{GIAO\_DICH\_THANH\_TOAN} theo 3 kịch bản \texttt{BR15}: (i) kết hợp \texttt{TIEN\_MAT} + \texttt{CHUYEN\_KHOAN} (kèm \texttt{MaThamChieu}); (ii) hoàn tiền \texttt{HOAN} nếu chuyển khoản thừa hoặc điều chỉnh chênh lệch mà không sửa giao dịch cũ; (iii) ghi nhận giao dịch \texttt{THAT\_BAI} khi lỗi QR/OTP rồi thực hiện giao dịch mới \texttt{THANH\_CONG}. \newline 4. Khi $\text{Thực thu ròng} = \sum \text{THU} - \sum \text{HOAN} \ge \text{TongPhaiThu}$ (và toàn bộ món của phiên đã lập hóa đơn): hệ thống cập nhật \texttt{HOA\_DON.TrangThai = 'DA\_THANH\_TOAN'}, đóng \texttt{PHIEN\_PHUC\_VU} (\texttt{DA\_KET\_THUC}), chốt \texttt{PHAN\_BO\_BAN} (\texttt{KET\_THUC\_PHIEN}), đóng \texttt{PHAN\_CONG\_PHUC\_VU} (\texttt{DA\_KET\_THUC}) và trả \texttt{BAN.TrangThai = 'TRONG'}. \\
+Luồng thay thế & 3a. Khi mới thu được một phần (\texttt{Thực thu ròng} $< \text{TongPhaiThu}$): hóa đơn tự chuyển sang \texttt{THANH\_TOAN\_MOT\_PHAN} để tiếp tục ghi nhận giao dịch bổ sung. \\
+Ngoại lệ & 2a. Phân bổ vượt nghĩa vụ còn lại của dòng order: Transaction \texttt{ROLLBACK} và báo vi phạm \texttt{BR14}. \newline 3b. Giao dịch \texttt{HOAN} có số tiền lớn hơn phần đã thu hoặc trạng thái hóa đơn không hợp lệ: chặn ghi nhận. \\
+Hậu điều kiện & Hóa đơn và lịch sử giao dịch khớp cân đối kế toán; bàn trống được giải phóng ngay trên sơ đồ \texttt{UI-01} qua WebSocket. \\
+Quy tắc liên quan & \texttt{BR14}, \texttt{BR15}, \texttt{BR21}, \texttt{FR08}; bảng \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON}, \texttt{GIAO\_DICH\_THANH\_TOAN}, \texttt{AP\_DUNG\_KHUYEN\_MAI}. \\
+\end{xltabular}
+
+% --- UC-13 ---
+\begin{xltabular}{\linewidth}{@{}p{3.8cm}Y@{}}
+\caption{Đặc tả Use Case \texttt{UC-13}: Khai thác Báo cáo tổng kết cuối ngày bằng AI (\texttt{READ-ONLY})}\label{tab:uc-13}\\
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung} \\ \midrule
+\endfirsthead
+\toprule \textbf{Thuộc tính} & \textbf{Nội dung (tiếp)} \\ \midrule
+\endhead
+\bottomrule\endfoot
+Mã và tên Use Case & \texttt{UC-13} -- Báo cáo tổng kết cuối ngày bằng AI (\texttt{READ-ONLY} \& \texttt{SQL\_FALLBACK}) \\
+Mục tiêu & Cung cấp cho Quản lý bản tổng kết vận hành cuối ngày (\textit{End-of-Day}) từ 3 View chỉ đọc trên CSDL, làm rõ 3 nội dung trọng tâm: doanh thu \& dòng tiền, món đã hết/hủy, và danh sách bàn phục vụ quá lâu kèm bàn nào, khu vực nào, quầy nào và nhân viên nào hôm đó phụ trách. \\
+Tác nhân & \texttt{QUAN\_LY} (chính). \\
+Tiền điều kiện & Người dùng đăng nhập bằng vai trò \texttt{QUAN\_LY}; 3 View chỉ đọc (\texttt{v\_ai\_doanh\_thu\_ngay}, \texttt{v\_ai\_mon\_da\_het\_va\_huy}, \texttt{v\_ai\_don\_phuc\_vu\_qua\_lau}) khả dụng trong CSDL; quyền truy cập chỉ có \texttt{SELECT} (\texttt{BR22}). \\
+Kích hoạt & Quản lý mở màn hình \texttt{UI-10}, chọn ngày báo cáo và ngưỡng SLA (mặc định 20 phút) rồi bấm \textbf{Tạo Báo cáo AI cuối ngày}. \\
+Luồng chính & 1. Hệ thống truy vấn \texttt{READ-ONLY} 3 View CSDL theo ngày chọn và ngưỡng SLA. \newline 2. Hiển thị ngay bảng KPI doanh thu (tiền hàng, giảm giá, tiền mặt, chuyển khoản, hoàn tiền, giao dịch lỗi), bảng món \texttt{TAM\_HET}/bị hủy và bảng chi tiết các phiếu quá SLA (nêu rõ \texttt{DanhSachBan}, \texttt{KhuVuc}, \texttt{TenQuay}, \texttt{NhanVienPhucVu} và độ trễ từng chặng). \newline 3. Facade AI đóng gói dữ liệu JSON và gọi bất đồng bộ Gemini Flash REST API (nếu đã cấu hình \texttt{GEMINI\_API\_KEY}) để sinh báo cáo phân tích Markdown bằng tiếng Việt gồm 4 mục (Doanh thu, Món hết/hủy, Bàn lên món chậm \& nhân viên phụ trách, Đề xuất ngày hôm sau). \\
+Luồng thay thế & 3a. Khi chưa cấu hình \texttt{GEMINI\_API\_KEY}, hết quota miễn phí hoặc mất Internet: hệ thống tự động chuyển ngay sang bộ phân tích thuần SQL (\texttt{SQL\_FALLBACK} theo \texttt{NFR08}) và vẫn xuất báo cáo đầy đủ bàn chậm, khu vực, quầy và nhân viên phục vụ. \\
+Ngoại lệ & 3b. Dịch vụ AI bên ngoài trả lỗi HTTP hoặc vượt timeout 15 giây: bắt ngoại lệ an toàn và tự động trả về kết quả từ \texttt{SQL\_FALLBACK}, không làm treo giao diện Web App. \\
+Hậu điều kiện & Quản lý nắm bắt chính xác kết quả kinh doanh trong ngày và các điểm nghẽn phục vụ để điều chỉnh nhân sự/nguyên liệu cho ngày hôm sau; CSDL gốc hoàn toàn không bị thay đổi. \\
+Quy tắc liên quan & \texttt{BR22}, \texttt{FR08.4}, \texttt{NFR08}; 3 View \texttt{v\_ai\_doanh\_thu\_ngay}, \texttt{v\_ai\_mon\_da\_het\_va\_huy}, \texttt{v\_ai\_don\_phuc\_vu\_qua\_lau}. \\
+\end{xltabular}
+
+\section{Activity Diagram}
+
+Các biểu đồ hoạt động (\textit{Activity Diagrams}) được thiết kế theo dạng làn bơi (\textit{Swimlane}) nhằm phân định rạch ròi trách nhiệm giữa các vai trò nhân viên trên Web App (Mobile PWA / Web PC) và tầng xử lý giao dịch của hệ thống với CSDL MySQL 8.0:
+
+\begin{enumerate}
+  \item \textbf{Quy trình Đặt bàn, Nhận bàn và Mở phiên phục vụ (Hình~\ref{fig:act-datban}):} Thể hiện 2 nhánh rẽ ngay từ đầu: khách đặt trước (Lễ tân tạo phiếu, hệ thống kiểm tra trùng lịch \texttt{BR02}, khi khách đến chọn mở 1 hoặc nhiều phiên \texttt{1:0..N}) và khách vãng lai (mở phiên với \texttt{MaDatBan = NULL}). Mọi bước cấp bàn đều đi qua nút kiểm tra chồng lấn \texttt{BR01} trong một Transaction.
+  \item \textbf{Quy trình Gộp phiên và Tách phiên phục vụ (Hình~\ref{fig:act-goptach}):} Nhánh \textit{Gộp phiên} kiểm tra đủ $\ge 2$ phiên (\texttt{BR04}) và chưa thuộc nhóm đang mở (\texttt{BR05}), tạo \texttt{NHOM\_GOP\_PHIEN} mà giữ nguyên \texttt{DON\_GOI\_MON.MaPhien} gốc (\texttt{BR03}). Nhánh \textit{Tách phiên} kiểm tra phương trình cân bằng số khách (\texttt{BR07}) và bàn đích (\texttt{BR01}) trước khi gọi Stored Procedure \texttt{sp\_tach\_phien}.
+  \item \textbf{Quy trình Gọi món, Phân quầy, Cập nhật \texttt{PHIEU\_CHE\_BIEN} và Hủy/Đổi món (Hình~\ref{fig:activity}):} Đây là luồng vận hành tần suất cao nhất của quán bia hơi: Phục vụ gọi món trên Mobile PWA $\rightarrow$ hệ thống snapshot giá \texttt{CHI\_TIET\_ORDER} và phân từng dòng xuống quầy \texttt{BEP}/\texttt{BIA}/\texttt{DO\_UONG} với \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO} $\rightarrow$ Quầy KDS bấm \texttt{DANG\_CHE\_BIEN} rồi \texttt{SAN\_SANG} đẩy thông báo WebSocket về Phục vụ $\rightarrow$ Phục vụ xác nhận \texttt{DA\_PHUC\_VU}. Trường hợp hủy/đổi món được xử lý đồng bộ bằng trạng thái \texttt{DA\_HUY}.
+  \item \textbf{Quy trình Áp khuyến mãi, Lập hóa đơn (Gộp/Tách) và 3 Kịch bản Thanh toán (Hình~\ref{fig:act-thanhtoan}):} Hệ thống xét khuyến mãi \texttt{MUA\_TANG} mức phiên (\texttt{BR12}, \texttt{BR13}, \texttt{BR17}) trước khi Thu ngân lập hóa đơn gộp hoặc tách (\texttt{BR14}), tính giảm phần trăm \texttt{GIAM\_PHAN\_TRAM} chỉ trên các món không tặng (\texttt{BR21}), sau đó lặp ghi nhận \texttt{GIAO\_DICH\_THANH\_TOAN} (\texttt{THU}, \texttt{HOAN}, \texttt{THAT\_BAI} theo \texttt{BR15}) tới khi đủ thực thu ròng để đóng phiên và trả bàn \texttt{TRONG}.
+  \item \textbf{Quy trình Báo cáo tổng kết cuối ngày bằng AI (Hình~\ref{fig:act-ai}):} Quản lý kích hoạt báo cáo cuối ngày $\rightarrow$ hệ thống truy vấn \texttt{READ-ONLY} 3 View (\texttt{BR22}) $\rightarrow$ gọi bất đồng bộ Gemini Flash API; nếu thành công trả về phân tích AI, nếu ngoại tuyến hoặc lỗi sẽ tự động chuyển về nhánh dự phòng \texttt{SQL\_FALLBACK} (\texttt{NFR08}).
+\end{enumerate}
+
+\reportfigure{activity-datban.pdf}{Biểu đồ hoạt động -- Đặt bàn, Nhận bàn và Mở phiên phục vụ}{fig:act-datban}
+\reportfigure{activity-goptach.pdf}{Biểu đồ hoạt động -- Gộp phiên và Tách phiên phục vụ}{fig:act-goptach}
+\reportfigure{activity.pdf}{Biểu đồ hoạt động của nghiệp vụ Gọi món, Phân quầy và Phiếu chế biến}{fig:activity}
+\reportfigure{activity-thanhtoan.pdf}{Biểu đồ hoạt động -- Khuyến mãi, Lập hóa đơn và 3 Kịch bản Thanh toán}{fig:act-thanhtoan}
+\reportfigure{activity-ai.pdf}{Biểu đồ hoạt động -- Báo cáo tổng kết cuối ngày bằng AI và SQL Fallback}{fig:act-ai}
+
+\section{Analysis Classes}
+
+Theo phương pháp mô hình hóa \textbf{BCE (\textit{Boundary -- Control -- Entity})}, các đối tượng phân tích của hệ thống được phân thành 3 nhóm lớp rõ ràng để làm đầu vào trực tiếp cho bước thiết kế kiến trúc hệ thống ở Chương~6:
+
+\begin{itemize}
+  \item \textbf{11 lớp Boundary (\texttt{B\_*}):} Đại diện cho 11 màn hình tương tác trên Web App SPA (màn hình đăng nhập tối giản \texttt{UI-00} và 10 màn hình nghiệp vụ \texttt{UI-01}--\texttt{UI-10} trên Mobile PWA / Web PC). Các lớp Boundary không chứa câu lệnh SQL hay quy tắc nghiệp vụ.
+  \item \textbf{10 lớp Control (\texttt{C\_*}):} Điều phối luồng xử lý, kiểm tra ràng buộc \texttt{BR01}--\texttt{BR22}, phân quyền vai trò (Bearer Token \& kiểm tra \texttt{QUAN\_LY} khi cấp tài khoản) và điều khiển Transaction.
+  \item \textbf{23 lớp Entity:} Ánh xạ \textbf{1-1 tuyệt đối} với \textbf{23 thực thể} của mô hình ERD V4.2 (trong đó \texttt{NHAN\_VIEN} bổ sung thuộc tính \texttt{TenDangNhap} và \texttt{MatKhauHash} để hỗ trợ đăng nhập bảo mật).
+\end{itemize}
+
+Bảng~\ref{tab:bce-classes} tổng hợp danh sách các lớp Boundary, Control và Entity cùng trách nhiệm chính theo từng cụm nghiệp vụ, tương ứng với 3 sơ đồ lớp phân tích BCE (Hình~\ref{fig:analysis-class}, Hình~\ref{fig:analysis-class-c2} và Hình~\ref{fig:analysis-class-c3}).
+
+\begin{xltabular}{\linewidth}{@{}p{2.5cm} p{4.2cm} Y@{}}
+\caption{Bảng tổng hợp các lớp phân tích theo mô hình BCE}\label{tab:bce-classes}\\
+\toprule
+\textbf{Cụm / Phân loại} & \textbf{Danh sách lớp} & \textbf{Trách nhiệm phân tích chính} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Cụm / Phân loại} & \textbf{Danh sách lớp} & \textbf{Trách nhiệm phân tích chính (tiếp)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{Boundary (11 lớp)} & \texttt{B\_DangNhapUI}, \texttt{B\_SoDoBanUI}, \texttt{B\_DatBanUI}, \texttt{B\_DieuHanhPhienUI}, \texttt{B\_PhanCongUI}, \texttt{B\_ThucDonQuayUI}, \texttt{B\_GoiMonPOSUI}, \texttt{B\_QuayCheBienKDSUI}, \texttt{B\_KhuyenMaiUI}, \texttt{B\_ThuNganHoaDonUI}, \texttt{B\_QuanLyDashboardAIUI} & Tiếp nhận thao tác người dùng tại \texttt{UI-00}--\texttt{UI-10}; hiển thị thẻ bàn 5 màu, nhận thông báo WebSocket \texttt{SAN\_SANG}, gửi yêu cầu REST API kèm Bearer Token. \\
+\textbf{Control (10 lớp)} & \texttt{C\_XacThucTaiKhoanCtrl}, \texttt{C\_KhuVucBanCtrl}, \texttt{C\_DatBanPhanBoCtrl}, \texttt{C\_PhienGopTachCtrl}, \texttt{C\_NhanVienPhanCongCtrl}, \texttt{C\_ThucDonQuayCtrl}, \texttt{C\_GoiMonCheBienCtrl}, \texttt{C\_KhuyenMaiCtrl}, \texttt{C\_HoaDonThanhToanCtrl}, \texttt{C\_TroLyAIPOSCtrl} & Xác thực tài khoản (\texttt{PBKDF2-HMAC-SHA256}), chặn phân quyền ngoài \texttt{QUAN\_LY}; thực thi \texttt{BR01}--\texttt{BR21}; điều phối 3 View AI chỉ đọc (\texttt{BR22}) và \texttt{SQL\_FALLBACK} (\texttt{NFR08}). \\
+\textbf{Entity Cụm 1 (12 lớp)} & \texttt{KHU\_VUC}, \texttt{BAN}, \texttt{PHIEU\_DAT\_BAN}, \texttt{CHI\_TIET\_DAT\_BAN}, \texttt{PHAN\_BO\_BAN}, \texttt{PHIEN\_PHUC\_VU}, \texttt{NHOM\_GOP\_PHIEN}, \texttt{CHI\_TIET\_NHOM\_GOP}, \texttt{SU\_KIEN\_TACH\_PHIEN}, \texttt{CHI\_TIET\_TACH\_PHIEN}, \texttt{NHAN\_VIEN}, \texttt{PHAN\_CONG\_PHUC\_VU} & Lưu trữ không gian 3 khu vực, bàn 4/6 chỗ, đặt bàn \texttt{1:0..N}, lịch sử phân bổ, gộp/tách phiên, tài khoản nhân viên (\texttt{TenDangNhap}, \texttt{MatKhauHash}) và phân công phục vụ. \\
+\textbf{Entity Cụm 2 (6 lớp)} & \texttt{DANH\_MUC\_MON}, \texttt{MON}, \texttt{QUAY\_XU\_LY}, \texttt{DON\_GOI\_MON}, \texttt{CHI\_TIET\_ORDER}, \texttt{PHIEU\_CHE\_BIEN} & Lưu thực đơn theo quy cách bán, 3 quầy \texttt{BEP}/\texttt{BIA}/\texttt{DO\_UONG}, đơn gọi món snapshot và tiến độ phiếu chế biến kèm 5 mốc thời gian. \\
+\textbf{Entity Cụm 3 (5 lớp)} & \texttt{KHUYEN\_MAI}, \texttt{AP\_DUNG\_KHUYEN\_MAI}, \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON}, \texttt{GIAO\_DICH\_THANH\_TOAN} & Lưu chương trình khuyến mãi, lịch sử áp dụng, hóa đơn, phân bổ gộp/tách và các giao dịch thu/hoàn/lỗi thanh toán. \\
+\end{xltabular}
+
+\reportfigure{analysis-classes.pdf}{Biểu đồ lớp phân tích BCE Cụm 1 -- Xác thực, Không gian bàn, Đặt bàn, Phiên -- Gộp -- Tách và Nhân sự (12 Entity)}{fig:analysis-class}
+\reportfigure{analysis-classes-c2.pdf}{Biểu đồ lớp phân tích BCE Cụm 2 -- Thực đơn, Quầy xử lý, Gọi món và Phiếu chế biến (6 Entity)}{fig:analysis-class-c2}
+\reportfigure{analysis-classes-c3.pdf}{Biểu đồ lớp phân tích BCE Cụm 3 -- Khuyến mãi, Hóa đơn, Thanh toán và Báo cáo AI cuối ngày (5 Entity)}{fig:analysis-class-c3}
+
+Kết quả phân tích hướng đối tượng ở Chương~5 (gồm 13 Use Case, 5 quy trình Activity và 44 lớp BCE) là cơ sở trực tiếp để thiết kế kiến trúc phân tầng, biểu đồ tuần tự, biểu đồ lớp thiết kế và giao diện Web App PWA ở Chương~6 và Chương~9.
+\end{document}

@@ -1,0 +1,30 @@
+# File tạm sinh ra khi biên dịch LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.vrb
+*.xdv
+
+# File log biên dịch và bản PDF xuất ra (mỗi máy tự build hoặc chỉ đẩy bản chốt khi cần)
+*.log
+/main.pdf
+/chapters/*.pdf
+/frontmatter/*.pdf
+
+# File cấu hình cá nhân của VS Code / hệ thống
+/.vscode/
+/conversations/
+.DS_Store
+Thumbs.db

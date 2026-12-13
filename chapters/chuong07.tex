@@ -1,0 +1,72 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+% Khi biên dịch riêng, giữ đúng số chương.
+\ifSubfilesClassLoaded{\setcounter{chapter}{6}}{}
+\chapter{Thiết kế CSDL}\label{chap:csdl}
+
+\section{Mô hình dữ liệu logic}
+
+\subsection{Quy tắc ánh xạ từ ERD sang mô hình quan hệ}
+\todoText{Nêu các quy tắc ánh xạ: thực thể thành quan hệ, thuộc tính đa trị, liên kết 1--1, 1--n, n--n.}
+
+\subsection{Ánh xạ từ mô hình thực thể liên kết sang mô hình dữ liệu quan hệ}
+
+\subsubsection{Ánh xạ các tập thực thể}
+\todoText{Mỗi thực thể thành một quan hệ, ghi dạng TênQuanHệ(khóa chính, thuộc tính...).}
+
+\subsubsection{Ánh xạ các mối liên kết (1--1, 1--n, n--n)}
+\todoText{Với từng liên kết, nêu khóa ngoại được thêm vào quan hệ nào hoặc quan hệ trung gian được tạo.}
+
+\subsubsection{Tổng hợp khóa chính và khóa ngoại}
+\todoText{Bảng tổng hợp khóa chính, khóa ngoại của tất cả các quan hệ.}
+
+\subsection{Chuẩn hóa cơ sở dữ liệu}
+
+\subsubsection{Kiểm tra dạng chuẩn}
+\todoText{Kiểm tra 1NF, 2NF, 3NF (và BCNF nếu cần) cho từng quan hệ.}
+
+\subsubsection{Kết quả sau chuẩn hóa}
+\todoText{Nêu quan hệ nào được tách hoặc điều chỉnh, danh sách quan hệ sau chuẩn hóa và dạng chuẩn đạt được.}
+
+\section{Mô hình vật lý và lược đồ cơ sở dữ liệu}
+
+\subsection{Lựa chọn hệ quản trị cơ sở dữ liệu}
+\todoText{Nêu hệ quản trị được chọn và lý do.}
+
+\subsection{Chuyển đổi kiểu dữ liệu sang mô hình vật lý}
+\todoText{Quy ước kiểu dữ liệu theo hệ quản trị đã chọn, quy ước đặt tên bảng, cột và cách chọn khóa chính.}
+
+\subsection{Đặc tả bảng dữ liệu}
+\todoText{Đoạn dẫn: số bảng của CSDL, ý nghĩa các ký hiệu ràng buộc. Sau đó mỗi bảng một bảng đặc tả theo mẫu dưới đây.}
+\begin{table}[htbp]
+\centering
+\caption{Mẫu từ điển dữ liệu của một bảng}\label{tab:data-dictionary}
+\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+\toprule Thuộc tính & Kiểu dữ liệu & Ràng buộc & Ý nghĩa \\ \midrule
+\todoText{Tên cột} & \todoText{Kiểu} & \todoText{PK, FK, UNIQUE...} & \todoText{Mô tả} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lược đồ quan hệ cơ sở dữ liệu}
+\reportfigure{database-schema.pdf}{Lược đồ cơ sở dữ liệu}{fig:database}
+
+
+
+
+\section{Toàn vẹn dữ liệu và tối ưu}
+\todoText{Một câu dẫn: các ràng buộc khóa, tham chiếu và miền giá trị đã nêu ở cột Ràng buộc của mục 7.2.3, mục này trình bày các cơ chế còn lại.}
+
+\subsection{Ràng buộc nghiệp vụ ở tầng lưu trữ}
+\todoText{Các quy tắc liên quan nhiều bảng mà CHECK không diễn đạt được (lấy từ mục 3.3), nêu cài bằng trigger hay thủ tục lưu trữ, kèm đoạn mã minh họa ngắn.}
+
+\subsection{Hành vi khi xóa và sửa dữ liệu}
+\todoText{Bảng liệt kê từng khóa ngoại: bảng con, bảng cha, hành vi khi xóa hoặc sửa (RESTRICT, CASCADE, SET NULL), kèm lý do.}
+
+\subsection{Quản lý giao dịch}
+\todoText{Những nghiệp vụ cần giao dịch và cách dùng BEGIN TRANSACTION, COMMIT, ROLLBACK.}
+
+\subsection{Chỉ mục và tối ưu truy vấn}
+\todoText{Các chỉ mục được tạo, thuộc tính phái sinh không lưu vật lý, truy vấn điển hình được lợi từ chỉ mục.}
+
+\end{document}

@@ -1,0 +1,127 @@
+
+\documentclass[../main.tex]{subfiles}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+
+% ==================================================
+% KHUNG VIỀN TRANG BÌA
+% ==================================================
+\begin{tikzpicture}[overlay,remember picture]
+    \draw[line width=2.4pt]
+        ($(current page.north west)+(1.75cm,-1.75cm)$)
+        rectangle
+        ($(current page.south east)+(-1.75cm,1.75cm)$);
+
+    \draw[line width=0.5pt]
+        ($(current page.north west)+(1.87cm,-1.87cm)$)
+        rectangle
+        ($(current page.south east)+(-1.87cm,1.87cm)$);
+\end{tikzpicture}
+
+% Thiết lập riêng cho trang bìa
+\centering
+\setstretch{1.0}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+
+% ==================================================
+% THÔNG TIN TRƯỜNG, KHOA
+% ==================================================
+\vspace*{0.5cm}
+
+{\large\bfseries \UniversityName\par}
+
+\vspace{0.25cm}
+
+{\large\bfseries \FacultyName\par}
+
+% ==================================================
+% LOGO
+% ==================================================
+\vspace{0.55cm}
+
+\includegraphics[height=3.2cm]
+    {\subfix{../figures/hust.png}}
+\hspace{1cm}
+\includegraphics[height=2.85cm]
+    {\subfix{../figures/fami.png}}
+\par
+
+% ==================================================
+% THÔNG TIN HỌC PHẦN
+% ==================================================
+\vspace{0.65cm}
+
+{\huge\bfseries BÁO CÁO HỌC PHẦN\par}
+
+\vspace{0.3cm}
+
+{\Large\bfseries \CourseName\par}
+
+\vspace{0.25cm}
+
+{\large\bfseries \CourseCode\par}
+
+% ==================================================
+% TÊN ĐỀ TÀI
+% ==================================================
+\vspace{0.65cm}
+
+{\large\bfseries ĐỀ TÀI BÁO CÁO\par}
+
+\vspace{0.25cm}
+
+\begin{minipage}{0.94\textwidth}
+    \centering
+    \LARGE\bfseries
+    \ProjectTitle\par
+\end{minipage}
+
+% ==================================================
+% THÔNG TIN LỚP VÀ NHÓM
+% ==================================================
+\vspace{0.65cm}
+
+{\large\bfseries Mã lớp: \ClassCode\par}
+
+\vspace{0.2cm}
+
+{\Large\bfseries NHÓM \ReportGroup\par}
+
+% ==================================================
+% DANH SÁCH SINH VIÊN VÀ GIẢNG VIÊN
+% ==================================================
+\vspace{0.55cm}
+
+{
+    \normalsize
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{0.94\textwidth}{@{}lY@{}}
+        Sinh viên thực hiện:
+            & \textbf{\StudentOne\ -- \StudentOneID} \\
+
+            & \textbf{\StudentTwo\ -- \StudentTwoID} \\
+
+            & \textbf{\StudentThree\ -- \StudentThreeID} \\
+
+            & \textbf{\StudentFour\ -- \StudentFourID} \\[0.2cm]
+
+        Giảng viên hướng dẫn:
+            & \textbf{\LecturerName} \\
+    \end{tabularx}
+}
+
+% ==================================================
+% THỜI GIAN BÁO CÁO
+% ==================================================
+\vfill
+
+{\large\bfseries \ReportDate\par}
+
+\vspace*{0.5cm}
+
+\end{titlepage}
+\end{document}

@@ -1,0 +1,216 @@
+\documentclass[../main.tex]{subfiles}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{geometry}
+\geometry{margin=2cm}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+
+\begin{document}
+% Khi biên dịch riêng, giữ đúng số chương.
+\ifSubfilesClassLoaded{\setcounter{chapter}{5}}{}
+\chapter{Thiết kế hệ thống}\label{chap:thiet-ke}
+\section{Kiến trúc}
+\subsection{Kiến trúc phân tầng}
+
+Hệ thống được tổ chức theo kiến trúc phân tầng gồm năm tầng, chạy dưới dạng ứng dụng web PWA trên mạng LAN nội bộ của nhà hàng. Nguyên tắc cốt lõi là mỗi tầng chỉ làm việc với tầng nằm ngay trên hoặc dưới nó. Nhờ vậy, khi một tầng thay đổi thì các tầng còn lại ít bị ảnh hưởng, và từng tầng có thể được kiểm thử riêng biệt.
+
+\textbf{Tầng giao diện} là một ứng dụng web SPA viết bằng HTML5, CSS3 và JavaScript thuần. Chỉ với một bộ mã nguồn, ứng dụng đưa ra hai cách hiển thị khác nhau tùy thiết bị. Trên điện thoại (màn hình rộng tối đa 480\,px), giao diện POS cầm tay dùng bố cục một cột, nút bấm lớn và thanh điều hướng ba nút ở phía dưới, phù hợp cho nhân viên phục vụ đi lại trong nhà hàng để gọi món, theo dõi phiếu chế biến và xác nhận khi món được giao. Trên máy tính (từ $1366 \times 768$ trở lên), giao diện POS dùng bố cục nhiều cột, phục vụ bốn vai trò: Quản lý, Lễ tân, Quầy chế biến (KDS) và Thu ngân.
+
+
+\textbf{Tầng API và điều phối nghiệp vụ} được xây dựng trên FastAPI. Tầng này mở ra các REST API dưới đường dẫn \texttt{/api/\ldots} chỉ cho phép người có quyền \texttt{QUAN\_LY} thực hiện việc cấp, khóa hay đặt lại mật khẩu tài khoản. Đây cũng là nơi điều phối toàn bộ các Use Case từ FR01 đến FR08, thực thi các quy tắc nghiệp vụ BR01--BR22, vận dụng các mẫu thiết kế State, Strategy, Observer, Factory và Facade, đồng thời quản lý Transaction thông qua IUnitOfWork. Nằm trong tầng này là thành phần AIAnalyticsFacade, chịu trách nhiệm tổng hợp báo cáo doanh thu, danh sách món đã hết và thống kê những đơn phục vụ quá lâu. Thành phần này chỉ đọc dữ liệu, và khi dịch vụ AI không khả dụng thì tự động chuyển sang phương án dự phòng bằng SQL thuần.
+
+
+\textbf{Tầng miền dữ liệu} định nghĩa 23 thực thể, cài đặt bằng Pydantic schema hoặc \texttt{@dataclass}, ánh xạ một--một với 23 bảng trong ERD V4.2. Tầng này cũng quy định các tập giá trị trạng thái chuẩn hóa như TrangThaiPhien, TrangThaiPhieuCheBien và LoaiKhuyenMai.
+
+\textbf{Tầng truy cập dữ liệu} được đảm nhiệm bởi lớp DBConnection, hỗ trợ MySQL 8.0 thông qua mysql-connector-python và cả SQLite để chạy thử cục bộ. Lớp này tách hoàn toàn các câu lệnh SQL ra khỏi giao diện và bảo đảm Transaction được commit hoặc rollback đúng cách.
+
+\textbf{Tầng cơ sở dữ liệu} là MySQL Server 8.0 với engine InnoDB và bảng mã utf8mb4, lưu trữ tập trung cả 23 bảng. Tính toàn vẹn dữ liệu được bảo đảm ngay ở mức cơ sở dữ liệu thông qua các ràng buộc PRIMARY KEY, FOREIGN KEY, UNIQUE (trong đó có TenDangNhap của bảng NHAN\_VIEN), CHECK (áp dụng từ MySQL 8.0.16), cùng với TRIGGER và STORED PROCEDURE.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.1\linewidth,height=1.2\textheight,keepaspectratio]{\subfix{../prism-uploads/image.png}}
+\caption{Sơ đồ kiến trúc phân tầng tổng thể}\label{fig:architecture}
+\end{figure}
+
+\subsection{Kiến trúc phát triển vật lý (Sơ đồ triển khai) và mã nguồn cấu trúc}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth,height=0.57\textheight,keepaspectratio]{\subfix{../prism-uploads/image_2.png}}
+\caption{Sơ đồ kiến trúc triển khai mạng nội bộ nhà hàng}\label{fig:deployment}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Cấu trúc mã nguồn và vai trò các thành phần}\label{tab:source-structure}
+\renewcommand{\arraystretch}{1.3} % Tăng khoảng cách dòng cho dễ đọc
+\begin{tabularx}{\linewidth}{|p{0.25\linewidth}|X|p{0.30\linewidth}|}
+\hline
+\textbf{Thư viện / Tệp} & \textbf{Vai trò} & \textbf{Thành phần tiêu biểu} \\ \hline
+\texttt{web\_demo/static/} & SPA và PWA của ứng dụng web tầng giao diện; gồm 11 màn hình UI-00--UI-10, trạng thái CSS và chế độ 480 px. & \texttt{index.html}, \texttt{styles.css}, \texttt{app.js}, \texttt{views\_ops.js}, \texttt{views\_admin.js}, \texttt{manifest.json}, \texttt{icon.svg} \\ \hline
+\texttt{web\_demo/app.py} & API HTTP REST, xác thực bằng Bearer Token (RBAC \texttt{QUAN\_LY}) và WebSocket tại \texttt{/ws}. & FastAPI, \texttt{\_require\_auth}, \texttt{\_require\_manager}, \texttt{websocket\_endpoint}, \texttt{find\_free\_port} \\ \hline
+\texttt{web\_demo/services.py} & Tầng nghiệp vụ BR01--BR22, Design Patterns, \texttt{RealtimeEventBus} và \texttt{AIAnalyticsFacade}. & \texttt{authenticate\_staff}, \texttt{create\_staff}, \texttt{reset\_staff\_password}, \texttt{generate\_eod\_ai\_report} \\ \hline
+\texttt{web\_demo/database.py} & Tầng truy cập dữ liệu, mã hóa PBKDF2-HMAC-SHA256, DDL 23 bảng, 3 AI Views và dữ liệu mẫu. & \texttt{DBConnection}, \texttt{hash\_password}, \texttt{verify\_password}, \texttt{init\_db}, \texttt{seed\_demo\_data} \\ \hline
+\texttt{sql/nha\_hang\_bia\_hoi\_mysql8.sql} & Script cơ sở dữ liệu MySQL 8.0 cho triển khai sản xuất (23 bảng, 30 FK, Triggers, Stored Procedures). & \texttt{CREATE TABLE}, \texttt{trg\_*}, \texttt{sp\_tach\_phien}, \texttt{v\_ai\_*} \\ \hline
+\end{tabularx}
+\end{table}
+
+
+\section{Subsystem và Interface}
+Mục này trình bày cách hệ thống được phân rã thành các phân hệ (Subsystem), quan hệ phụ thuộc giữa chúng và các giao diện (Interface) dùng để giao tiếp. Việc phân rã nhằm bảo đảm mỗi phân hệ có trách nhiệm rõ ràng, ít phụ thuộc lẫn nhau, đồng thời có thể được phát triển và kiểm thử độc lập.
+
+\noindent\textbf{Nguyên tắc phân chia phân hệ}
+
+\begin{enumerate}
+\item \textbf{Sở hữu dữ liệu:} Mỗi phân hệ quản lý một nhóm dữ liệu có liên kết chặt chẽ. Mỗi bảng trong ERD V4.2 thuộc quyền sở hữu của đúng một phân hệ; mọi thao tác ghi vào bảng đều phải đi qua phân hệ sở hữu.
+\item \textbf{Phụ thuộc một chiều:} Quan hệ phụ thuộc giữa các phân hệ có hướng và không tạo thành chu trình. Phân hệ ở cấp cao hơn chỉ gọi phân hệ ở cấp thấp hơn.
+\item \textbf{Giao tiếp qua giao diện:} Các phân hệ giao tiếp thông qua giao diện, không phụ thuộc trực tiếp vào lớp cài đặt. Giao diện được khai báo bằng \texttt{typing.Protocol} của Python, cho phép thay thế phần cài đặt, chẳng hạn dùng kho dữ liệu giả lập khi kiểm thử.
+\end{enumerate}
+
+\subsection{Danh sách và quan hệ phụ thuộc giữa các phân hệ}
+Hệ thống gồm chín phân hệ nghiệp vụ, trong đó có tám phân hệ nghiệp vụ cốt lõi và một phân hệ phân tích AI; ngoài ra còn có một phân hệ lưu trữ dùng chung và một phân hệ trình bày.
+
+\begin{xltabular}{\linewidth}{|p{0.07\linewidth}|p{0.23\linewidth}|X|p{0.31\linewidth}|}
+\caption{Danh sách phân hệ, dữ liệu quản lý và trách nhiệm}\label{tab:subsystems}\\
+\hline
+\textbf{Mã} & \textbf{Phân hệ} & \textbf{Dữ liệu quản lý} & \textbf{Trách nhiệm chính} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} -- tiếp theo}\\
+\hline
+\textbf{Mã} & \textbf{Phân hệ} & \textbf{Dữ liệu quản lý} & \textbf{Trách nhiệm chính} \\ \hline
+\endhead
+\hline
+\multicolumn{4}{r}{Còn tiếp ở trang sau}\\
+\endfoot
+\hline
+\endlastfoot
+Sub1 & \texttt{TableSpace\allowbreak Subsystem} & \texttt{KHU\_VUC}, \texttt{BAN} & Quản lý khu vực, bàn và trạng thái bàn. \\ \hline
+Sub2 & \texttt{Reservation\allowbreak Alloc\allowbreak Subsystem} & \texttt{PHIEU\_DAT\_BAN}, \texttt{CHI\_TIET\_DAT\_BAN}, \texttt{PHAN\_BO\_BAN} & Tiếp nhận đặt bàn, kiểm tra trùng lịch và phân bổ bàn cho phiên. \\ \hline
+Sub3 & \texttt{Session\allowbreak Lifecycle\allowbreak Subsystem} & \texttt{PHIEN\_PHUC\_VU}, \texttt{NHOM\_GOP\_PHIEN}, \texttt{CHI\_TIET\_NHOM\_GOP}, \texttt{SU\_KIEN\_TACH\_PHIEN}, \texttt{CHI\_TIET\_TACH\_PHIEN} & Quản lý vòng đời phiên: mở, chuyển bàn, gộp, tách và kết thúc. \\ \hline
+Sub4 & \texttt{Staff\allowbreak Assignment\allowbreak Subsystem} & \texttt{NHAN\_VIEN}, \texttt{PHAN\_CONG\_PHUC\_VU} & Quản lý nhân viên, tài khoản đăng nhập và phân công phục vụ theo phiên. \\ \hline
+Sub5 & \texttt{MenuStation\allowbreak Subsystem} & \texttt{DANH\_MUC\_MON}, \texttt{MON}, \texttt{QUAY\_XU\_LY} & Quản lý thực đơn, quầy xử lý (BẾP, BIA, ĐỒ UỐNG) và trạng thái món. \\ \hline
+Sub6 & \texttt{OrderKitchen\allowbreak Subsystem} & \texttt{DON\_GOI\_MON}, \texttt{CHI\_TIET\_ORDER}, \texttt{PHIEU\_CHE\_BIEN} & Ghi nhận gọi món, phân phiếu xuống quầy, theo dõi chế biến, thông báo và giao món. \\ \hline
+Sub7 & \texttt{Promotion\allowbreak Subsystem} & \texttt{KHUYEN\_MAI}, \texttt{AP\_DUNG\_KHUYEN\_MAI} & Áp dụng khuyến mãi mua tặng và giảm phần trăm. \\ \hline
+Sub8 & \texttt{Billing\allowbreak Payment\allowbreak Subsystem} & \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON}, \texttt{GIAO\_DICH\_THANH\_TOAN} & Lập hóa đơn, ghi nhận thanh toán, đóng phiên và giải phóng bàn. \\ \hline
+Sub9 & \texttt{AIAnalytics\allowbreak Subsystem} & Ba view chỉ đọc \texttt{v\_ai\_*} & Phân tích doanh thu, món đã hết và đơn phục vụ quá lâu; chỉ có quyền đọc. \\ \hline
+-- & \texttt{SharedPersistence\allowbreak Subsystem} & \texttt{IUnitOfWork}, các Repository và MySQL 8.0 & Cung cấp giao dịch và truy cập dữ liệu cho mọi phân hệ. \\ \hline
+-- & \texttt{Presentation\allowbreak Subsystem} & Web App PWA (Mobile LAN và Desktop) & Hiển thị giao diện và gọi các phân hệ nghiệp vụ. \\ \hline
+\end{xltabular}
+
+\noindent\textbf{ Quan hệ phụ thuộc giữa các phân hệ}
+
+\begin{itemize}
+\item Phân hệ Trình bày gọi tới cả chín phân hệ nghiệp vụ.
+\item Sub3 phụ thuộc Sub2, vì phiên phục vụ được mở từ phiếu đặt bàn và cần kiểm tra phân bổ bàn.
+\item Sub6 phụ thuộc Sub5 và Sub4: phân hệ cần thông tin món, quầy mặc định của món và danh sách nhân viên được phân công để gửi thông báo.
+\item Sub8 phụ thuộc Sub6 và Sub7: hóa đơn được lập từ các dòng gọi món và áp dụng khuyến mãi khi tính tiền.
+\item Sub1, Sub2, Sub4, Sub5 và Sub7 truy cập dữ liệu trực tiếp qua phân hệ lưu trữ dùng chung.
+\item Sub9 chỉ có quyền đọc (SELECT) trên các view chuyên dụng, tuân thủ quy tắc BR22.
+\end{itemize}
+Do không có phụ thuộc vòng, thứ tự phát triển và tích hợp có thể đi từ các phân hệ nền (Sub1, Sub4, Sub5, Sub7) đến các phân hệ phụ thuộc (Sub2 đến Sub3; Sub6 đến Sub8), rồi cuối cùng là Sub9.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.68\textheight,keepaspectratio]{\subfix{../prism-uploads/image_4.png}}
+\caption{Sơ đồ Kiến trúc Subsystem (9 Subsystem nghiệp vụ và AI)}\label{fig:subsystem-dependencies}
+\end{figure}
+
+\subsection{Đặc tả chi tiết các Interface}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{|p{0.18\linewidth}|p{0.10\linewidth}|p{0.22\linewidth}|X|}
+\hline
+\textbf{Interface} & \textbf{Thuộc Subsystem} & \textbf{Các phương thức chính} & \textbf{Trách nhiệm \& Ngoại lệ chính} \\ \hline
+\texttt{IUnitOfWork} & SharedPersistence & \texttt{begin()}, \texttt{commit()}, \texttt{rollback()} & Đảm bảo tính nguyên tử ACID khi thao tác đa bảng trên MySQL 8.0. \\ \hline
+\texttt{ITableAllocationService} & Sub1, Sub2 & \texttt{tao\_va\_xac\_nhan\_dat\_ban()}, \texttt{kiem\_tra\_ban\_kha\_dung()}, \texttt{phan\_bo\_ban()} & Thực thi chống trùng lịch BR02 và chống chồng lấn bàn BR01. \\ \hline
+\texttt{ISessionLifecycleService} & Sub3 & \texttt{mo\_phien\_tu\_dat\_ban()}, \texttt{mo\_phien\_vang\_lai()}, \texttt{chuyen\_ban()}, \texttt{gop\_nhom\_phien()}, \texttt{tach\_phien()} & Thực thi quan hệ 1:0..N, giữ nguyên order gốc BR03--BR05, cân bằng khách BR06--BR07. \\ \hline
+\texttt{IStaffAssignmentService} & Sub4 & \texttt{phan\_cong\_phuc\_vu()}, \texttt{ket\_thuc\_phan\_cong()}, \texttt{lay\_nhan\_vien\_dang\_phan\_cong()} & Cung cấp danh sách nhân viên hợp lệ cho giao món (BR10, BR20). \\ \hline
+\texttt{IMenuStationService} & Sub5 & \texttt{quan\_ly\_mon()}, \texttt{bao\_tam\_het\_mon()}, \texttt{lay\_thuc\_don\_theo\_quay()} & Quản lý quy cách bán theo MaMon và trạng thái DANG\_BAN / TAM\_HET. \\ \hline
+\texttt{IOrderKitchenService} & Sub6 & \texttt{xac\_nhan\_don\_goi\_mon()}, \texttt{cap\_nhat\_trang\_thai\_phieu()}, \texttt{xac\_nhan\_da\_phuc\_vu()}, \texttt{huy\_hoac\_doi\_mon()} & Snapshot giá CHI\_TIET\_ORDER, phân quầy theo MaQuayMacDinh, cập nhật PHIEU\_CHE\_BIEN + 5 mốc DATETIME. \\ \hline
+\texttt{IKitchenNotificationObserver} & Sub6 $\leftrightarrow$ UI & \texttt{on\_ticket\_ready()}, \texttt{on\_ticket\_changed()} & Giao diện Observer phát sự kiện từ Service qua RealtimeEventBus (WebSocket /ws) tới các trình duyệt POS (BR11). \\ \hline
+\texttt{IPromotionEngine} & Sub7 & \texttt{ap\_dung\_mua\_tang\_phien()}, \texttt{tinh\_gia\_tri\_khong\_tang()}, \texttt{ap\_dung\_giam\_phan\_tram\_hoa\_don()} & Thực thi BR12, BR13, BR16, BR17 và quy tắc chỉ giảm \% trên các món không tặng (BR21). \\ \hline
+\texttt{IBillingPaymentService} & Sub8 & \texttt{lap\_hoa\_don()}, \texttt{ghi\_nhan\_giao\_dich()}, \texttt{dong\_phien\_sau\_thanh\_toan()} & Kiểm tra phân bổ BR14 và xử lý 3 kịch bản thanh toán BR15. \\ \hline
+\texttt{IAIAnalyticsService} & Sub9 & \texttt{phan\_tich\_doanh\_thu()}, \texttt{thong\_ke\_mon\_da\_het()}, \texttt{thong\_ke\_don\_phuc\_vu\_qua\_lau()}, \texttt{hoi\_dap\_so\_lieu()} & Đọc READ-ONLY từ MySQL 8.0 (BR22) kèm cơ chế Fallback SQL thuần (NFR08). \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Class Diagram}
+Mục này trình bày nguyên tắc thiết kế lớp, cấu trúc gói domain, các gói nghiệp vụ và dữ liệu, cùng với các lớp giao diện của Web App.
+
+\subsection{Nguyên tắc thiết kế lớp}
+Các lớp thiết kế được tổ chức thành bốn gói: \texttt{domain} (thực thể), \texttt{services} (nghiệp vụ), \texttt{repositories/db} (truy cập dữ liệu), \texttt{ai} (phân tích), cùng các lớp giao diện của Web App. Phạm vi truy cập được ký hiệu như sau:
+\begin{itemize}
+\item Ký hiệu \texttt{+} là thành phần công khai (public).
+\item Ký hiệu \texttt{-} là thành phần riêng của lớp (private).
+\end{itemize}
+
+\textbf{Thuộc tính} của các lớp thực thể được để công khai nhằm phục vụ ánh xạ dữ liệu. Các thành phần phụ thuộc của lớp dịch vụ như \texttt{uow}, \texttt{notifier}, \texttt{promo\_engine} và \texttt{repo} được để riêng tư, chỉ được truy cập vào qua hàm khởi tạo.
+ Các quan hệ giữa lớp được thể hiện như sau:
+\begin{itemize}
+\item \textbf{Hợp thành (composition, hình thoi đặc):} áp dụng cho cặp cha--con mà lớp con không tồn tại độc lập, ví dụ phiếu đặt bàn và chi tiết đặt bàn.
+\item \textbf{Tập hợp (aggregation, hình thoi rỗng):} áp dụng cho lớp điều hướng giao diện với các view.
+\item \textbf{Kết hợp (association):} có ghi bội số (multiplicity) ở hai đầu quan hệ.
+\item \textbf{Hiện thực hóa (mũi tên nét đứt, đầu tam giác rỗng):} áp dụng khi lớp cài đặt một interface.
+\item \textbf{Phụ thuộc (mũi tên nét đứt, đầu mở):} áp dụng khi một lớp sử dụng lớp khác.
+\end{itemize}
+
+\subsection{Gói domain}
+Gói \texttt{domain} gồm 23 lớp thực thể ánh xạ một--một với 23 bảng của ERD V4.2, chia thành hai cụm để biểu đồ dễ đọc.
+
+\subsubsection{Cụm 1: Không gian, đặt bàn, phiên phục vụ và nhân sự}
+Cụm 1 gồm 12 lớp thuộc các nhóm không gian, đặt bàn, phiên phục vụ và nhân sự. Các quan hệ chính gồm:
+\begin{itemize}
+\item Một khu vực gồm nhiều bàn.
+\item Một phiếu đặt bàn gồm ít nhất một chi tiết đặt bàn và có thể sinh từ 0 đến nhiều phiên (quan hệ 1:0..N).
+\item Một phiên có ít nhất một bản ghi phân bổ bàn.
+\item Một nhóm gộp gồm ít nhất hai phiên.
+\item Một sự kiện tách phiên gồm ít nhất một chi tiết tách.
+\end{itemize}
+Các lớp có phương thức nghiệp vụ nội tại như \texttt{BAN.co\_the\_phuc\_vu()}, \texttt{PHIEU\_DAT\_BAN.kiem\_tra\_khoang\_thoi\_gian()}, \texttt{PHAN\_BO\_BAN.dang\_hieu\_luc()}, \texttt{PHIEN\_PHUC\_VU.dang\_mo()} và \texttt{NHAN\_VIEN.dang\_lam\_viec()}.
+
+\reportfigure{class-domain-1.png}{Biểu đồ lớp thiết kế, gói domain (cụm 1)}{fig:class-domain-1}
+
+\subsubsection{Cụm 2: Thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi}
+Cụm 2 gồm 11 lớp thuộc các nhóm thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi. Mỗi dòng \texttt{CHI\_TIET\_ORDER} lưu snapshot tên món, đơn vị tính và đơn giá tại thời điểm gọi, đồng thời có tối đa một \texttt{PHIEU\_CHE\_BIEN}. 
+
+Phiếu chế biến lưu năm mốc thời gian xử lý và cung cấp các phương thức \texttt{tinh\_tong\_thoi\_gian\_phuc\_vu()} cùng \texttt{la\_qua\_sla()} để thống kê các đơn phục vụ quá lâu.
+
+\texttt{HOA\_DON} hợp thành từ các \texttt{CHI\_TIET\_HOA\_DON} (phân bổ theo từng dòng order) và các \texttt{GIAO\_DICH\_THANH\_TOAN}. 
+
+\texttt{KHUYEN\_MAI} cung cấp phương thức \texttt{dang\_hieu\_luc(now)} và liên kết với \texttt{AP\_DUNG\_KHUYEN\_MAI} để lưu vết mỗi lần áp dụng.
+
+\reportfigure{class-domain-2.png}{Biểu đồ lớp thiết kế, gói domain (cụm 2)}{fig:class-domain-2}
+
+\subsection{Các gói services, repositories, ai và db}
+Tầng nghiệp vụ gồm các lớp \texttt{TableAllocationService}, \texttt{SessionLifecycleService}, \texttt{OrderKitchenService} và \texttt{BillingPaymentService}. Tất cả đều phụ thuộc vào interface \texttt{IUnitOfWork}, được tiêm qua hàm khởi tạo. Ngoài ra, \texttt{OrderKitchenService} có thành phần riêng tư \texttt{notifier} để phát thông báo, còn \texttt{BillingPaymentService} có \texttt{promo\_engine} để tính khuyến mãi.
+
+\texttt{MySqlUnitOfWork} hiện thực hóa \texttt{IUnitOfWork} và lấy kết nối từ \texttt{DatabaseConnectionPool}. Lớp này được thiết kế theo mẫu Singleton để toàn hệ thống dùng chung một nhóm kết nối.
+
+Trong gói phân tích AI, \texttt{AIAnalyticsFacade} (mẫu Facade) kết hợp \texttt{ReadOnlyAnalyticsRepository}, \texttt{AIClient} và \texttt{SqlFallbackAnalyzer}, cung cấp ba phương thức thống kê doanh thu, món đã hết và đơn phục vụ quá lâu. Repository phân tích chỉ chứa các truy vấn đọc.
+
+\reportfigure{class-services.png}{Biểu đồ lớp thiết kế, các gói services, repositories, ai và db}{fig:class-services}
+
+\subsection{Tầng giao diện Web App}
+Tầng giao diện được tổ chức quanh lớp \texttt{AppRouterSPA}. Lớp này lưu nhân viên đăng nhập hiện tại, token xác thực và cờ chế độ cầm tay; đồng thời chịu trách nhiệm điều hướng màn hình, kết nối WebSocket và gọi API. Lớp này tổng hợp bốn nhóm view:
+\begin{itemize}
+\item \texttt{HandheldWaiterViews}: sơ đồ bàn, điều hành phiên, gọi món, theo dõi phiếu và cửa sổ chuông món sẵn sàng.
+\item \texttt{KDSKitchenView}: màn hình quầy và chuyển trạng thái phiếu.
+\item \texttt{CashierBillingView}: lập hóa đơn và ghi nhận thanh toán.
+\item \texttt{ManagerDashboardView}: tài khoản nhân viên, thực đơn và quầy, khuyến mãi, Trợ lý AI.
+\end{itemize}
+\texttt{AppRouterSPA} trao đổi hai chiều với \texttt{RealtimeEventBus} qua WebSocket \texttt{/ws}; \texttt{ManagerDashboardView} gọi \texttt{AIAnalyticsFacade} qua \texttt{POST /api/ai/eod-report}.
+
+\reportfigure{class-ui.png}{Biểu đồ lớp thiết kế, tầng giao diện Web App}{fig:class-ui}
+
+\section{Sequence Diagram}
+\todoText{Chỉ rõ các đối tượng, thông điệp, thứ tự tương tác và nhánh điều kiện của các Use Case tiêu biểu.}
+\reportfigure{sequence.pdf}{Biểu đồ tuần tự}{fig:sequence}
+
+\end{document}
