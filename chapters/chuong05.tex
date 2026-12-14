@@ -45,21 +45,66 @@ Toàn bộ nghiệp vụ của hệ thống được bao phủ bởi \textbf{13 
 \texttt{UC-13} & Khai thác Báo cáo tổng kết cuối ngày bằng AI (\texttt{READ-ONLY}) & \texttt{QUAN\_LY} & Web PC & \texttt{FR08} \\
 \end{xltabular}
 
-Biểu đồ Use Case tổng thể (Hình~\ref{fig:usecase}) thể hiện mối liên kết giữa 5 tác nhân và 13 Use Case trong phạm vi hệ thống. Để thuận tiện trình bày các quan hệ \texttt{<<include>>} (bắt buộc kèm theo) và \texttt{<<extend>>} (mở rộng tùy tình huống), hệ thống được tách thành 4 biểu đồ chi tiết:
+Biểu đồ Use Case tổng thể (Hình~\ref{fig:usecase}) thể hiện mối liên kết giữa 5 tác nhân và 13 Use Case trong phạm vi hệ thống.
 
-\reportfigure{use-case.pdf}{Biểu đồ Use Case tổng thể của hệ thống}{fig:usecase}
+\clearpage
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/use-case.pdf}}
+  \caption{Biểu đồ Use Case tổng thể của hệ thống}
+  \label{fig:usecase}
+\end{sidewaysfigure}
+\clearpage
 
-\begin{itemize}
-  \item \textbf{Nhóm 1 -- Đặt bàn, Phân bổ và Điều hành Phiên (Hình~\ref{fig:uc-g1}):} \texttt{UC-02} bắt buộc bao gồm (\texttt{<<include>>}) kiểm tra trùng lịch \texttt{BR02}; các thao tác \texttt{UC-03}, \texttt{UC-04} và \texttt{UC-06} đều bắt buộc bao gồm kiểm tra chống chồng lấn thời gian phân bổ bàn \texttt{BR01}.
-  \item \textbf{Nhóm 2 -- Gọi món và Điều phối Chế biến (Hình~\ref{fig:uc-g2}):} \texttt{UC-09} bao gồm bước phân từng dòng \texttt{CHI\_TIET\_ORDER} xuống đúng quầy và khởi tạo \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO}, đồng thời mở rộng (\texttt{<<extend>>}) xét áp dụng \texttt{MUA\_TANG} mức phiên; \texttt{UC-10} bao gồm gửi thông báo WebSocket khi \texttt{SAN\_SANG} và xác nhận \texttt{DA\_PHUC\_VU}, đồng thời mở rộng xử lý hủy/đổi món đồng bộ (\texttt{DA\_HUY}).
-  \item \textbf{Nhóm 3 -- Khuyến mãi, Hóa đơn và Thanh toán (Hình~\ref{fig:uc-g3}):} \texttt{UC-12} bao gồm phân bổ \texttt{CHI\_TIET\_HOA\_DON} (\texttt{BR14}) và ghi nhận 3 kịch bản \texttt{GIAO\_DICH\_THANH\_TOAN} (\texttt{BR15}); đồng thời mở rộng áp \texttt{GIAM\_PHAN\_TRAM} chỉ trên các món không tặng (\texttt{BR21}).
-  \item \textbf{Nhóm 4 -- Quản trị Nền, Tài khoản, Phân công và Báo cáo AI cuối ngày (Hình~\ref{fig:uc-g4}):} \texttt{UC-08} mở rộng thao tác báo tạm hết món (\texttt{TAM\_HET}) cho quầy chế biến; \texttt{UC-13} bao gồm tổng kết doanh thu, thống kê món hết/hủy và thống kê các đơn phục vụ quá lâu kèm bàn, khu vực, quầy và nhân viên phục vụ (\texttt{BR22}, \texttt{NFR08}).
-\end{itemize}
+Để làm rõ các quan hệ \texttt{<<include>>} (bắt buộc kèm theo) và \texttt{<<extend>>} (mở rộng tùy tình huống), biểu đồ Use Case được phân tách thành 4 nhóm chi tiết dưới đây:
 
-\reportfigure{use-case-g1.pdf}{Biểu đồ Use Case nhóm Đặt bàn, Phân bổ và Điều hành Phiên}{fig:uc-g1}
-\reportfigure{use-case-g2.pdf}{Biểu đồ Use Case nhóm Gọi món, Phân quầy và Phiếu chế biến}{fig:uc-g2}
-\reportfigure{use-case-g3.pdf}{Biểu đồ Use Case nhóm Khuyến mãi, Hóa đơn và Thanh toán}{fig:uc-g3}
-\reportfigure{use-case-g4.pdf}{Biểu đồ Use Case nhóm Quản trị Nền, Tài khoản và Báo cáo AI cuối ngày}{fig:uc-g4}
+\paragraph{a) Nhóm 1 -- Đặt bàn, Phân bổ và Điều hành Phiên:}
+\texttt{UC-02} bắt buộc bao gồm (\texttt{<<include>>}) kiểm tra trùng lịch \texttt{BR02}; các thao tác \texttt{UC-03}, \texttt{UC-04} và \texttt{UC-06} đều bắt buộc bao gồm kiểm tra chống chồng lấn thời gian phân bổ bàn \texttt{BR01} (Hình~\ref{fig:uc-g1}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/use-case-g1.pdf}}%
+  }
+  \caption{Biểu đồ Use Case nhóm Đặt bàn, Phân bổ và Điều hành Phiên}
+  \label{fig:uc-g1}
+\end{figure}
+
+\paragraph{b) Nhóm 2 -- Gọi món và Điều phối Chế biến:}
+\texttt{UC-09} bao gồm bước phân từng dòng \texttt{CHI\_TIET\_ORDER} xuống đúng quầy và khởi tạo \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO}, đồng thời mở rộng (\texttt{<<extend>>}) xét áp dụng \texttt{MUA\_TANG} mức phiên; \texttt{UC-10} bao gồm gửi thông báo WebSocket khi \texttt{SAN\_SANG} và xác nhận \texttt{DA\_PHUC\_VU}, đồng thời mở rộng xử lý hủy/đổi món đồng bộ (\texttt{DA\_HUY}) (Hình~\ref{fig:uc-g2}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/use-case-g2.pdf}}%
+  }
+  \caption{Biểu đồ Use Case nhóm Gọi món, Phân quầy và Phiếu chế biến}
+  \label{fig:uc-g2}
+\end{figure}
+
+\paragraph{c) Nhóm 3 -- Khuyến mãi, Hóa đơn và Thanh toán:}
+\texttt{UC-12} bao gồm phân bổ \texttt{CHI\_TIET\_HOA\_DON} (\texttt{BR14}) và ghi nhận 3 kịch bản \texttt{GIAO\_DICH\_THANH\_TOAN} (\texttt{BR15}); đồng thời mở rộng áp \texttt{GIAM\_PHAN\_TRAM} chỉ trên các món không tặng (\texttt{BR21}) (Hình~\ref{fig:uc-g3}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/use-case-g3.pdf}}%
+  }
+  \caption{Biểu đồ Use Case nhóm Khuyến mãi, Hóa đơn và Thanh toán}
+  \label{fig:uc-g3}
+\end{figure}
+
+\paragraph{d) Nhóm 4 -- Quản trị Nền, Tài khoản, Phân công và Báo cáo AI cuối ngày:}
+\texttt{UC-08} mở rộng thao tác báo tạm hết món (\texttt{TAM\_HET}) cho quầy chế biến; \texttt{UC-13} bao gồm tổng kết doanh thu, thống kê món hết/hủy và thống kê các đơn phục vụ quá lâu kèm bàn, khu vực, quầy và nhân viên phục vụ (\texttt{BR22}, \texttt{NFR08}) (Hình~\ref{fig:uc-g4}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/use-case-g4.pdf}}%
+  }
+  \caption{Biểu đồ Use Case nhóm Quản trị Nền, Tài khoản và Báo cáo AI cuối ngày}
+  \label{fig:uc-g4}
+\end{figure}
 
 \section{Use Case Specification}
 
@@ -327,21 +372,62 @@ Quy tắc liên quan & \texttt{BR22}, \texttt{FR08.4}, \texttt{NFR08}; 3 View \t
 
 \section{Activity Diagram}
 
-Các biểu đồ hoạt động (\textit{Activity Diagrams}) được thiết kế theo dạng làn bơi (\textit{Swimlane}) nhằm phân định rạch ròi trách nhiệm giữa các vai trò nhân viên trên Web App (Mobile PWA / Web PC) và tầng xử lý giao dịch của hệ thống với CSDL MySQL 8.0:
+Các biểu đồ hoạt động (\textit{Activity Diagrams}) được thiết kế theo dạng làn bơi (\textit{Swimlane}) nhằm phân định rạch ròi trách nhiệm giữa các vai trò nhân viên trên Web App (Mobile PWA / Web PC) và tầng xử lý giao dịch của hệ thống với CSDL MySQL 8.0. Năm quy trình trọng tâm được trình bày lần lượt cùng sơ đồ tương ứng:
 
-\begin{enumerate}
-  \item \textbf{Quy trình Đặt bàn, Nhận bàn và Mở phiên phục vụ (Hình~\ref{fig:act-datban}):} Thể hiện 2 nhánh rẽ ngay từ đầu: khách đặt trước (Lễ tân tạo phiếu, hệ thống kiểm tra trùng lịch \texttt{BR02}, khi khách đến chọn mở 1 hoặc nhiều phiên \texttt{1:0..N}) và khách vãng lai (mở phiên với \texttt{MaDatBan = NULL}). Mọi bước cấp bàn đều đi qua nút kiểm tra chồng lấn \texttt{BR01} trong một Transaction.
-  \item \textbf{Quy trình Gộp phiên và Tách phiên phục vụ (Hình~\ref{fig:act-goptach}):} Nhánh \textit{Gộp phiên} kiểm tra đủ $\ge 2$ phiên (\texttt{BR04}) và chưa thuộc nhóm đang mở (\texttt{BR05}), tạo \texttt{NHOM\_GOP\_PHIEN} mà giữ nguyên \texttt{DON\_GOI\_MON.MaPhien} gốc (\texttt{BR03}). Nhánh \textit{Tách phiên} kiểm tra phương trình cân bằng số khách (\texttt{BR07}) và bàn đích (\texttt{BR01}) trước khi gọi Stored Procedure \texttt{sp\_tach\_phien}.
-  \item \textbf{Quy trình Gọi món, Phân quầy, Cập nhật \texttt{PHIEU\_CHE\_BIEN} và Hủy/Đổi món (Hình~\ref{fig:activity}):} Đây là luồng vận hành tần suất cao nhất của quán bia hơi: Phục vụ gọi món trên Mobile PWA $\rightarrow$ hệ thống snapshot giá \texttt{CHI\_TIET\_ORDER} và phân từng dòng xuống quầy \texttt{BEP}/\texttt{BIA}/\texttt{DO\_UONG} với \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO} $\rightarrow$ Quầy KDS bấm \texttt{DANG\_CHE\_BIEN} rồi \texttt{SAN\_SANG} đẩy thông báo WebSocket về Phục vụ $\rightarrow$ Phục vụ xác nhận \texttt{DA\_PHUC\_VU}. Trường hợp hủy/đổi món được xử lý đồng bộ bằng trạng thái \texttt{DA\_HUY}.
-  \item \textbf{Quy trình Áp khuyến mãi, Lập hóa đơn (Gộp/Tách) và 3 Kịch bản Thanh toán (Hình~\ref{fig:act-thanhtoan}):} Hệ thống xét khuyến mãi \texttt{MUA\_TANG} mức phiên (\texttt{BR12}, \texttt{BR13}, \texttt{BR17}) trước khi Thu ngân lập hóa đơn gộp hoặc tách (\texttt{BR14}), tính giảm phần trăm \texttt{GIAM\_PHAN\_TRAM} chỉ trên các món không tặng (\texttt{BR21}), sau đó lặp ghi nhận \texttt{GIAO\_DICH\_THANH\_TOAN} (\texttt{THU}, \texttt{HOAN}, \texttt{THAT\_BAI} theo \texttt{BR15}) tới khi đủ thực thu ròng để đóng phiên và trả bàn \texttt{TRONG}.
-  \item \textbf{Quy trình Báo cáo tổng kết cuối ngày bằng AI (Hình~\ref{fig:act-ai}):} Quản lý kích hoạt báo cáo cuối ngày $\rightarrow$ hệ thống truy vấn \texttt{READ-ONLY} 3 View (\texttt{BR22}) $\rightarrow$ gọi bất đồng bộ Gemini Flash API; nếu thành công trả về phân tích AI, nếu ngoại tuyến hoặc lỗi sẽ tự động chuyển về nhánh dự phòng \texttt{SQL\_FALLBACK} (\texttt{NFR08}).
-\end{enumerate}
+\paragraph{a) Quy trình Đặt bàn, Nhận bàn và Mở phiên phục vụ:}
+Biểu đồ thể hiện 2 nhánh rẽ ngay từ đầu: khách đặt trước (Lễ tân tạo phiếu, hệ thống kiểm tra trùng lịch \texttt{BR02}, khi khách đến chọn mở 1 hoặc nhiều phiên \texttt{1:0..N}) và khách vãng lai (mở phiên với \texttt{MaDatBan = NULL}). Mọi bước cấp bàn đều đi qua nút kiểm tra chồng lấn \texttt{BR01} trong một Transaction (Hình~\ref{fig:act-datban}).
 
-\reportfigure{activity-datban.pdf}{Biểu đồ hoạt động -- Đặt bàn, Nhận bàn và Mở phiên phục vụ}{fig:act-datban}
-\reportfigure{activity-goptach.pdf}{Biểu đồ hoạt động -- Gộp phiên và Tách phiên phục vụ}{fig:act-goptach}
-\reportfigure{activity.pdf}{Biểu đồ hoạt động của nghiệp vụ Gọi món, Phân quầy và Phiếu chế biến}{fig:activity}
-\reportfigure{activity-thanhtoan.pdf}{Biểu đồ hoạt động -- Khuyến mãi, Lập hóa đơn và 3 Kịch bản Thanh toán}{fig:act-thanhtoan}
-\reportfigure{activity-ai.pdf}{Biểu đồ hoạt động -- Báo cáo tổng kết cuối ngày bằng AI và SQL Fallback}{fig:act-ai}
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/activity-datban.pdf}}%
+  }
+  \caption{Biểu đồ hoạt động -- Đặt bàn, Nhận bàn và Mở phiên phục vụ}\label{fig:act-datban}
+\end{figure}
+
+\paragraph{b) Quy trình Gộp phiên và Tách phiên phục vụ:}
+Nhánh \textit{Gộp phiên} kiểm tra đủ $\ge 2$ phiên (\texttt{BR04}) và chưa thuộc nhóm đang mở (\texttt{BR05}), tạo \texttt{NHOM\_GOP\_PHIEN} mà giữ nguyên \texttt{DON\_GOI\_MON.MaPhien} gốc (\texttt{BR03}). Nhánh \textit{Tách phiên} kiểm tra phương trình cân bằng số khách (\texttt{BR07}) và bàn đích (\texttt{BR01}) trước khi gọi Stored Procedure \texttt{sp\_tach\_phien} (Hình~\ref{fig:act-goptach}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/activity-goptach.pdf}}%
+  }
+  \caption{Biểu đồ hoạt động -- Gộp phiên và Tách phiên phục vụ}\label{fig:act-goptach}
+\end{figure}
+
+\paragraph{c) Quy trình Gọi món, Phân quầy, Cập nhật \texttt{PHIEU\_CHE\_BIEN} và Hủy/Đổi món:}
+Đây là luồng vận hành tần suất cao nhất của quán bia hơi: Phục vụ gọi món trên Mobile PWA $\rightarrow$ hệ thống snapshot giá \texttt{CHI\_TIET\_ORDER} và phân từng dòng xuống quầy \texttt{BEP}/\texttt{BIA}/\texttt{DO\_UONG} với \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO} $\rightarrow$ Quầy KDS bấm \texttt{DANG\_CHE\_BIEN} rồi \texttt{SAN\_SANG} đẩy thông báo WebSocket về Phục vụ $\rightarrow$ Phục vụ xác nhận \texttt{DA\_PHUC\_VU}. Trường hợp hủy/đổi món được xử lý đồng bộ bằng trạng thái \texttt{DA\_HUY} (Hình~\ref{fig:activity}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/activity.pdf}}%
+  }
+  \caption{Biểu đồ hoạt động của nghiệp vụ Gọi món, Phân quầy và Phiếu chế biến}\label{fig:activity}
+\end{figure}
+
+\paragraph{d) Quy trình Áp khuyến mãi, Lập hóa đơn (Gộp/Tách) và 3 Kịch bản Thanh toán:}
+Hệ thống xét khuyến mãi \texttt{MUA\_TANG} mức phiên (\texttt{BR12}, \texttt{BR13}, \texttt{BR17}) trước khi Thu ngân lập hóa đơn gộp hoặc tách (\texttt{BR14}), tính giảm phần trăm \texttt{GIAM\_PHAN\_TRAM} chỉ trên các món không tặng (\texttt{BR21}), sau đó lặp ghi nhận \texttt{GIAO\_DICH\_THANH\_TOAN} (\texttt{THU}, \texttt{HOAN}, \texttt{THAT\_BAI} theo \texttt{BR15}) tới khi đủ thực thu ròng để đóng phiên và trả bàn \texttt{TRONG} (Hình~\ref{fig:act-thanhtoan}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/activity-thanhtoan.pdf}}%
+  }
+  \caption{Biểu đồ hoạt động -- Khuyến mãi, Lập hóa đơn và 3 Kịch bản Thanh toán}\label{fig:act-thanhtoan}
+\end{figure}
+
+\paragraph{e) Quy trình Báo cáo tổng kết cuối ngày bằng AI:}
+Quản lý kích hoạt báo cáo cuối ngày tại \texttt{UI-10} $\rightarrow$ hệ thống truy vấn \texttt{READ-ONLY} 3 View (\texttt{BR22}) $\rightarrow$ gọi bất đồng bộ Gemini Flash API; nếu thành công trả về phân tích Markdown 4 mục, nếu ngoại tuyến hoặc lỗi sẽ tự động chuyển về nhánh dự phòng \texttt{SQL\_FALLBACK} (\texttt{NFR08}) (Hình~\ref{fig:act-ai}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/activity-ai.pdf}}%
+  }
+  \caption{Biểu đồ hoạt động -- Báo cáo tổng kết cuối ngày bằng AI và SQL Fallback}\label{fig:act-ai}
+\end{figure}
 
 \section{Analysis Classes}
 
@@ -374,9 +460,37 @@ Bảng~\ref{tab:bce-classes} tổng hợp danh sách các lớp Boundary, Contro
 \textbf{Entity Cụm 3 (5 lớp)} & \texttt{KHUYEN\_MAI}, \texttt{AP\_DUNG\_KHUYEN\_MAI}, \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON}, \texttt{GIAO\_DICH\_THANH\_TOAN} & Lưu chương trình khuyến mãi, lịch sử áp dụng, hóa đơn, phân bổ gộp/tách và các giao dịch thu/hoàn/lỗi thanh toán. \\
 \end{xltabular}
 
-\reportfigure{analysis-classes.pdf}{Biểu đồ lớp phân tích BCE Cụm 1 -- Xác thực, Không gian bàn, Đặt bàn, Phiên -- Gộp -- Tách và Nhân sự (12 Entity)}{fig:analysis-class}
-\reportfigure{analysis-classes-c2.pdf}{Biểu đồ lớp phân tích BCE Cụm 2 -- Thực đơn, Quầy xử lý, Gọi món và Phiếu chế biến (6 Entity)}{fig:analysis-class-c2}
-\reportfigure{analysis-classes-c3.pdf}{Biểu đồ lớp phân tích BCE Cụm 3 -- Khuyến mãi, Hóa đơn, Thanh toán và Báo cáo AI cuối ngày (5 Entity)}{fig:analysis-class-c3}
+\paragraph{a) Cụm 1 -- Xác thực, Không gian bàn, Đặt bàn, Phiên -- Gộp -- Tách và Nhân sự (12 Entity):}
+Cụm này liên kết 5 màn hình giao diện (\texttt{UI-00} đến \texttt{UI-04}) qua 5 lớp điều phối (\texttt{C\_XacThucTaiKhoanCtrl}, \texttt{C\_KhuVucBanCtrl}, \texttt{C\_DatBanPhanBoCtrl}, \texttt{C\_PhienGopTachCtrl}, \texttt{C\_NhanVienPhanCongCtrl}) tới 12 thực thể nền tảng quản lý khu vực, bàn, đặt bàn, phân bổ, gộp/tách phiên và tài khoản/phân công nhân viên (Hình~\ref{fig:analysis-class}).
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/analysis-classes.pdf}}
+  \caption{Biểu đồ lớp phân tích BCE Cụm 1 -- Xác thực, Không gian bàn, Đặt bàn, Phiên -- Gộp -- Tách và Nhân sự (12 Entity)}\label{fig:analysis-class}
+\end{sidewaysfigure}
+\clearpage
+
+\paragraph{b) Cụm 2 -- Thực đơn, Quầy xử lý, Gọi món và Phiếu chế biến (6 Entity):}
+Cụm này kết nối 3 màn hình (\texttt{UI-05}, \texttt{UI-06}, \texttt{UI-07}) với 2 lớp điều phối (\texttt{C\_ThucDonQuayCtrl}, \texttt{C\_GoiMonCheBienCtrl}) để quản lý danh mục, món theo quy cách bán, 3 quầy xử lý, đơn gọi món snapshot và tiến độ \texttt{PHIEU\_CHE\_BIEN} đủ 5 mốc thời gian; đồng thời hỗ trợ quầy KDS báo tạm hết món nhanh qua \texttt{C\_ThucDonQuayCtrl} (Hình~\ref{fig:analysis-class-c2}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.74\textheight,keepaspectratio]{\subfix{../figures/analysis-classes-c2.pdf}}%
+  }
+  \caption{Biểu đồ lớp phân tích BCE Cụm 2 -- Thực đơn, Quầy xử lý, Gọi món và Phiếu chế biến (6 Entity)}\label{fig:analysis-class-c2}
+\end{figure}
+
+\paragraph{c) Cụm 3 -- Khuyến mãi, Hóa đơn, Thanh toán và Báo cáo AI cuối ngày (5 Entity):}
+Cụm cuối kết nối 3 màn hình (\texttt{UI-08}, \texttt{UI-09}, \texttt{UI-10}) với 3 lớp điều phối (\texttt{C\_KhuyenMaiCtrl}, \texttt{C\_HoaDonThanhToanCtrl}, \texttt{C\_TroLyAIPOSCtrl}) để xử lý khuyến mãi \texttt{MUA\_TANG}/\texttt{GIAM\_PHAN\_TRAM} (\texttt{BR21}), lập hóa đơn gộp/tách, ghi nhận giao dịch thanh toán và đọc chỉ đọc (\texttt{<<read-only>>}) dữ liệu cho báo cáo AI cuối ngày (Hình~\ref{fig:analysis-class-c3}).
+
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.74\textheight,keepaspectratio]{\subfix{../figures/analysis-classes-c3.pdf}}%
+  }
+  \caption{Biểu đồ lớp phân tích BCE Cụm 3 -- Khuyến mãi, Hóa đơn, Thanh toán và Báo cáo AI cuối ngày (5 Entity)}\label{fig:analysis-class-c3}
+\end{figure}
 
 Kết quả phân tích hướng đối tượng ở Chương~5 (gồm 13 Use Case, 5 quy trình Activity và 44 lớp BCE) là cơ sở trực tiếp để thiết kế kiến trúc phân tầng, biểu đồ tuần tự, biểu đồ lớp thiết kế và giao diện Web App PWA ở Chương~6 và Chương~9.
 \end{document}

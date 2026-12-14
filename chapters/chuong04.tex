@@ -187,7 +187,14 @@ Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả cách
   \item \textbf{Thu ngân (\texttt{THU\_NGAN}):} Gửi yêu cầu lập hóa đơn (gộp theo \texttt{NHOM\_GOP\_PHIEN} hoặc tách hóa đơn theo số lượng/giá trị), áp dụng khuyến mãi giảm phần trăm trên món không tặng và ghi nhận giao dịch thanh toán (\texttt{THU}, \texttt{HOAN}, \texttt{THAT\_BAI}). Hệ thống trả về chi tiết hóa đơn, số tiền giảm hợp lệ và biên nhận trạng thái thanh toán.
 \end{itemize}
 
-\reportfigure{dfd-context.pdf}{DFD mức ngữ cảnh của hệ thống Quản lý Phục vụ Bàn Nhà hàng Bia hơi Bách Khoa}{fig:dfd-conte}
+\begin{figure}[H]
+  \centering
+  \makebox[\textwidth][c]{%
+    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/dfd-context.pdf}}%
+  }
+  \caption{DFD mức ngữ cảnh của hệ thống Quản lý Phục vụ Bàn Nhà hàng Bia hơi Bách Khoa}
+  \label{fig:dfd-context}
+\end{figure}
 
 \subsection{Sơ đồ luồng dữ liệu mức 0 và mức chi tiết}
 
@@ -279,19 +286,26 @@ Nhóm tiến trình này (Hình~\ref{fig:dfd-p2p3}) được phân rã thành 6 
 \paragraph{b) Nhóm Gọi món, Phân quầy từ \texttt{CHI\_TIET\_ORDER} và Cập nhật \texttt{PHIEU\_CHE\_BIEN} (\texttt{P6}):}
 Tiến trình \texttt{P6} (Hình~\ref{fig:dfd-p6}) gồm 5 tiến trình con: \texttt{P6.1} Lập và xác nhận \texttt{DON\_GOI\_MON} kèm \texttt{CHI\_TIET\_ORDER} lưu snapshot tên, đơn vị tính, đơn giá và \texttt{ThoiGianGoi} (\texttt{BR08}); \texttt{P6.2} Đọc \texttt{MON.MaQuayMacDinh} (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}) để định tuyến từng dòng order về đúng quầy và khởi tạo \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO} kèm \texttt{ThoiGianTao} (\texttt{BR09}); \texttt{P6.3} Quầy KDS chuyển phiếu sang \texttt{DANG\_CHE\_BIEN} (\texttt{ThoiGianBatDauXuLy}) rồi \texttt{SAN\_SANG} (\texttt{ThoiGianHoanThanh}); \texttt{P6.4} Đẩy thông báo WebSocket tới đúng nhân viên được phân công trong \texttt{D4} (\texttt{ThoiGianThongBao}, \texttt{BR10}, \texttt{BR11}, \texttt{BR20}) và ghi nhận xác nhận \texttt{DA\_PHUC\_VU} (\texttt{ThoiGianGiaoMon}); và \texttt{P6.5} Xử lý hủy món hoặc đổi món đồng bộ (chuyển phiếu và dòng cũ thành \texttt{DA\_HUY}, đồng thời nếu đổi món thì đưa dòng mới quay lại \texttt{P6.2}).
 
-\begin{figure}[H]
+\clearpage
+\begin{sidewaysfigure}
   \centering
-  \makebox[\textwidth][c]{%
-    \includegraphics[width=1.08\linewidth,height=0.52\textheight,keepaspectratio]{\subfix{../figures/dfd-detail-p6.pdf}}%
-  }
+  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/dfd-detail-p6.pdf}}
   \caption{DFD mức chi tiết -- Nhóm Gọi món, Phân quầy và Phiếu chế biến (P6)}
   \label{fig:dfd-p6}
-\end{figure}
+\end{sidewaysfigure}
+\clearpage
 
 \paragraph{c) Nhóm Khuyến mãi, Lập hóa đơn, Thanh toán và Báo cáo AI cuối ngày (\texttt{P7} \& \texttt{P8}):}
 Cụm cuối (Hình~\ref{fig:dfd-p7p8}) gồm 5 tiến trình con: \texttt{P7.1} Xét khuyến mãi \texttt{MUA\_TANG} mức phiên từ số lượng mua chưa dùng (\texttt{BR13}, \texttt{BR17}) để sinh dòng tặng \texttt{LoaiDong = 'TANG'}, \texttt{DonGiaTinhTien = 0} (\texttt{BR12}); \texttt{P8.1} Lập \texttt{HOA\_DON} gộp nhóm hoặc tách hóa đơn qua \texttt{CHI\_TIET\_HOA\_DON} (\texttt{BR14}); \texttt{P7.2} Tính giá trị giảm phần trăm \texttt{GIAM\_PHAN\_TRAM} chỉ trên tổng giá trị \textbf{các món không tặng} (\texttt{BR16}, \texttt{BR21}); \texttt{P8.2} Ghi nhận \texttt{GIAO\_DICH\_THANH\_TOAN} theo 3 kịch bản \texttt{THU}, \texttt{HOAN} và \texttt{THAT\_BAI} (\texttt{BR15}) rồi đóng phiên và giải phóng bàn trống khi thu đủ; và \texttt{P8.3} Trợ lý AI cuối ngày đọc chỉ đọc (\texttt{READ-ONLY}, \texttt{BR22}) từ 3 View tổng hợp để báo cáo doanh thu, món hết/hủy và đơn quá SLA kèm bàn, khu vực, quầy và nhân viên phục vụ (tự động chuyển \texttt{SQL\_FALLBACK} theo \texttt{NFR08} khi mất mạng).
 
-\reportfigure{dfd-detail-p7p8.pdf}{DFD mức chi tiết -- Nhóm Khuyến mãi, Hóa đơn, Thanh toán và Báo cáo AI cuối ngày (P7, P8)}{fig:dfd-p7p8}
+\clearpage
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/dfd-detail-p7p8.pdf}}
+  \caption{DFD mức chi tiết -- Nhóm Khuyến mãi, Hóa đơn, Thanh toán và Báo cáo AI cuối ngày (P7, P8)}
+  \label{fig:dfd-p7p8}
+\end{sidewaysfigure}
+\clearpage
 
 \section{Phân tích dữ liệu}\label{sec:phan-tich-du-lieu}
 
