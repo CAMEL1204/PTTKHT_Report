@@ -19,12 +19,12 @@ Trong hệ thống quản lý phục vụ bàn, cùng một phiếu chế biến
 \textbf{Adapter} & Đã áp dụng & Dịch vụ truy cập hai hệ quản trị có cách truyền tham số khác nhau & \texttt{DBConnection} cung cấp phương thức truy vấn và dạng kết quả chung \\ \hline
 \textbf{State} & Đề xuất & Thao tác được phép phụ thuộc vào trạng thái của phiếu chế biến & Giao cho từng lớp trạng thái xử lý các thao tác tương ứng \\ \hline
 \textbf{Strategy} & Đề xuất & Nhiều cách phân bổ hóa đơn và tính khuyến mãi & Dịch vụ điều phối gọi thuật toán được chọn qua giao diện chung \\ \hline
-\textbf{Simple Factory} & Đề xuất & Ba luồng gọi món lặp lại cùng quy tắc khởi tạo phiếu & Hàm tạo phiếu dùng chung cung cấp dữ liệu mặc định cho tầng nghiệp vụ \\ \hline
+\textbf{Hàm tạo phiếu} & Đề xuất & Ba luồng gọi món lặp lại cùng quy tắc khởi tạo phiếu & Hàm tạo phiếu dùng chung cung cấp dữ liệu mặc định cho tầng nghiệp vụ \\ \hline
 \end{tabularx}
 \caption{Hai mẫu đã áp dụng và ba phương án thiết kế đề xuất}\label{tab:patterns-overview}
 \end{table}
 
-Nhóm chọn \textbf{Observer} và \textbf{Adapter} làm hai mẫu chính. Observer được dùng để phát thông báo món sẵn sàng qua WebSocket, còn Adapter thống nhất cách dịch vụ truy cập SQLite và MySQL. State, Strategy và Simple Factory được trình bày ở mức phương án thiết kế.
+Nhóm chọn \textbf{Observer} và \textbf{Adapter} làm hai mẫu chính. Observer được dùng để phát thông báo món sẵn sàng qua WebSocket, còn Adapter thống nhất cách dịch vụ truy cập SQLite và MySQL. State, Strategy và hàm tạo phiếu dùng chung được trình bày ở mức phương án thiết kế.
 
 \section{Observer -- Tách bên phát sự kiện khỏi các thiết bị nhận}
 
@@ -40,6 +40,8 @@ Observer cho phép nhiều bên đăng ký nhận thông báo từ một nguồn
 
 Chương 6 mô tả giao diện nhận thông báo \texttt{IKitchen\allowbreak Notification\allowbreak Observer}. Trong mã nguồn, \texttt{RealtimeEventBus} đảm nhiệm vai trò phân phối sự kiện. Thành phần này lưu mã nhân viên ứng với từng kết nối WebSocket. Sau khi cập nhật phiếu thành công, API của quầy gửi sự kiện và danh sách mã nhân viên nhận thông báo cho \texttt{RealtimeEventBus} (\texttt{backend/api/kds.py}, \texttt{backend/events.py}).
 
+Trong cách triển khai này, API KDS là bên phát sự kiện. Bộ phân phối đóng vai trò nguồn đăng ký của Observer, còn mỗi kết nối WebSocket đại diện cho một bên nhận. Giao diện \texttt{IKitchenNotificationObserver} mô tả vai trò ở mức thiết kế. Khi triển khai, hệ thống gửi thông điệp qua kết nối đã đăng ký thay cho lời gọi phương thức trên một lớp cài đặt giao diện này.
+
 % Xuất sơ đồ Mermaid dưới đây thành pattern-observer.pdf.
 % flowchart LR
 %     KDS["API KDS"] -->|"sự kiện và mã người nhận"| Bus["RealtimeEventBus"]
@@ -53,7 +55,7 @@ Theo \texttt{BR20}, dịch vụ KDS xác định người nhận dựa trên ph�
 
 API quầy chỉ phát sự kiện và cung cấp danh sách người nhận. \texttt{RealtimeEventBus} chịu trách nhiệm theo dõi kết nối và gửi thông báo. Vì vậy, khi một nhân viên đăng nhập thêm thiết bị, phần xử lý phiếu chế biến vẫn gọi cùng một cơ chế phát sự kiện.
 
-\subsection{Đánh đổi (Trade-off)}
+\subsection{Nhược điểm}
 
 Thông báo qua WebSocket phụ thuộc vào kết nối tại thời điểm phát. Nếu điện thoại mất Wi-Fi đúng lúc quầy báo món sẵn sàng, thiết bị có thể bỏ lỡ sự kiện. Khi kết nối lại, giao diện làm mới dữ liệu để nhân viên xem trạng thái hiện tại của phiếu (\texttt{frontend/static/core/realtime.js}).
 
@@ -71,23 +73,39 @@ Adapter chuyển các giao diện khác nhau về một cách gọi chung cho b�
 
 Lớp \texttt{DBConnection} bọc kết nối SQLite hoặc MySQL. Dịch vụ viết truy vấn tham số với dấu \texttt{?}. Khi dùng MySQL, \texttt{\_prepare\_sql()} chuyển dấu giữ chỗ sang \texttt{\%s}. Hai hàm \texttt{fetchone()} và \texttt{fetchall()} đều chuẩn hóa mỗi dòng kết quả thành từ điển (\texttt{database/connection.py}).
 
-Ví dụ, cùng một tham số được biểu diễn bằng \texttt{?} trong SQLite và \texttt{\%s} trong MySQL. Sau khi chuẩn hóa kết quả, dịch vụ có thể đọc từng giá trị theo tên cột.
+Chẳng hạn, với điều kiện \texttt{WHERE MaPhieuCheBien = ?}, dịch vụ truyền mã phiếu riêng với câu truy vấn. Khi dùng MySQL, trình điều khiển nhận điều kiện \texttt{WHERE MaPhieuCheBien = \%s} cùng bộ tham số đó.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw,rounded corners=2pt,align=center,inner sep=6pt},link/.style={->,>=stealth}]
+\node[box] (svc) at (-4,0) {Dịch vụ nghiệp vụ};
+\node[box] (db) at (2,0) {\textbf{DBConnection}\\\rule{5cm}{0.4pt}\\\texttt{execute(sql, params)}\\\texttt{fetchone()}, \texttt{fetchall()}};
+\node[box] (lite) at (-3,-3) {Kết nối SQLite\\\texttt{sqlite3}};
+\node[box] (my) at (3,-3) {Kết nối MySQL\\\texttt{mysql.connector}};
+\draw[link] (svc) -- node[above]{gọi} (db);
+\draw[link] (db.south west) -- (lite.north);
+\draw[link] (db.south east) -- (my.north);
+\node[font=\itshape\small] at (0,-3) {hoặc};
+\end{tikzpicture}
+\caption{Mỗi đối tượng DBConnection bọc một kết nối theo cấu hình hệ quản trị}
+\label{fig:pattern-adapter}
+\end{figure}
 
 \subsection{Lợi ích}
 
 Các dịch vụ dùng cùng phương thức truy vấn và đọc dữ liệu theo tên cột trên cả hai hệ quản trị. Phần chuyển đổi tham số và định dạng kết quả được xử lý tại \texttt{DBConnection}.
 
-\subsection{Đánh đổi (Trade-off)}
+\subsection{Nhược điểm}
 
 Nhóm phải duy trì và kiểm thử hai nhánh xử lý trong lớp kết nối. Việc đổi dấu giữ chỗ chỉ xử lý cách truyền tham số. Các câu SQL dùng cú pháp riêng vẫn cần được đối chiếu khi chuyển hệ quản trị (\texttt{database/connection.py}).
 
 \section{State -- Đóng gói hành vi của phiếu theo trạng thái}
 
-\subsection{Định nghĩa và ý nghĩa}
+\subsection{Nguyên lý}
 
 State là mẫu thiết kế cho phép một đối tượng thay đổi cách xử lý theo trạng thái hiện tại. Khi mỗi trạng thái quản lý các thao tác hợp lệ của mình, người đọc có thể xác định điều kiện chuyển trạng thái ngay tại lớp chịu trách nhiệm.
 
-\subsection{Áp dụng và đối chiếu trong dự án}
+\subsection{Phương án đề xuất và hiện trạng}
 
 Ở màn hình quầy chế biến (KDS), hàm \texttt{kds\_transition()} kiểm tra trạng thái phiếu khi nhân viên bắt đầu chế biến hoặc báo món sẵn sàng. Khi nhân viên phục vụ xác nhận đã giao món, hàm \texttt{confirm\_served()} lại kiểm tra trạng thái của cùng phiếu đó. Theo thiết kế State ở Hình~\ref{fig:pattern-state}, \texttt{PhieuCheBienContext} giữ trạng thái hiện tại của phiếu và chuyển yêu cầu xử lý cho lớp tương ứng. Mỗi lớp xác định thao tác được phép, trạng thái tiếp theo và thời điểm cần ghi nhận. Tầng nghiệp vụ xử lý phân công nhân viên và lưu kết quả (\texttt{backend/services/kds.py}, \texttt{backend/services/orders.py}).
 
@@ -110,17 +128,17 @@ State là mẫu thiết kế cho phép một đối tượng thay đổi cách x
 
 Chẳng hạn, trong thiết kế đề xuất, \texttt{SanSangState} cho phép xác nhận giao món và ghi thời gian giao khi phiếu chuyển sang \texttt{DA\_PHUC\_VU}.
 
-\subsection{Nhược điểm và điểm cần lưu ý}
+\subsection{Nhược điểm}
 
 Việc tách lớp theo trạng thái làm tăng số lớp và đòi hỏi kiểm tra cả các bước chuyển giữa chúng. Đối chiếu với \texttt{BR19}, nhóm ghi nhận một điểm khác biệt trong bản hiện tại. Hàm \texttt{kds\_transition()} cho phép báo món sẵn sàng ngay từ \texttt{DANG\_CHO}, trong khi quy tắc yêu cầu phiếu đi qua \texttt{DANG\_CHE\_BIEN}. Trường hợp này cần được xét riêng khi nghiệm thu vì \texttt{NT12} kiểm tra bước chuyển trực tiếp từ \texttt{DANG\_CHO} sang \texttt{DA\_PHUC\_VU} (\texttt{backend/services/kds.py}).
 
 \section{Strategy -- Lựa chọn cách phân bổ hóa đơn và tính khuyến mãi}
 
-\subsection{Định nghĩa và ý nghĩa}
+\subsection{Nguyên lý}
 
 Strategy đóng gói các thuật toán cùng giải quyết một công việc sau một giao diện chung. Dịch vụ chọn cách tính phù hợp với yêu cầu, còn từng thuật toán có thể được thay đổi và kiểm thử độc lập.
 
-\subsection{Áp dụng và đối chiếu trong dự án}
+\subsection{Phương án đề xuất và hiện trạng}
 
 Khi khách chia hóa đơn, thu ngân có thể phân bổ một dòng món theo số lượng hoặc theo số tiền. Hàm \texttt{create\_invoice()} hiện xử lý hai lựa chọn bằng hai nhánh \texttt{SO\_LUONG} và \texttt{GIA\_TRI}. Nhóm đề xuất đưa mỗi cách tính vào một lớp có cùng giao diện \texttt{IAllocationStrategy}. Dịch vụ lập hóa đơn chọn lớp theo \texttt{KieuPhanBo}, nhận kết quả phân bổ và kiểm tra giới hạn còn lại của dòng món theo \texttt{BR14}. Nhờ đó, nhóm có thể kiểm thử từng cách tính với cùng một dòng món trước khi kiểm thử toàn bộ chức năng lập hóa đơn (\texttt{backend/services/billing.py}).
 
@@ -137,21 +155,21 @@ Khi khách chia hóa đơn, thu ngân có thể phân bổ một dòng món theo
 
 Đối với khuyến mãi, thiết kế \texttt{IPromotionEngine} ở Chương 6 xác định hai phạm vi tính. Chương trình mua tặng xét số lượng món trong phiên phục vụ. Chương trình giảm phần trăm xét giá trị đủ điều kiện trên hóa đơn theo \texttt{BR21}. Mẫu Strategy cho phép điều chỉnh cách tính của từng chương trình trong lớp tương ứng.
 
-\subsection{Nhược điểm và điểm cần lưu ý}
+\subsection{Nhược điểm}
 
 Việc tách thuật toán thành lớp giải quyết phần tính toán. Khả năng bổ sung một loại khuyến mãi theo \texttt{NFR07} còn phụ thuộc vào dữ liệu. Ràng buộc \texttt{CHECK} của bảng \texttt{KHUYEN\_MAI} hiện chỉ chấp nhận \texttt{MUA\_TANG} và \texttt{GIAM\_PHAN\_TRAM}, nên việc bổ sung mã loại thứ ba cũng đòi hỏi cập nhật ràng buộc này (\texttt{backend/services/orders.py}, \texttt{backend/services/billing.py}, \texttt{database/mysql/01\_schema.sql}).
 
-\section{Simple Factory -- Dùng chung quy tắc tạo phiếu}
+\section{Hàm tạo phiếu dùng chung và phạm vi áp dụng Simple Factory}
 
-\subsection{Định nghĩa và ý nghĩa}
+\subsection{Nguyên lý}
 
-Simple Factory tập trung việc khởi tạo đối tượng vào một hàm hoặc một lớp dùng chung. Các chức năng gọi hàm chỉ cần cung cấp dữ liệu đầu vào, nhờ đó cùng áp dụng một bộ giá trị mặc định.
+Simple Factory tập trung quyết định tạo đối tượng tại một điểm, thường dựa vào dữ liệu đầu vào để chọn kiểu đối tượng cần tạo. Trong dự án, cả ba luồng đều tạo cùng một loại phiếu. Vì vậy, nhóm đề xuất một hàm khởi tạo dùng chung để thống nhất giá trị mặc định. Ví dụ này chỉ minh họa phần tập trung logic khởi tạo của Simple Factory.
 
-\subsection{Áp dụng và đối chiếu trong dự án}
+\subsection{Phương án đề xuất và hiện trạng}
 
 Khi đối chiếu chức năng gọi món, thêm món tặng và đổi món, nhóm nhận thấy cả ba đều tạo phiếu chế biến theo cùng quy tắc. Mỗi phiếu gắn với một dòng chi tiết gọi món, lấy quầy xử lý từ \texttt{MaQuayMacDinh} của món và có trạng thái ban đầu là \texttt{DANG\_CHO}. Hiện ba chức năng tự thiết lập các giá trị này ở ba vị trí trong dịch vụ gọi món (\texttt{backend/services/orders.py}).
 
-Nhóm đề xuất dùng một hàm tạo dữ liệu phiếu theo mẫu Simple Factory. Khi quy tắc khởi tạo thay đổi, nhóm có thể cập nhật tại hàm này và áp dụng thống nhất cho cả ba chức năng. Trong đoạn mã minh họa dưới đây, hàm trả về dữ liệu ban đầu của phiếu. Dịch vụ gọi món chịu trách nhiệm cấp mã phiếu và ghi dữ liệu trong cùng giao dịch với dòng chi tiết gọi món.
+Nhóm đề xuất dùng một hàm tạo dữ liệu phiếu dùng chung. Khi quy tắc khởi tạo thay đổi, nhóm có thể cập nhật tại hàm này và áp dụng thống nhất cho cả ba chức năng. Trong đoạn mã minh họa dưới đây, hàm trả về dữ liệu ban đầu của phiếu. Dịch vụ gọi món chịu trách nhiệm cấp mã phiếu và ghi dữ liệu trong cùng giao dịch với dòng chi tiết gọi món.
 
 \begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true]
 def tao_du_lieu_phieu(ma_chi_tiet, mon, ma_phan_cong, thoi_diem):
@@ -164,30 +182,35 @@ def tao_du_lieu_phieu(ma_chi_tiet, mon, ma_phan_cong, thoi_diem):
     }
 \end{lstlisting}
 
-\subsection{Nhược điểm và điểm cần lưu ý}
+\subsection{Nhược điểm}
 
 Hàm tạo phiếu giúp thống nhất dữ liệu ban đầu. Nếu hai yêu cầu cùng tạo phiếu cho một dòng món, việc kiểm soát trùng lặp vẫn thuộc về ràng buộc duy nhất trên \texttt{MaChiTietOrder} theo \texttt{BR09}. Khi đổi món, dịch vụ còn phải ghi phiếu mới và cập nhật món cũ trong cùng giao dịch để đáp ứng \texttt{NFR02} (\texttt{database/mysql/01\_schema.sql}, \texttt{backend/services/orders.py}).
 
-\section{Các mẫu hỗ trợ ở tầng dữ liệu và báo cáo}
+\section{Đối chiếu các mẫu hỗ trợ với kiến trúc hiện tại}
+
+Bảng~\ref{tab:support-patterns} phân biệt các đề xuất kiến trúc với những cơ chế đã có trong mã nguồn. Mức độ áp dụng được đánh giá theo trách nhiệm mà từng thành phần đảm nhiệm.
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.15}
-\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{0.14\linewidth}|>{\raggedright\arraybackslash}p{0.21\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}X|}
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}X|}
 \caption{Đối chiếu các mẫu hỗ trợ ở tầng dữ liệu và báo cáo}\label{tab:support-patterns}\\
 \hline
-\textbf{Mẫu} & \textbf{(1) Định nghĩa và ý nghĩa} & \textbf{(2) Áp dụng và đối chiếu trong dự án} & \textbf{(3) Nhược điểm và điểm cần lưu ý} \\ \hline
+\textbf{Mẫu} & \textbf{Mức áp dụng} & \textbf{Cơ sở đối chiếu} & \textbf{Giới hạn và lưu ý} \\ \hline
 \endfirsthead
 \hline
-\textbf{Mẫu} & \textbf{(1) Định nghĩa và ý nghĩa} & \textbf{(2) Áp dụng và đối chiếu trong dự án} & \textbf{(3) Nhược điểm và điểm cần lưu ý} \\ \hline
+\textbf{Mẫu} & \textbf{Mức áp dụng} & \textbf{Cơ sở đối chiếu} & \textbf{Giới hạn và lưu ý} \\ \hline
 \endhead
-\textbf{Repository} & Tập trung các thao tác đọc, ghi theo nghiệp vụ để dịch vụ có thể làm việc với dữ liệu qua một giao diện chung. & Chương 6 đề xuất các Repository. Trong mã hiện tại, dịch vụ đổi món gọi SQL trực tiếp qua \texttt{DBConnection}. & Nếu tách riêng các Repository cho dòng món và phiếu chế biến, cả hai cần dùng chung kết nối trong thao tác đổi món. \\ \hline
-\textbf{Unit of Work} & Tập hợp các thay đổi của một nghiệp vụ để xác nhận hoặc hoàn tác cùng nhau. & Khi đổi món, dịch vụ gọi \texttt{commit()} sau các thao tác ghi. Nếu phát sinh ngoại lệ trước khi xác nhận, \texttt{get\_db()} gọi \texttt{rollback()}. & Nếu một bước tự xác nhận sớm, lỗi ở bước tạo phiếu mới có thể khiến món cũ đã bị hủy. Ranh giới giao dịch phải bao trùm toàn bộ thao tác theo \texttt{NFR02}. \\ \hline
-\textbf{Singleton} & Cho phép các thành phần dùng chung một thể hiện của lớp trong một phạm vi xác định. & Chương 6 đề xuất dùng chung nhóm kết nối MySQL. Bản hiện tại mở kết nối theo từng lần gọi \texttt{get\_db()}. Các API dùng chung đối tượng \texttt{event\_bus} ở cấp mô-đun. & Đối tượng dùng chung ở cấp mô-đun chỉ có hiệu lực trong một tiến trình. Khi chạy nhiều tiến trình, mỗi tiến trình có danh sách kết nối WebSocket riêng. \\ \hline
-\textbf{Facade} & Cung cấp một điểm gọi cho công việc gồm nhiều bước, giúp bên gọi ít phụ thuộc vào cách phối hợp các thành phần bên trong. & Hàm \texttt{generate\_\allowbreak eod\_\allowbreak ai\_\allowbreak report()} trả cùng cấu trúc kết quả khi dùng Gemini hoặc khi tạo báo cáo dự phòng bằng \texttt{SQL\_FALLBACK}. & Theo \texttt{NFR08} và \texttt{BR22}, cần kiểm tra cách gọi AI và phạm vi đọc dữ liệu. Mã hiện tại gọi \texttt{requests.post()} đồng bộ từ luồng xử lý yêu cầu khai báo \texttt{async}, đồng thời đọc dữ liệu từ cả bảng và khung nhìn. Đặc tả yêu cầu xử lý bất đồng bộ và đọc qua ba khung nhìn tổng hợp. \\ \hline
+\textbf{Repository} & Đề xuất & Chương 6 đề xuất các Repository. Trong mã hiện tại, dịch vụ đổi món gọi SQL trực tiếp qua \texttt{DBConnection}. & Nếu tách riêng các Repository cho dòng món và phiếu chế biến, cả hai cần dùng chung kết nối trong thao tác đổi món. \\ \hline
+\textbf{Unit of Work} & Có giao dịch, chưa có đối tượng quản lý tập thay đổi. & Khi đổi món, dịch vụ gọi \texttt{commit()} sau các thao tác ghi. Nếu phát sinh ngoại lệ trước khi xác nhận, \texttt{get\_db()} gọi \texttt{rollback()}. & Nếu một bước tự xác nhận sớm, lỗi ở bước tạo phiếu mới có thể khiến món cũ đã bị hủy. Ranh giới giao dịch phải bao trùm toàn bộ thao tác theo \texttt{NFR02}. \\ \hline
+\textbf{Singleton} & Dùng chung trong phạm vi tiến trình. & Chương 6 đề xuất dùng chung nhóm kết nối MySQL. Bản hiện tại mở kết nối theo từng lần gọi \texttt{get\_db()}. Các API dùng chung đối tượng \texttt{event\_bus} ở cấp mô-đun. & Việc dùng chung một biến chưa bảo đảm lớp chỉ có một thể hiện. Mỗi tiến trình có danh sách kết nối WebSocket riêng. \\ \hline
+\textbf{Facade} & Có vai trò điều phối. & Hàm \texttt{generate\_\allowbreak eod\_\allowbreak ai\_\allowbreak report()} điều phối việc lấy dữ liệu, gọi Gemini và tạo kết quả dự phòng. API nhận cùng cấu trúc kết quả ở cả hai nhánh. & Theo \texttt{NFR08} và \texttt{BR22}, cần kiểm tra cách gọi AI và phạm vi đọc dữ liệu. Mã hiện tại gọi \texttt{requests.post()} đồng bộ từ luồng xử lý yêu cầu khai báo \texttt{async}, đồng thời đọc dữ liệu từ cả bảng và khung nhìn. Đặc tả yêu cầu xử lý bất đồng bộ và đọc qua ba khung nhìn tổng hợp. \\ \hline
 \end{xltabular}
 \endgroup
 
 Các nhận xét trong bảng dựa trên phần quản lý kết nối, thao tác đổi món, phát sự kiện và tạo báo cáo cuối ngày (\texttt{database/connection.py}, \texttt{backend/services/orders.py}, \texttt{backend/events.py}, \texttt{backend/api/reporting.py}, \texttt{backend/services/reporting.py}).
 
+\section{Tổng kết}
+
+Observer tách việc xử lý phiếu khỏi việc phân phối thông báo. Adapter tập trung các khác biệt giữa hai trình điều khiển cơ sở dữ liệu. Với các đề xuất còn lại, nhóm ưu tiên thống nhất quy tắc chuyển trạng thái theo \texttt{BR19} và quy tắc tạo phiếu theo \texttt{BR09}. Khi bổ sung cách phân bổ hóa đơn, nhóm có thể dùng Strategy để kiểm thử từng thuật toán độc lập với việc lập hóa đơn.
 \end{document}

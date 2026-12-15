@@ -44,7 +44,7 @@
 \newcommand{\WFBlock}[3]{%
   \begingroup
   \sbox{\WFContent}{%
-    \begin{minipage}{\dimexpr\linewidth-#2-#2\relax}%
+    \begin{minipage}{\dimexpr\linewidth-#2-#2-0.6pt\relax}%
       \sffamily\footnotesize\color{wireText}\raggedright
       \setlength{\parskip}{0pt}%
       #3%
@@ -132,8 +132,9 @@
 }
 
 \section{Nguyên tắc thiết kế và hệ thống nhận diện}
+\label{sec:ui-design}
 
-Trong một ca phục vụ, nhân viên cần biết bàn nào đang có khách, món nào đã sẵn sàng và hóa đơn nào còn phải thu. Giao diện ưu tiên hiển thị thông tin đó ngay tại nơi người dùng thao tác. Theo \texttt{NFR04}, thiết kế cần phù hợp với hai nhóm thiết bị.
+Trong một ca phục vụ, nhân viên cần biết bàn nào đang có khách, món nào đã sẵn sàng và hóa đơn nào còn phải thu. Giao diện ưu tiên hiển thị thông tin đó ngay tại nơi người dùng thao tác. Theo \texttt{NFR04}, thiết kế cần phù hợp với hai nhóm thiết bị. Nhóm cũng sử dụng nhãn chữ để phân biệt trạng thái trên cả hai nhóm.
 
 \begin{itemize}
   \item \textbf{Điện thoại của nhân viên phục vụ.} Thanh điều hướng dưới màn hình đưa người dùng đến Sơ đồ bàn, Phiên phục vụ và Gọi món. Ở chiều rộng tối đa 640 px, CSS đặt chiều cao tối thiểu 44 px cho các nhóm nút chính và chừa khoảng trống dưới nội dung cho thanh điều hướng (\texttt{frontend/static/styles/responsive.css}).
@@ -197,9 +198,32 @@ Mỗi màn hình được mô tả qua thông tin người dùng cần xem hoặ
 \end{xltabular}
 \endgroup
 
+\subsection{Luồng phục vụ theo vai trò}
+
+Hình~\ref{fig:ui-flow} minh họa một lượt phục vụ tại bàn đã có phiên mở. Mũi tên liền biểu thị thao tác của cùng một vai trò. Mũi tên đứt biểu thị việc chuyển thông tin giữa các vai trò, mỗi người vẫn làm việc trên thiết bị của mình.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,stepbox/.style={draw=wirePrimary,fill=wireSoft,rounded corners=3pt,text width=3.8cm,align=center,inner sep=5pt},arr/.style={->,>=stealth,thick,wirePrimary}]
+\node[stepbox] (a) at (-5,0) {Phục vụ · UI-01\\Chọn bàn};
+\node[stepbox] (b) at (0,0) {Phục vụ · UI-06\\Chọn món và gửi};
+\node[stepbox] (c) at (5,0) {Quầy · UI-07\\Chế biến};
+\node[stepbox] (d) at (5,-2.3) {Quầy · UI-07\\Báo sẵn sàng};
+\node[stepbox] (e) at (0,-2.3) {Phục vụ · UI-06\\Xác nhận giao món};
+\node[stepbox] (f) at (-5,-2.3) {Thu ngân · UI-09\\Lập hóa đơn và thu tiền};
+\draw[arr] (a)--(b);
+\draw[arr,dashed] (b)--(c);
+\draw[arr] (c)--(d);
+\draw[arr,dashed] (d)--(e);
+\draw[arr,dashed] (e)--(f);
+\end{tikzpicture}
+\caption{Luồng xử lý một lượt gọi món từ khi chọn bàn đến khi thanh toán}
+\label{fig:ui-flow}
+\end{figure}
+
 \section{Thiết kế chi tiết các màn hình trọng tâm}
 
-Các khung wireframe sử dụng bảng màu ở mục 9.1 và minh họa bố cục, thông tin và thao tác chính của bản demo theo từng vai trò. Luồng phục vụ đi qua Sơ đồ bàn, Gọi món, Quầy chế biến và Thu ngân.
+Nhóm chọn bảy trong số mười một màn hình để minh họa. Năm màn hình đầu thể hiện các bước từ đăng nhập đến thanh toán. Hai màn hình quản lý minh họa cách nhập dữ liệu thực đơn và đối chiếu kết quả cuối ngày. Các khung giao diện sử dụng bảng màu ở Mục~\ref{sec:ui-design}.
 
 \subsection{Đăng nhập (\texttt{UI-00})}
 
@@ -254,7 +278,7 @@ Nếu mở phiên gặp lỗi, giao diện hiển thị thông báo ngay tại m
 
 \subsection{Gọi món và theo dõi món (\texttt{UI-06})}
 
-Ở thẻ \textbf{Chọn món}, nhân viên điều chỉnh số lượng ngay trên từng dòng. Vùng gửi ở cuối màn hình tập hợp ghi chú và tổng số phần đã chọn để nhân viên kiểm tra lần cuối trước khi bấm \textbf{Gửi quầy}. Nút gửi bị khóa khi danh sách chọn còn trống hoặc yêu cầu đang được xử lý. Sau khi gửi, nhân viên theo dõi các món ở thẻ \textbf{Tiến độ món} và bấm \textbf{Đã phục vụ} khi xác nhận giao món (\texttt{frontend/static/screens/orders.js}).
+Ở thẻ \textbf{Chọn món}, nhân viên điều chỉnh số lượng ngay trên từng dòng. Khu vực xác nhận ở cuối màn hình tập hợp ghi chú và tổng số phần đã chọn để nhân viên kiểm tra lần cuối trước khi bấm \textbf{Gửi quầy}. Nút gửi bị khóa khi danh sách chọn còn trống hoặc yêu cầu đang được xử lý. Sau khi gửi, nhân viên theo dõi các món ở thẻ \textbf{Tiến độ món} và bấm \textbf{Đã phục vụ} khi xác nhận giao món (\texttt{frontend/static/screens/orders.js}).
 
 \begin{figure}[htbp]
   \centering
@@ -286,7 +310,7 @@ Nếu mở phiên gặp lỗi, giao diện hiển thị thông báo ngay tại m
   \caption{Wireframe gọi món trên điện thoại với thanh điều hướng dưới (UC-09, NFR04)}\label{fig:ui06-mobile}
 \end{figure}
 
-Màn hình thuộc thanh điều hướng của Phục vụ. Nếu chưa có phiên đang mở, ứng dụng hướng dẫn về Sơ đồ bàn. Nếu gửi món gặp lỗi, giao diện hiển thị thông báo và phục hồi nút gửi để người dùng thao tác lại.
+Nhân viên phục vụ có thể mở màn hình này từ thanh điều hướng chính. Nếu chưa có phiên đang mở, ứng dụng hướng dẫn về Sơ đồ bàn. Nếu gửi món gặp lỗi, giao diện hiển thị thông báo và phục hồi nút gửi để người dùng thao tác lại.
 
 \subsection{Quầy chế biến (\texttt{UI-07})}
 
@@ -317,7 +341,7 @@ Wireframe phản ánh bố cục bản demo. Ở trạng thái \emph{Đang chờ
   \caption{Wireframe quầy chế biến trong bản demo (UC-10)}\label{fig:ui07-kds}
 \end{figure}
 
-Màn hình thuộc thanh điều hướng của Quầy chế biến. Nhân viên có thể dùng nút Hết món, hủy phiếu trên phiếu đủ điều kiện. Nếu thao tác cập nhật bị từ chối, giao diện hiển thị thông báo lỗi.
+Sau khi đăng nhập, nhân viên quầy vào thẳng màn hình này. Họ có thể báo hết món hoặc hủy phiếu khi đủ điều kiện. Nếu thao tác cập nhật bị từ chối, giao diện hiển thị thông báo lỗi.
 
 \subsection{Hóa đơn và thanh toán (\texttt{UI-09})}
 
@@ -349,6 +373,23 @@ Thu ngân xem các hóa đơn ở hai thẻ \textbf{Chờ thanh toán} và \text
 \end{figure}
 
 Trong Hình~\ref{fig:ui09-cashier}, hóa đơn đang chọn đã được thanh toán. Bố cục hai cột giúp thu ngân đối chiếu tên bàn ở danh sách với các dòng món và tổng tiền bên phải. Với hóa đơn còn phải thu, nút \textbf{Thanh toán} xuất hiện ngay dưới số tiền cần thu.
+
+Hình~\ref{fig:ui09-cash} minh họa thời điểm trước khi xác nhận thu tiền cho cùng hóa đơn. Thu ngân nhập số tiền khách đưa và đối chiếu tiền thừa trước khi ghi nhận giao dịch. Với hóa đơn 676.000~đ và số tiền nhận 700.000~đ, số tiền cần trả lại là 24.000~đ.
+
+\begin{figure}[htbp]
+\centering
+\WFApp{.72\linewidth}{%
+  \WFStack{\WFTitle{Thanh toán · HD001}\WFMuted{Bàn Sân 01}}{%
+    \WFCard{\textbf{Còn phải thu}\hfill\textbf{676.000 đ}\par\medskip
+      \WFOn{Tiền mặt}\enspace\WFTab{Chuyển khoản QR}\par\medskip
+      \textbf{Tiền khách đưa (đ)}\par\smallskip
+      \WFField{700.000}\par\smallskip
+      \WFTab{Đúng số tiền}\enspace\WFTab{700.000 đ}\par\medskip
+      Tiền thừa trả khách\hfill\textbf{24.000 đ}\par\medskip
+      \WFBlock{wf primary}{6pt}{\centering\color{white}\bfseries Xác nhận thu tiền}}}}
+\caption{Thu tiền mặt trước khi xác nhận giao dịch tại UI-09 (UC-12)}
+\label{fig:ui09-cash}
+\end{figure}
 
 \subsection{Biểu mẫu thêm món (\texttt{UI-05})}
 
@@ -437,17 +478,19 @@ Khi gửi món, nút đổi sang \textbf{Đang gửi\ldots{}} để nhân viên 
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\linewidth}{@{}YY p{0.19\linewidth}@{}}
 \toprule
-\textbf{Tình huống kiểm tra} & \textbf{Kết quả cần quan sát} & \textbf{Đối chiếu} \\ \midrule
+\textbf{Tình huống kiểm tra} & \textbf{Kết quả mong đợi} & \textbf{Đối chiếu} \\ \midrule
 Phục vụ đăng nhập trên điện thoại và thu ngân đăng nhập trên PC & Mỗi vai trò vào đúng màn hình đầu tiên. Phục vụ có thể mở ba mục nghiệp vụ từ thanh điều hướng dưới. & \texttt{NFR04} \\
-Phục vụ gọi một món quen thuộc từ phiên đang mở & Đếm số lần chạm trong luồng chọn món và gửi quầy theo mục tiêu không quá ba lần chạm. & \texttt{NFR04}, \texttt{FR06.1} \\
+Phục vụ gọi một món quen thuộc từ phiên đang mở & Từ sơ đồ bàn, chạm Gọi món, tăng số lượng món đang hiển thị lên một rồi chạm Gửi quầy. Tổng số lần chạm không quá ba. & \texttt{NFR04}, \texttt{FR06.1} \\
 Nhân viên quầy cập nhật tiến độ một phiếu & Từ danh sách phiếu, một lần chạm vào nút thao tác trên thẻ đủ để cập nhật tiến độ. & \texttt{NFR04} \\
 Quầy báo món sẵn sàng & Từ lúc bấm \emph{Báo sẵn sàng} đến khi thiết bị của nhân viên được phân công nhận thông báo không quá 3 giây. & \texttt{NFR01}, \texttt{NT12} \\
 Thử xác nhận giao món khi phiếu còn đang chờ & Hệ thống chặn chuyển trực tiếp từ \emph{Đang chờ} sang \emph{Đã phục vụ}. Kiểm tra các mốc thời gian trên luồng hợp lệ. & \texttt{BR19}, \texttt{NT12} \\
-Đối chiếu nút \emph{Báo sẵn sàng ngay} trên phiếu đang chờ & Ghi nhận hành vi hiện tại cho phép chuyển thẳng sang \emph{Sẵn sàng}. Theo quy tắc, phiếu phải qua bước \emph{Đang chế biến}. & \texttt{BR19} \\
+Thử báo sẵn sàng khi phiếu còn ở trạng thái \emph{Đang chờ} & Hệ thống từ chối thao tác, giữ nguyên trạng thái và chưa gửi thông báo món sẵn sàng. & \texttt{BR19} \\
 Thu ngân xem hóa đơn có thu tiền mặt, chuyển khoản, một lần thu lỗi và một lần hoàn tiền & Lịch sử hiển thị loại, phương thức, số tiền và trạng thái từng giao dịch. Đối chiếu số thực thu ròng và trạng thái \emph{Đã thanh toán} sau khi thu đủ. & \texttt{FR08.2}, phần giao diện của \texttt{NT17} \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\textbf{Sai lệch đã ghi nhận.} Bản demo cho phép chuyển từ \emph{Đang chờ} sang \emph{Sẵn sàng}, nên chưa đáp ứng \texttt{BR19}. Phép thử này độc lập với tình huống chuyển thẳng sang \emph{Đã phục vụ} của \texttt{NT12}.
 
 Các ngưỡng thao tác và độ trễ trong bảng là tiêu chí cần kiểm chứng trên thiết bị và mạng sử dụng khi nghiệm thu.
 
