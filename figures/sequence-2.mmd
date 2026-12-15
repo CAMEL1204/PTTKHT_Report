@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor PV as Phuc vu / Le tan (POS)
+    participant UI as DieuHanhPhienWindow (PyQt6)
+    participant SVC as SessionLifecycleService
+    participant UOW as UnitOfWork (MySQL)
+    participant REPO as NhomGopRepo
+
+    PV->>UI: Chon ds_ma_phien (>= 2) va chon phien_chinh
+    UI->>SVC: gop_nhom_phien(ds_ma_phien, ma_phien_chinh)
+    activate SVC
+    alt So luong phien < 2 (Vi pham BR04)
+        SVC-->>UI: Raise ValidationError("Can toi thieu 2 phien")
+    else Du >= 2 phien
+        SVC->>UOW: begin_transaction()
+        SVC->>REPO: kiem_tra_dang_trong_nhom_khac(ds_ma_phien)
+        alt Co phien thuoc nhom dang hoat dong (Vi pham BR05)
+            REPO-->>SVC: Trung nhom gop
+            SVC->>UOW: rollback()
+            SVC-->>UI: Raise BusinessConflictError("Phien da thuoc nhom khac")
+        else Hop le
+            SVC->>REPO: tao_nhom_gop(now, DANG_HOAT_DONG)
+            loop Moi phien trong ds_ma_phien
+                SVC->>REPO: them_chi_tiet_nhom(ma_nhom_gop, ma_phien, vai_tro, now)
+            end
+            Note over SVC,REPO: BR03: Khong sua MaPhien tren DON_GOI_MON goc
+            SVC->>UOW: commit()
+            SVC-->>UI: MaNhomGop moi
+            UI-->>PV: Hien thi nhom gop thanh cong
+        end
+    end
+    deactivate SVC

@@ -28,6 +28,7 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{algorithm,algpseudocode}
+\usepackage{enumitem}
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf,labelsep=colon}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -78,6 +79,35 @@
 
 % Gợi ý cần thay thế trong bản nộp
 \newcommand{\todoText}[1]{\textit{\textcolor{gray}{[#1]}}}
+% Mã định danh và chuỗi thông báo trong tài liệu
+\providecommand{\ident}[1]{\nolinkurl{#1}}
+\urlstyle{tt}
+\DeclareRobustCommand{\dbn}[1]{\nolinkurl{#1}}
+\providecommand{\viet}[1]{\texttt{#1}}
+\pdfstringdefDisableCommands{%
+  \def\ident#1{#1}%
+  \def\dbn#1{#1}%
+}
+\ExplSyntaxOn
+\newcommand{\reportGridRows}[1]{%
+  \tl_set:Nn \l_tmpa_tl {#1}
+  \tl_replace_all:Nnn \l_tmpa_tl {\\} {\\ \hline}
+  \tl_use:N \l_tmpa_tl
+}
+\ExplSyntaxOff
+\providecommand{\bangdoituong}[1]{%
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{|p{0.36\linewidth}|p{0.54\linewidth}|}
+    \hline
+    \textbf{Đối tượng} & \textbf{Vai trò} \\ \hline
+    \reportGridRows{#1}
+  \end{tabular}
+  \end{center}
+}
+\providecommand{\hinh}[3]{%
+  \largeReportFigure{sequence-#1.pdf}{#2}{#3}
+}
 % Hình minh họa: tự tạo khung chờ nếu chưa có ảnh; thay file đúng tên để hiện ảnh.
 % Dùng \subfix để chạy được cả main.tex và từng tệp con.
 \newcommand{\reportfigure}[3]{%
@@ -91,36 +121,47 @@
     \caption{#2}\label{#3}
   \end{figure}%
 }
+\newcommand{\largeReportFigure}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{\subfix{../figures/#1}}{%
+      \includegraphics[width=0.98\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/#1}}%
+    }{%
+      \fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\small\textit{Chèn hình: #2}\\[4pt]\texttt{\detokenize{#1}}}}%
+    }
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
 
 \begin{document}
 \hypersetup{pageanchor=false}
 \subfile{frontmatter/cover}
-\cleardoublepage
+\clearpage
 
 % Phần đầu: i, ii, iii...; trang bìa và trang trắng không hiện số.
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
 \subfile{frontmatter/loi_gioi_thieu}
-\cleardoublepage
+\clearpage
 \begingroup
   \setstretch{1}
   \renewcommand{\contentsname}{MỤC LỤC}
   \pdfbookmark[0]{MỤC LỤC}{toc}
   \tableofcontents
 \endgroup
-\cleardoublepage
+\clearpage
 \renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
 \phantomsection
 \addcontentsline{toc}{chapter}{DANH MỤC HÌNH VẼ}
 \listoffigures
-\cleardoublepage
+\clearpage
 \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
 \phantomsection
 \addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}
 \listoftables
-\cleardoublepage
+\clearpage
 
-% Nội dung chính: 1, 2, 3...; các chương bắt đầu trang lẻ.
+% Nội dung chính: 1, 2, 3...; các chương bắt đầu trang mới, không chèn trang trắng.
 \pagenumbering{arabic}
 \subfile{chapters/chuong01}
 \subfile{chapters/chuong02}

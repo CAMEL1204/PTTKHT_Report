@@ -1,12 +1,42 @@
+% !TeX root = ../main.tex
 \documentclass[../main.tex]{subfiles}
 \usepackage[utf8]{inputenc}
 \usepackage[vietnamese]{babel}
-\usepackage{geometry}
-\geometry{margin=2cm}
 \usepackage{tabularx}
 \usepackage{float}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+% Mã định danh ASCII (tên lớp/hàm/bảng có dấu gạch dưới)
+\providecommand{\ident}[1]{\nolinkurl{#1}}
+\providecommand{\viet}[1]{\texttt{#1}}
+\providecommand{\bangdoituong}[1]{%
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{|p{0.36\linewidth}|p{0.54\linewidth}|}
+    \hline
+    \textbf{Đối tượng} & \textbf{Vai trò} \\ \hline
+    \reportGridRows{#1}
+  \end{tabular}
+  \end{center}
+}
+\providecommand{\reportfigure}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{\subfix{../figures/#1}}{%
+      \includegraphics[width=0.98\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/#1}}%
+    }{%
+      \fbox{\parbox[c][3.4cm][c]{0.86\linewidth}{\centering\small\textit{Chèn hình: #2}\\[4pt]\texttt{\detokenize{#1}}}}%
+    }
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+\providecommand{\hinh}[3]{%
+\reportfigure{sequence-#1.pdf}{#2}{#3}
+}
 
 \begin{document}
 % Khi biên dịch riêng, giữ đúng số chương.
@@ -31,7 +61,7 @@ Hệ thống được tổ chức theo kiến trúc phân tầng gồm năm tầ
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=1.1\linewidth,height=1.2\textheight,keepaspectratio]{\subfix{../prism-uploads/image.png}}
+\includegraphics[width=0.98\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../prism-uploads/image.png}}
 \caption{Sơ đồ kiến trúc phân tầng tổng thể}\label{fig:architecture}
 \end{figure}
 
@@ -39,7 +69,7 @@ Hệ thống được tổ chức theo kiến trúc phân tầng gồm năm tầ
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.94\linewidth,height=0.57\textheight,keepaspectratio]{\subfix{../prism-uploads/image_2.png}}
+\includegraphics[width=0.98\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../prism-uploads/image_2.png}}
 \caption{Sơ đồ kiến trúc triển khai mạng nội bộ nhà hàng}\label{fig:deployment}
 \end{figure}
 
@@ -48,14 +78,15 @@ Hệ thống được tổ chức theo kiến trúc phân tầng gồm năm tầ
 \small
 \caption{Cấu trúc mã nguồn và vai trò các thành phần}\label{tab:source-structure}
 \renewcommand{\arraystretch}{1.3} % Tăng khoảng cách dòng cho dễ đọc
-\begin{tabularx}{\linewidth}{|p{0.25\linewidth}|X|p{0.30\linewidth}|}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|p{0.28\linewidth}|X|p{0.29\linewidth}|}
 \hline
 \textbf{Thư viện / Tệp} & \textbf{Vai trò} & \textbf{Thành phần tiêu biểu} \\ \hline
 \texttt{web\_demo/static/} & SPA và PWA của ứng dụng web tầng giao diện; gồm 11 màn hình UI-00--UI-10, trạng thái CSS và chế độ 480 px. & \texttt{index.html}, \texttt{styles.css}, \texttt{app.js}, \texttt{views\_ops.js}, \texttt{views\_admin.js}, \texttt{manifest.json}, \texttt{icon.svg} \\ \hline
 \texttt{web\_demo/app.py} & API HTTP REST, xác thực bằng Bearer Token (RBAC \texttt{QUAN\_LY}) và WebSocket tại \texttt{/ws}. & FastAPI, \texttt{\_require\_auth}, \texttt{\_require\_manager}, \texttt{websocket\_endpoint}, \texttt{find\_free\_port} \\ \hline
 \texttt{web\_demo/services.py} & Tầng nghiệp vụ BR01--BR22, Design Patterns, \texttt{RealtimeEventBus} và \texttt{AIAnalyticsFacade}. & \texttt{authenticate\_staff}, \texttt{create\_staff}, \texttt{reset\_staff\_password}, \texttt{generate\_eod\_ai\_report} \\ \hline
 \texttt{web\_demo/database.py} & Tầng truy cập dữ liệu, mã hóa PBKDF2-HMAC-SHA256, DDL 23 bảng, 3 AI Views và dữ liệu mẫu. & \texttt{DBConnection}, \texttt{hash\_password}, \texttt{verify\_password}, \texttt{init\_db}, \texttt{seed\_demo\_data} \\ \hline
-\texttt{sql/nha\_hang\_bia\_hoi\_mysql8.sql} & Script cơ sở dữ liệu MySQL 8.0 cho triển khai sản xuất (23 bảng, 30 FK, Triggers, Stored Procedures). & \texttt{CREATE TABLE}, \texttt{trg\_*}, \texttt{sp\_tach\_phien}, \texttt{v\_ai\_*} \\ \hline
+\path{sql/nha_hang_bia_hoi_mysql8.sql} & Script cơ sở dữ liệu MySQL 8.0 cho triển khai sản xuất (23 bảng, 30 FK, trigger và thủ tục lưu trữ). & \texttt{CREATE TABLE}, \texttt{trg\_*}, \texttt{sp\_tach\_phien}, \texttt{v\_ai\_*} \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -74,7 +105,7 @@ Mục này trình bày cách hệ thống được phân rã thành các phân h
 \subsection{Danh sách và quan hệ phụ thuộc giữa các phân hệ}
 Hệ thống gồm chín phân hệ nghiệp vụ, trong đó có tám phân hệ nghiệp vụ cốt lõi và một phân hệ phân tích AI; ngoài ra còn có một phân hệ lưu trữ dùng chung và một phân hệ trình bày.
 
-\begin{xltabular}{\linewidth}{|p{0.07\linewidth}|p{0.23\linewidth}|X|p{0.31\linewidth}|}
+\begin{xltabular}{\linewidth}{|p{0.07\linewidth}|p{0.25\linewidth}|X|p{0.29\linewidth}|}
 \caption{Danh sách phân hệ, dữ liệu quản lý và trách nhiệm}\label{tab:subsystems}\\
 \hline
 \textbf{Mã} & \textbf{Phân hệ} & \textbf{Dữ liệu quản lý} & \textbf{Trách nhiệm chính} \\ \hline
@@ -97,7 +128,7 @@ Sub6 & \texttt{OrderKitchen\allowbreak Subsystem} & \texttt{DON\_GOI\_MON}, \tex
 Sub7 & \texttt{Promotion\allowbreak Subsystem} & \texttt{KHUYEN\_MAI}, \texttt{AP\_DUNG\_KHUYEN\_MAI} & Áp dụng khuyến mãi mua tặng và giảm phần trăm. \\ \hline
 Sub8 & \texttt{Billing\allowbreak Payment\allowbreak Subsystem} & \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON}, \texttt{GIAO\_DICH\_THANH\_TOAN} & Lập hóa đơn, ghi nhận thanh toán, đóng phiên và giải phóng bàn. \\ \hline
 Sub9 & \texttt{AIAnalytics\allowbreak Subsystem} & Ba view chỉ đọc \texttt{v\_ai\_*} & Phân tích doanh thu, món đã hết và đơn phục vụ quá lâu; chỉ có quyền đọc. \\ \hline
--- & \texttt{SharedPersistence\allowbreak Subsystem} & \texttt{IUnitOfWork}, các Repository và MySQL 8.0 & Cung cấp giao dịch và truy cập dữ liệu cho mọi phân hệ. \\ \hline
+-- & \texttt{Shared\allowbreak Persistence\allowbreak Subsystem} & \texttt{IUnitOfWork}, các Repository và MySQL 8.0 & Cung cấp giao dịch và truy cập dữ liệu cho mọi phân hệ. \\ \hline
 -- & \texttt{Presentation\allowbreak Subsystem} & Web App PWA (Mobile LAN và Desktop) & Hiển thị giao diện và gọi các phân hệ nghiệp vụ. \\ \hline
 \end{xltabular}
 
@@ -115,7 +146,7 @@ Do không có phụ thuộc vòng, thứ tự phát triển và tích hợp có 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\linewidth,height=0.68\textheight,keepaspectratio]{\subfix{../prism-uploads/image_4.png}}
+\includegraphics[width=0.98\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../prism-uploads/image_4.png}}
 \caption{Sơ đồ Kiến trúc Subsystem (9 Subsystem nghiệp vụ và AI)}\label{fig:subsystem-dependencies}
 \end{figure}
 
@@ -123,21 +154,22 @@ Do không có phụ thuộc vòng, thứ tự phát triển và tích hợp có 
 
 \begin{table}[H]
 \centering
-\small
-\renewcommand{\arraystretch}{1.4}
-\begin{tabularx}{\linewidth}{|p{0.18\linewidth}|p{0.10\linewidth}|p{0.22\linewidth}|X|}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{|p{0.31\linewidth}|p{0.09\linewidth}|p{0.34\linewidth}|X|}
 \hline
 \textbf{Interface} & \textbf{Thuộc Subsystem} & \textbf{Các phương thức chính} & \textbf{Trách nhiệm \& Ngoại lệ chính} \\ \hline
-\texttt{IUnitOfWork} & SharedPersistence & \texttt{begin()}, \texttt{commit()}, \texttt{rollback()} & Đảm bảo tính nguyên tử ACID khi thao tác đa bảng trên MySQL 8.0. \\ \hline
-\texttt{ITableAllocationService} & Sub1, Sub2 & \texttt{tao\_va\_xac\_nhan\_dat\_ban()}, \texttt{kiem\_tra\_ban\_kha\_dung()}, \texttt{phan\_bo\_ban()} & Thực thi chống trùng lịch BR02 và chống chồng lấn bàn BR01. \\ \hline
-\texttt{ISessionLifecycleService} & Sub3 & \texttt{mo\_phien\_tu\_dat\_ban()}, \texttt{mo\_phien\_vang\_lai()}, \texttt{chuyen\_ban()}, \texttt{gop\_nhom\_phien()}, \texttt{tach\_phien()} & Thực thi quan hệ 1:0..N, giữ nguyên order gốc BR03--BR05, cân bằng khách BR06--BR07. \\ \hline
-\texttt{IStaffAssignmentService} & Sub4 & \texttt{phan\_cong\_phuc\_vu()}, \texttt{ket\_thuc\_phan\_cong()}, \texttt{lay\_nhan\_vien\_dang\_phan\_cong()} & Cung cấp danh sách nhân viên hợp lệ cho giao món (BR10, BR20). \\ \hline
-\texttt{IMenuStationService} & Sub5 & \texttt{quan\_ly\_mon()}, \texttt{bao\_tam\_het\_mon()}, \texttt{lay\_thuc\_don\_theo\_quay()} & Quản lý quy cách bán theo MaMon và trạng thái DANG\_BAN / TAM\_HET. \\ \hline
-\texttt{IOrderKitchenService} & Sub6 & \texttt{xac\_nhan\_don\_goi\_mon()}, \texttt{cap\_nhat\_trang\_thai\_phieu()}, \texttt{xac\_nhan\_da\_phuc\_vu()}, \texttt{huy\_hoac\_doi\_mon()} & Snapshot giá CHI\_TIET\_ORDER, phân quầy theo MaQuayMacDinh, cập nhật PHIEU\_CHE\_BIEN + 5 mốc DATETIME. \\ \hline
-\texttt{IKitchenNotificationObserver} & Sub6 $\leftrightarrow$ UI & \texttt{on\_ticket\_ready()}, \texttt{on\_ticket\_changed()} & Giao diện Observer phát sự kiện từ Service qua RealtimeEventBus (WebSocket /ws) tới các trình duyệt POS (BR11). \\ \hline
-\texttt{IPromotionEngine} & Sub7 & \texttt{ap\_dung\_mua\_tang\_phien()}, \texttt{tinh\_gia\_tri\_khong\_tang()}, \texttt{ap\_dung\_giam\_phan\_tram\_hoa\_don()} & Thực thi BR12, BR13, BR16, BR17 và quy tắc chỉ giảm \% trên các món không tặng (BR21). \\ \hline
-\texttt{IBillingPaymentService} & Sub8 & \texttt{lap\_hoa\_don()}, \texttt{ghi\_nhan\_giao\_dich()}, \texttt{dong\_phien\_sau\_thanh\_toan()} & Kiểm tra phân bổ BR14 và xử lý 3 kịch bản thanh toán BR15. \\ \hline
-\texttt{IAIAnalyticsService} & Sub9 & \texttt{phan\_tich\_doanh\_thu()}, \texttt{thong\_ke\_mon\_da\_het()}, \texttt{thong\_ke\_don\_phuc\_vu\_qua\_lau()}, \texttt{hoi\_dap\_so\_lieu()} & Đọc READ-ONLY từ MySQL 8.0 (BR22) kèm cơ chế Fallback SQL thuần (NFR08). \\ \hline
+\texttt{IUnitOfWork} & Shared persistence & \ident{begin()}, \ident{commit()}, \ident{rollback()} & Đảm bảo tính nguyên tử ACID khi thao tác đa bảng trên MySQL 8.0. \\ \hline
+\texttt{ITableAllocation\allowbreak Service} & Sub1, Sub2 & \ident{tao_va_xac_nhan_dat_ban()}, \ident{kiem_tra_ban_kha_dung()}, \ident{phan_bo_ban()} & Thực thi chống trùng lịch BR02 và chống chồng lấn bàn BR01. \\ \hline
+\texttt{ISessionLifecycle\allowbreak Service} & Sub3 & \ident{mo_phien_tu_dat_ban()}, \ident{mo_phien_vang_lai()}, \ident{chuyen_ban()}, \ident{gop_nhom_phien()}, \ident{tach_phien()} & Thực thi quan hệ 1:0..N, giữ nguyên order gốc BR03--BR05 và cân bằng khách BR06--BR07. \\ \hline
+\texttt{IStaffAssignment\allowbreak Service} & Sub4 & \ident{phan_cong_phuc_vu()}, \ident{ket_thuc_phan_cong()}, \texttt{lay\_nhan\_vien\_dang\_}\newline\texttt{phan\_cong()} & Cung cấp danh sách nhân viên hợp lệ cho giao món (BR10, BR20). \\ \hline
+\texttt{IMenuStation\allowbreak Service} & Sub5 & \ident{quan_ly_mon()}, \ident{bao_tam_het_mon()}, \ident{lay_thuc_don_theo_quay()} & Quản lý quy cách bán theo mã món và trạng thái đang bán hoặc tạm hết. \\ \hline
+\texttt{IOrderKitchen\allowbreak Service} & Sub6 & \ident{xac_nhan_don_goi_mon()}, \ident{cap_nhat_trang_thai_phieu()}, \ident{xac_nhan_da_phuc_vu()}, \ident{huy_hoac_doi_mon()} & Lưu giá tại thời điểm gọi, phân quầy theo món và cập nhật phiếu chế biến cùng năm mốc thời gian. \\ \hline
+\texttt{IKitchenNotification\allowbreak Observer} & Sub6/UI & \ident{on_ticket_ready()}, \ident{on_ticket_changed()} & Phát sự kiện qua RealtimeEventBus và WebSocket đến các trình duyệt POS (BR11). \\ \hline
+\texttt{IPromotionEngine} & Sub7 & \ident{ap_dung_mua_tang_phien()}, \ident{tinh_gia_tri_khong_tang()}, \texttt{ap\_dung\_giam\_phan\_}\newline\texttt{tram\_hoa\_don()} & Thực thi BR12, BR13, BR16, BR17 và chỉ giảm giá trên các món không tặng (BR21). \\ \hline
+\texttt{IBillingPayment\allowbreak Service} & Sub8 & \ident{lap_hoa_don()}, \ident{ghi_nhan_giao_dich()}, \ident{dong_phien_sau_thanh_toan()} & Kiểm tra phân bổ BR14 và xử lý ba kịch bản thanh toán BR15. \\ \hline
+\texttt{IAIAnalyticsService} & Sub9 & \ident{phan_tich_doanh_thu()}, \ident{thong_ke_mon_da_het()}, \texttt{thong\_ke\_don\_phuc\_vu\_}\newline\texttt{qua\_lau()}, \ident{hoi_dap_so_lieu()} & Chỉ đọc dữ liệu MySQL (BR22), có phương án dự phòng bằng SQL thuần (NFR08). \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -152,7 +184,7 @@ Các lớp thiết kế được tổ chức thành bốn gói: \texttt{domain} 
 \end{itemize}
 
 \textbf{Thuộc tính} của các lớp thực thể được để công khai nhằm phục vụ ánh xạ dữ liệu. Các thành phần phụ thuộc của lớp dịch vụ như \texttt{uow}, \texttt{notifier}, \texttt{promo\_engine} và \texttt{repo} được để riêng tư, chỉ được truy cập vào qua hàm khởi tạo.
- Các quan hệ giữa lớp được thể hiện như sau:
+Các quan hệ giữa lớp được thể hiện như sau:
 \begin{itemize}
 \item \textbf{Hợp thành (composition, hình thoi đặc):} áp dụng cho cặp cha--con mà lớp con không tồn tại độc lập, ví dụ phiếu đặt bàn và chi tiết đặt bàn.
 \item \textbf{Tập hợp (aggregation, hình thoi rỗng):} áp dụng cho lớp điều hướng giao diện với các view.
@@ -173,44 +205,275 @@ Cụm 1 gồm 12 lớp thuộc các nhóm không gian, đặt bàn, phiên phụ
 \item Một nhóm gộp gồm ít nhất hai phiên.
 \item Một sự kiện tách phiên gồm ít nhất một chi tiết tách.
 \end{itemize}
-Các lớp có phương thức nghiệp vụ nội tại như \texttt{BAN.co\_the\_phuc\_vu()}, \texttt{PHIEU\_DAT\_BAN.kiem\_tra\_khoang\_thoi\_gian()}, \texttt{PHAN\_BO\_BAN.dang\_hieu\_luc()}, \texttt{PHIEN\_PHUC\_VU.dang\_mo()} và \texttt{NHAN\_VIEN.dang\_lam\_viec()}.
+Các lớp thực thể cung cấp các thao tác kiểm tra nghiệp vụ tương ứng: xác định bàn có thể phục vụ, kiểm tra khung giờ đặt, xác định phân bổ bàn còn hiệu lực, nhận biết phiên đang mở và kiểm tra nhân viên đang làm việc.
 
-\reportfigure{class-domain-1.png}{Biểu đồ lớp thiết kế, gói domain (cụm 1)}{fig:class-domain-1}
+\largeReportFigure{class-domain-1.png}{Biểu đồ lớp thiết kế, gói domain (cụm 1)}{fig:class-domain-1}
 
 \subsubsection{Cụm 2: Thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi}
-Cụm 2 gồm 11 lớp thuộc các nhóm thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi. Mỗi dòng \texttt{CHI\_TIET\_ORDER} lưu snapshot tên món, đơn vị tính và đơn giá tại thời điểm gọi, đồng thời có tối đa một \texttt{PHIEU\_CHE\_BIEN}. 
+Cụm 2 gồm 11 lớp thuộc các nhóm thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi. Mỗi dòng \ident{CHI_TIET_ORDER} lưu ảnh chụp tên món, đơn vị tính và đơn giá tại thời điểm gọi, đồng thời có tối đa một \ident{PHIEU_CHE_BIEN}.
 
-Phiếu chế biến lưu năm mốc thời gian xử lý và cung cấp các phương thức \texttt{tinh\_tong\_thoi\_gian\_phuc\_vu()} cùng \texttt{la\_qua\_sla()} để thống kê các đơn phục vụ quá lâu.
+Phiếu chế biến lưu năm mốc thời gian xử lý; từ đó hệ thống tính tổng thời gian phục vụ và xác định các đơn vượt ngưỡng SLA.
 
-\texttt{HOA\_DON} hợp thành từ các \texttt{CHI\_TIET\_HOA\_DON} (phân bổ theo từng dòng order) và các \texttt{GIAO\_DICH\_THANH\_TOAN}. 
+\ident{HOA_DON} gồm các chi tiết phân bổ theo từng dòng order và các giao dịch thanh toán.
 
-\texttt{KHUYEN\_MAI} cung cấp phương thức \texttt{dang\_hieu\_luc(now)} và liên kết với \texttt{AP\_DUNG\_KHUYEN\_MAI} để lưu vết mỗi lần áp dụng.
+\ident{KHUYEN_MAI} xác định thời gian hiệu lực của chương trình và liên kết với \ident{AP_DUNG_KHUYEN_MAI} để lưu vết từng lần áp dụng.
 
-\reportfigure{class-domain-2.png}{Biểu đồ lớp thiết kế, gói domain (cụm 2)}{fig:class-domain-2}
+\largeReportFigure{class-domain-2.png}{Biểu đồ lớp thiết kế, gói domain (cụm 2)}{fig:class-domain-2}
 
 \subsection{Các gói services, repositories, ai và db}
-Tầng nghiệp vụ gồm các lớp \texttt{TableAllocationService}, \texttt{SessionLifecycleService}, \texttt{OrderKitchenService} và \texttt{BillingPaymentService}. Tất cả đều phụ thuộc vào interface \texttt{IUnitOfWork}, được tiêm qua hàm khởi tạo. Ngoài ra, \texttt{OrderKitchenService} có thành phần riêng tư \texttt{notifier} để phát thông báo, còn \texttt{BillingPaymentService} có \texttt{promo\_engine} để tính khuyến mãi.
+Tầng nghiệp vụ gồm bốn dịch vụ: \texttt{TableAllocation\allowbreak Service}, \texttt{SessionLifecycle\allowbreak Service}, \texttt{OrderKitchen\allowbreak Service} và \texttt{BillingPayment\allowbreak Service}. Mỗi dịch vụ nhận \ident{IUnitOfWork} qua hàm khởi tạo. Dịch vụ gọi món phát thông báo qua \ident{notifier}; dịch vụ thanh toán dùng \ident{promo_engine} để tính khuyến mãi.
 
-\texttt{MySqlUnitOfWork} hiện thực hóa \texttt{IUnitOfWork} và lấy kết nối từ \texttt{DatabaseConnectionPool}. Lớp này được thiết kế theo mẫu Singleton để toàn hệ thống dùng chung một nhóm kết nối.
+Lớp quản lý giao dịch hiện thực \ident{IUnitOfWork}, lấy kết nối từ nhóm kết nối dùng chung và áp dụng mẫu Singleton.
 
-Trong gói phân tích AI, \texttt{AIAnalyticsFacade} (mẫu Facade) kết hợp \texttt{ReadOnlyAnalyticsRepository}, \texttt{AIClient} và \texttt{SqlFallbackAnalyzer}, cung cấp ba phương thức thống kê doanh thu, món đã hết và đơn phục vụ quá lâu. Repository phân tích chỉ chứa các truy vấn đọc.
+Trong gói phân tích AI, \texttt{AIAnalytics\allowbreak Facade} kết hợp repository chỉ đọc, máy khách AI và bộ phân tích SQL dự phòng. Thành phần này cung cấp báo cáo doanh thu, món đã hết và đơn phục vụ quá lâu; repository chỉ thực hiện truy vấn đọc.
 
-\reportfigure{class-services.png}{Biểu đồ lớp thiết kế, các gói services, repositories, ai và db}{fig:class-services}
+\largeReportFigure{class-services.png}{Biểu đồ lớp thiết kế, các gói services, repositories, ai và db}{fig:class-services}
 
 \subsection{Tầng giao diện Web App}
-Tầng giao diện được tổ chức quanh lớp \texttt{AppRouterSPA}. Lớp này lưu nhân viên đăng nhập hiện tại, token xác thực và cờ chế độ cầm tay; đồng thời chịu trách nhiệm điều hướng màn hình, kết nối WebSocket và gọi API. Lớp này tổng hợp bốn nhóm view:
+Tầng giao diện quản lý phiên đăng nhập, token xác thực và chế độ cầm tay; đồng thời điều hướng màn hình, kết nối WebSocket và gọi API. Tầng này tổng hợp bốn nhóm view:
 \begin{itemize}
 \item \texttt{HandheldWaiterViews}: sơ đồ bàn, điều hành phiên, gọi món, theo dõi phiếu và cửa sổ chuông món sẵn sàng.
 \item \texttt{KDSKitchenView}: màn hình quầy và chuyển trạng thái phiếu.
 \item \texttt{CashierBillingView}: lập hóa đơn và ghi nhận thanh toán.
 \item \texttt{ManagerDashboardView}: tài khoản nhân viên, thực đơn và quầy, khuyến mãi, Trợ lý AI.
 \end{itemize}
-\texttt{AppRouterSPA} trao đổi hai chiều với \texttt{RealtimeEventBus} qua WebSocket \texttt{/ws}; \texttt{ManagerDashboardView} gọi \texttt{AIAnalyticsFacade} qua \texttt{POST /api/ai/eod-report}.
+Các view nhận sự kiện thời gian thực qua WebSocket; màn hình quản lý gọi API để lập báo cáo cuối ngày.
 
-\reportfigure{class-ui.png}{Biểu đồ lớp thiết kế, tầng giao diện Web App}{fig:class-ui}
+\largeReportFigure{class-ui.png}{Biểu đồ lớp thiết kế, tầng giao diện Web App}{fig:class-ui}
 
 \section{Sequence Diagram}
-\todoText{Chỉ rõ các đối tượng, thông điệp, thứ tự tương tác và nhánh điều kiện của các Use Case tiêu biểu.}
-\reportfigure{sequence.pdf}{Biểu đồ tuần tự}{fig:sequence}
+
+% ---------------------------------------------------------------------
+\subsection{Tiếp nhận khách đặt bàn và mở phiên phục vụ}
+
+Lễ tân tìm phiếu đặt \ident{DA_XAC_NHAN} và mở 1 hoặc N phiên phục vụ.
+Service kiểm tra chồng lấn bàn (BR01) trước khi tạo phiên, phân bổ bàn
+và cập nhật trạng thái bàn sang \ident{DANG_PHUC_VU}.
+
+\paragraph{Đối tượng tham gia.}
+\bangdoituong{
+Lễ tân (POS PC)                    & Tác nhân, tìm phiếu đặt và yêu cầu mở phiên \\
+\ident{DatBanWindow}               & Giao diện nhận thao tác, hiển thị cảnh báo và sơ đồ bàn \\
+\texttt{SessionLifecycle\allowbreak Service} & Điều phối nghiệp vụ mở phiên \\
+\ident{UnitOfWork} (MySQL)         & Quản lý giao dịch \\
+\texttt{DatBan \& PhanBo Repo}     & Đọc/ghi phiếu đặt, phiên, phân bổ bàn, trạng thái bàn \\
+}
+
+\paragraph{Nhánh điều kiện.}
+\begin{itemize}[nosep]
+  \item Nếu bàn bị chồng lấn (vi phạm BR01), service hoàn tác giao dịch
+        và thông báo để giao diện yêu cầu chọn bàn khác.
+  \item \ident{else} bàn hợp lệ: \ident{loop} từng phiên mới (tạo phiên
+        \ident{DANG_PHUC_VU}, tạo phân bổ bàn, cập nhật bàn
+        \ident{DANG_PHUC_VU}); sau vòng lặp cập nhật phiếu đặt
+        \ident{DA_NHAN_BAN}, \ident{commit()}, trả danh sách
+        \ident{MaPhien} mới.
+\end{itemize}
+
+\hinh{1}{Biểu đồ tuần tự mở phiên phục vụ từ phiếu đặt bàn}{fig:seq1}
+
+% ---------------------------------------------------------------------
+\subsection{Gộp nhiều phiên phục vụ vào nhóm gộp}
+
+Phục vụ/lễ tân chọn tối thiểu 2 phiên và 1 phiên chính. Service kiểm tra
+số lượng phiên (BR04), kiểm tra phiên đã thuộc nhóm khác chưa (BR05),
+tạo nhóm gộp và chi tiết nhóm; không sửa \ident{MaPhien} trên đơn gốc
+(BR03).
+
+\paragraph{Đối tượng tham gia.}
+\bangdoituong{
+Phục vụ / Lễ tân (POS)            & Tác nhân, chọn các phiên cần gộp \\
+\ident{DieuHanhPhienWindow}       & Giao diện điều hành phiên \\
+\texttt{SessionLifecycle\allowbreak Service} & Kiểm tra BR04, BR05 và điều phối gộp \\
+\ident{UnitOfWork} (MySQL)        & Quản lý giao dịch \\
+\ident{NhomGopRepo}               & Tạo nhóm gộp và chi tiết nhóm \\
+}
+
+\paragraph{Nhánh điều kiện.}
+\begin{itemize}[nosep]
+  \item \ident{alt} số phiên nhỏ hơn 2 (vi phạm BR04): ném
+        \ident{ValidationError}(\viet{Cần tối thiểu 2 phiên}), không mở giao dịch.
+  \item \ident{else} đủ từ 2 phiên, lồng thêm \ident{alt}:
+  \begin{itemize}[nosep]
+    \item có phiên thuộc nhóm đang hoạt động (vi phạm BR05):
+          \ident{rollback()}, ném
+          \ident{BusinessConflictError}(\viet{Phiên đã thuộc nhóm khác});
+    \item hợp lệ: \ident{loop} thêm chi tiết nhóm cho mỗi phiên, giữ nguyên
+          \ident{MaPhien} trên đơn gốc (BR03), \ident{commit()}.
+  \end{itemize}
+\end{itemize}
+
+\hinh{2}{Biểu đồ tuần tự gộp phiên phục vụ}{fig:seq2}
+
+% ---------------------------------------------------------------------
+\subsection{Tách phiên phục vụ và cân bằng số khách}
+
+Phục vụ/lễ tân nhập số khách còn lại và danh sách tách. Service tự kiểm
+tra tổng khách trước và sau khi tách (BR07); nếu khớp, mở giao dịch và
+gọi thủ tục \ident{sp_tach_phien} để tạo sự kiện tách, các phiên mới,
+chi tiết tách và phân bổ bàn.
+
+\paragraph{Đối tượng tham gia.}
+\bangdoituong{
+Phục vụ / Lễ tân (POS)              & Tác nhân, nhập số khách còn lại và danh sách tách \\
+\ident{DieuHanhPhienWindow}         & Giao diện điều hành phiên \\
+\texttt{SessionLifecycle\allowbreak Service} & Kiểm tra BR07 và gọi thủ tục tách \\
+\ident{UnitOfWork} (MySQL)          & Quản lý giao dịch \\
+\ident{sp_tach_phien} (StoredProc)  & Thực hiện tách phiên trong CSDL \\
+}
+
+\paragraph{Nhánh điều kiện.}
+\begin{itemize}[nosep]
+  \item \ident{alt} tổng khách lệch (vi phạm BR07): ném
+        \ident{ValidationError}(\viet{Tổng khách không khớp}), chưa mở giao dịch.
+  \item \ident{else} tổng khách hợp lệ, lồng thêm \ident{alt}:
+  \begin{itemize}[nosep]
+    \item bàn mới bị chồng lấn (BR01): DB trả lỗi SQLSTATE, service
+          \ident{rollback()} và yêu cầu chọn lại bàn trống;
+    \item thành công: nhận \ident{MaPhienMoi}, \ident{commit()},
+          cập nhật giao diện.
+  \end{itemize}
+\end{itemize}
+
+\hinh{3}{Biểu đồ tuần tự tách phiên phục vụ}{fig:seq3}
+
+% ---------------------------------------------------------------------
+\subsection{Ghi nhận đơn gọi món, phân dòng xuống quầy
+            và sinh phiếu }
+
+Phục vụ chọn món, số lượng, ghi chú và xác nhận. Service kiểm tra món
+còn bán không; nếu hợp lệ, tạo đơn \ident{DA_XAC_NHAN}, với từng món tính
+thành tiền theo giá niêm yết tại thời điểm gọi (snapshot), tạo chi tiết
+order, nhờ \ident{KitchenTicketFactory} sinh phiếu chế biến theo quầy mặc
+định của món và lưu phiếu.
+
+\paragraph{Đối tượng tham gia.}
+\bangdoituong{
+Nhân viên phục vụ (POS cầm tay/PC) & Tác nhân, chọn món và xác nhận gọi món \\
+\ident{GoiMonPOSWidget}             & Giao diện gọi món \\
+\ident{OrderKitchenService}         & Kiểm tra món, tạo đơn, tính tiền, điều phối sinh phiếu \\
+\ident{KitchenTicketFactory}        & Factory tạo \ident{PhieuCheBien} theo quầy mặc định của món \\
+\ident{UnitOfWork} (MySQL)          & Quản lý giao dịch \\
+\ident{Order \& Kitchen Repo}       & Đọc món hiện hành, lưu đơn, chi tiết order, phiếu chế biến \\
+}
+
+\paragraph{Nhánh điều kiện.}
+\begin{itemize}[nosep]
+  \item Nếu có món tạm hết hoặc ngừng bán, service hoàn tác giao dịch và
+        báo lỗi món không khả dụng; đơn không được tạo.
+  \item \ident{else} tất cả món \ident{DANG_BAN}: tạo đơn; \ident{loop} cho
+        mỗi món trong \ident{ds_mon_dat} (tính tiền, tạo chi tiết, sinh và
+        lưu phiếu), sau đó \ident{commit()}.
+\end{itemize}
+
+\hinh{4}{Biểu đồ tuần tự ghi nhận đơn gọi món và sinh phiếu chế biến}{fig:seq4}
+
+% ---------------------------------------------------------------------
+\subsection{Quầy cập nhật phiếu chế biến, thông báo và xác nhận}
+
+Quầy chế biến xem các dòng \ident{DANG_CHO} theo quầy. Ở quy trình bình
+thường, quầy chuyển \ident{DANG_CHO} $\rightarrow$ \ident{DANG_CHE_BIEN}
+$\rightarrow$ \ident{SAN_SANG}; service tìm nhân viên được phân công,
+phát tín hiệu \ident{ticket_ready_signal} để POS phục vụ hiện thông báo;
+sau khi giao món, phục vụ xác nhận \ident{DA_PHUC_VU}. Ở nhánh hủy/đổi,
+service đánh dấu \ident{DA_HUY} kèm lý do; nếu là đổi món thì tạo chi
+tiết order mới và phiếu mới \ident{DANG_CHO}, rồi phát
+\ident{notify_ticket_changed} để KDS cập nhật.
+
+\paragraph{Đối tượng tham gia.}
+\bangdoituong{
+Quầy chế biến (POS PC KDS)           & Tác nhân, xử lý phiếu theo quầy \\
+\ident{QuayKDSWindow}                & Giao diện màn hình bếp/quầy (KDS) \\
+\ident{OrderKitchenService}          & Cập nhật trạng thái phiếu, xử lý hủy/đổi món \\
+\ident{KitchenTicketSubject} (signal)& Đối tượng phát thông báo (Observer) \\
+\ident{Order \& Kitchen Repo}        & Cập nhật phiếu và chi tiết order \\
+\ident{GoiMonPOSWidget}              & Nhận thông báo món sẵn sàng \\
+Nhân viên phục vụ                    & Tác nhân, giao món và xác nhận \ident{DA_PHUC_VU}; có thể yêu cầu hủy/đổi món \\
+}
+
+\paragraph{Nhánh điều kiện.}
+\begin{itemize}[nosep]
+  \item \ident{alt} quy trình chế biến bình thường: quầy bấm \viet{Bắt đầu làm}
+        rồi \viet{Sẵn sàng}; service tìm nhân viên được phân công, gọi
+        \ident{notify_ready}, ghi \ident{ThoiGianThongBao}; POS phục vụ hiện
+        popup/âm thanh; phục vụ giao món và bấm \viet{Đã phục vụ}.
+  \item \ident{else} hủy món hoặc đổi món đồng bộ: mở giao dịch, đánh dấu
+        \ident{DA_HUY} kèm lý do; \ident{opt} nếu là đổi món
+        (\ident{mon_moi_opt != None}) thì tạo chi tiết order mới và phiếu
+        mới \ident{DANG_CHO}; \ident{commit()}, rồi
+        \ident{notify_ticket_changed} để KDS cập nhật dòng \ident{DA_HUY}
+        và phiếu mới.
+\end{itemize}
+
+\hinh{5}{Biểu đồ tuần tự cập nhật phiếu chế biến, thông báo và hủy/đổi món}{fig:seq5}
+
+% ---------------------------------------------------------------------
+\subsection{Áp dụng khuyến mãi, lập hóa đơn và ba kịch bản thanh toán}
+
+Thu ngân chọn phiên/nhóm gộp, kiểu lập hóa đơn (gộp hoặc tách) và bấm
+\viet{Tính tiền}. Service mở giao dịch, kiểm tra nghĩa vụ còn lại
+(BR14), gọi \ident{PromotionService} tính giảm giá (loại trừ dòng
+\ident{TANG} và phần \ident{SoLuongMuaDaSuDung} -- BR21), lưu hóa đơn và
+chi tiết, trả \ident{MaHoaDon} và \ident{TongPhaiThu}. Sau đó lặp ghi
+nhận giao dịch cho đến khi \ident{TienThucThuRong} $\ge$
+\ident{TongPhaiThu} (BR15, 3 kịch bản thanh toán).
+
+\paragraph{Đối tượng tham gia.}
+\bangdoituong{
+Thu ngân (POS PC)                 & Tác nhân, chọn phiên/nhóm gộp, lập hóa đơn, nhập giao dịch \\
+\ident{ThuNganWindow}             & Giao diện thu ngân \\
+\ident{BillingPaymentService}     & Lập hóa đơn, ghi nhận giao dịch, cập nhật trạng thái hóa đơn \\
+\ident{PromotionService}          & Tính giảm giá theo khuyến mãi \\
+\ident{UnitOfWork} (MySQL)        & Quản lý giao dịch \\
+\ident{Billing \& Promo Repo}     & Lưu hóa đơn, chi tiết hóa đơn, giao dịch; đóng phiên, giải phóng bàn \\
+}
+
+\paragraph{Nhánh điều kiện.}
+\begin{itemize}[nosep]
+  \item \ident{loop} lặp đến khi thu đủ tiền.
+  \item \ident{alt} giao dịch \ident{THAT_BAI} hoặc chưa đủ tiền: hóa đơn ở
+        \ident{CHUA_THANH_TOAN} hoặc \ident{THANH_TOAN_MOT_PHAN}.
+  \item \ident{else} đã đủ \ident{TienThucThuRong} $\ge$ \ident{TongPhaiThu}
+        (hoặc đã xử lý \ident{HOAN} cân bằng): hóa đơn
+        \ident{DA_THANH_TOAN}, phiên \ident{DA_KET_THUC}
+        (\ident{KET_THUC_PHIEN}), bàn về \ident{TRONG}.
+\end{itemize}
+
+\hinh{6}{Biểu đồ tuần tự áp dụng khuyến mãi, lập hóa đơn và thanh toán}{fig:seq6}
+
+% ---------------------------------------------------------------------
+\subsection{Khai thác Trợ lý AI POS bất đồng bộ bằng \ident{QThread}}
+
+Quản lý chọn tab báo cáo, sau đó giao diện chạy \ident{AIReportWorker}
+trên luồng nền để không bị treo. Worker gọi \ident{AIAnalyticsFacade},
+lấy \ident{KPIData} chỉ đọc từ các bảng hóa đơn, giao dịch, món và phiếu
+chế biến rồi gửi dữ liệu đến dịch vụ AI. Khi dịch vụ phản hồi hợp lệ,
+facade trả kết quả có nguồn \ident{AI}. Nếu xảy ra lỗi mạng, hết thời
+gian chờ hoặc dịch vụ không khả dụng (NFR08), facade tạo báo cáo dự phòng
+bằng SQL và trả kết quả có nguồn \ident{SQL_FALLBACK}. Worker phát tín hiệu
+\ident{report_ready_signal} để giao diện hiển thị biểu đồ, thống kê và
+nội dung phân tích.
+
+\paragraph{Đối tượng tham gia.}
+\bangdoituong{
+Quản lý (POS PC)                  & Tác nhân, chọn loại báo cáo \\
+\ident{ManagerAIDashboard}       & Giao diện bảng điều khiển AI \\
+\ident{AIReportWorker} (QThread) & Luồng nền, không chặn giao diện chính \\
+\ident{AIAnalyticsFacade}        & Điều phối truy vấn dữ liệu và gọi AI, có phương án dự phòng \\
+\ident{ReadOnlyAnalyticsRepo}    & Truy vấn tổng hợp chỉ đọc \\
+Dịch vụ AI ngoài/nội bộ          & Sinh nhận xét, phát hiện bất thường, gợi ý \\
+}
+
+\paragraph{Nhánh điều kiện.}
+\begin{itemize}[nosep]
+  \item \ident{alt} dịch vụ AI phản hồi hợp lệ: nhận nhận xét tiếng Việt,
+        bất thường, điểm nghẽn và gợi ý; trả
+        \ident{ReportResult}(\ident{source="AI"}).
+  \item \ident{else} nếu lỗi mạng, hết thời gian chờ hoặc dịch vụ AI không
+        khả dụng (NFR08), facade dùng SQL để tạo báo cáo dự phòng và trả
+        kết quả có nguồn \ident{SQL_FALLBACK}.
+\end{itemize}
+
+\hinh{7}{Biểu đồ tuần tự khai thác Trợ lý AI POS bất đồng bộ}{fig:seq7}
 
 \end{document}

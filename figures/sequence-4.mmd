@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor PV as Nhan vien phuc vu (POS cam tay/PC)
+    participant UI as GoiMonPOSWidget (PyQt6)
+    participant SVC as OrderKitchenService
+    participant FAC as KitchenTicketFactory
+    participant UOW as UnitOfWork (MySQL)
+    participant REPO as Order & Kitchen Repo
+
+    PV->>UI: Chon cac mon, so luong, ghi chu va bam Xac nhan goi mon
+    UI->>SVC: xac_nhan_don_goi_mon(ma_phien, ds_mon_dat)
+    activate SVC
+    SVC->>UOW: begin_transaction()
+    SVC->>REPO: lay_thong_tin_mon_hien_hanh(ds_ma_mon)
+    alt Co mon TAM_HET hoac NGUNG_BAN
+        REPO-->>SVC: Mon khong kha dung
+        SVC->>UOW: rollback()
+        SVC-->>UI: Raise ItemUnavailableError(ds_mon_het)
+    else Tat ca mon DANG_BAN
+        SVC->>REPO: tao_don_goi_mon(ma_phien, now, DA_XAC_NHAN)
+        loop Moi mon trong ds_mon_dat
+            SVC->>SVC: Tinh ThanhTien = SoLuong * DonGiaNiemYet (Snapshot)
+            SVC->>REPO: tao_chi_tiet_order(ma_order, snapshot, MUA, HOP_LE, now)
+            SVC->>FAC: tao_phieu_che_bien(chi_tiet_order, mon.MaQuayMacDinh)
+            FAC-->>SVC: PhieuCheBien(TrangThaiXuLy=DANG_CHO, ThoiGianTao=now)
+            SVC->>REPO: luu_phieu_che_bien(phieu_che_bien)
+        end
+        SVC->>UOW: commit()
+        SVC-->>UI: MaOrder va danh sach phieu da phan ve BEP / BIA / DO_UONG
+        UI-->>PV: Hien thi xac nhan da gui quay
+    end
+    deactivate SVC

@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor QL as Quan ly (POS PC)
+    participant UI as ManagerAIDashboard (PyQt6)
+    participant WRK as AIReportWorker (QThread)
+    participant FAC as AIAnalyticsFacade
+    participant REPO as ReadOnlyAnalyticsRepo
+    participant AI as Dich vu AI Ngoai/Noi bo
+
+    QL->>UI: Chon tab Bao cao doanh thu AI / Mon da het / Don qua lau
+    UI->>WRK: start() (Khong chan giao dien chinh PyQt6)
+    activate WRK
+    WRK->>FAC: tao_bao_cao_van_hanh(loai_bao_cao, tu_ngay, den_ngay, cau_hoi_opt)
+    activate FAC
+    FAC->>REPO: truy_van_tong_hop_read_only(tu_ngay, den_ngay)
+    Note over REPO: Chi SELECT tu HOA_DON, GIAO_DICH, CHI_TIET_ORDER, MON, PHIEU_CHE_BIEN
+    REPO-->>FAC: KPIData (Doanh thu, Mon TAM_HET/DA_HUY, Phieu T_tong > SLA)
+    FAC->>AI: gui_du_lieu_phan_tich_async(KPIData, cau_hoi_opt)
+    alt Dich vu AI phan hoi hop le
+        AI-->>FAC: Nhan xet tieng Viet, bat thuong, diem nghen quay & goi y
+        FAC-->>WRK: ReportResult(source="AI", content, tables)
+    else Loi mang / Timeout / Dich vu AI tat (NFR08)
+        AI--xFAC: Timeout / ConnectionError
+        FAC->>FAC: sql_fallback_analyzer.format_report(KPIData)
+        FAC-->>WRK: ReportResult(source="SQL_FALLBACK", content, tables)
+    end
+    deactivate FAC
+    WRK-->>UI: emit report_ready_signal(ReportResult)
+    deactivate WRK
+    UI-->>QL: Hien thi bieu do, bang thong ke va noi dung phan tich

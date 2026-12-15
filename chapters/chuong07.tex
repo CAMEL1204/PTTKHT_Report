@@ -4,69 +4,445 @@
 \ifSubfilesClassLoaded{\setcounter{chapter}{6}}{}
 \chapter{Thiết kế CSDL}\label{chap:csdl}
 
+% ---------- Macro cục bộ cho chương ----------
+\NewDocumentEnvironment{ddtable}{m m +b}{%
+  \begin{table}[htbp]\centering\footnotesize
+  \caption{#1}\label{#2}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.29\linewidth}|>{\raggedright\arraybackslash}X|}
+  \hline
+  Thuộc tính & Kiểu dữ liệu & Ràng buộc & Ý nghĩa \\ \hline
+  \reportGridRows{#3}
+  \end{tabularx}
+  \end{table}
+}{}
+
 \section{Mô hình dữ liệu logic}
 
 \subsection{Quy tắc ánh xạ từ ERD sang mô hình quan hệ}
-\todoText{Nêu các quy tắc ánh xạ: thực thể thành quan hệ, thuộc tính đa trị, liên kết 1--1, 1--n, n--n.}
+Mô hình thực thể liên kết ERD V4.2 (mục 4.3) gồm 23 thực thể và 30 liên kết có khóa ngoại. Việc chuyển sang mô hình quan hệ tuân theo các quy tắc sau:
+\begin{enumerate}
+  \item \textbf{Thực thể:} mỗi thực thể được ánh xạ thành một quan hệ; mã định danh của thực thể trở thành khóa chính (PK) của quan hệ.
+  \item \textbf{Thuộc tính đa trị:} tách thành quan hệ riêng chứa khóa của quan hệ gốc. Trong mô hình này, danh sách bàn của một phiếu đặt, thành viên của nhóm gộp và phiên mới của sự kiện tách đều được tách thành các quan hệ chi tiết.
+  \item \textbf{Liên kết 1--n:} thêm khóa ngoại (FK) vào quan hệ ở phía \emph{n}, tham chiếu khóa chính của quan hệ ở phía \emph{1}. Nếu phía \emph{n} tham gia tùy chọn thì khóa ngoại cho phép \dbn{NULL}.
+  \item \textbf{Liên kết 1--1 hoặc 1--0..1:} thêm khóa ngoại vào quan hệ phụ thuộc và đặt ràng buộc \dbn{UNIQUE} trên khóa ngoại đó.
+  \item \textbf{Liên kết n--n:} tạo quan hệ trung gian chứa hai khóa ngoại, kèm các thuộc tính của chính liên kết (thời gian, vai trò, số lượng). Quan hệ trung gian dùng khóa chính đại diện riêng, và cặp khóa ngoại được ràng buộc \dbn{UNIQUE} khi nghiệp vụ không cho phép lặp.
+\end{enumerate}
 
 \subsection{Ánh xạ từ mô hình thực thể liên kết sang mô hình dữ liệu quan hệ}
 
 \subsubsection{Ánh xạ các tập thực thể}
-\todoText{Mỗi thực thể thành một quan hệ, ghi dạng TênQuanHệ(khóa chính, thuộc tính...).}
+Mỗi thực thể thành một quan hệ. Ký hiệu: khóa chính \underline{gạch chân}, khóa ngoại ghi kèm \emph{(FK)}.
+{\footnotesize
+\begin{enumerate}
+  \item \dbn{KHU_VUC}(\underline{MaKhuVuc}, TenKhuVuc, MoTa, TrangThai)
+  \item \dbn{BAN}(\underline{MaBan}, MaKhuVuc\emph{(FK)}, TenBan, SucChua, TrangThai, GhiChu)
+  \item \dbn{PHIEU_DAT_BAN}(\underline{MaDatBan}, TenNguoiDat, SoDienThoai, SoLuongKhach, ThoiGianDen, ThoiGianKetThucDuKien, ThoiGianTao, TrangThai, YeuCauDacBiet, GhiChu)
+  \item \dbn{CHI_TIET_DAT_BAN}(\underline{MaChiTietDat}, MaDatBan\emph{(FK)}, MaBan\emph{(FK)}, GhiChu)
+  \item \dbn{PHIEN_PHUC_VU}(\underline{MaPhien}, MaDatBan\emph{(FK, NULL)}, ThoiGianBatDau, ThoiGianKetThuc, SoLuongKhach, TrangThai, GhiChu)
+  \item \dbn{PHAN_BO_BAN}(\underline{MaPhanBo}, MaPhien\emph{(FK)}, MaBan\emph{(FK)}, ThoiGianBatDau, ThoiGianKetThuc, LyDoKetThuc)
+  \item \dbn{NHOM_GOP_PHIEN}(\underline{MaNhomGop}, ThoiGianTao, ThoiGianKetThuc, TrangThai, GhiChu)
+  \item \dbn{CHI_TIET_NHOM_GOP}(\underline{MaChiTietNhom}, MaNhomGop\emph{(FK)}, MaPhien\emph{(FK)}, ThoiGianThamGia, ThoiGianRoi, VaiTroTrongNhom)
+  \item \dbn{SU_KIEN_TACH_PHIEN}(\underline{MaSuKien}, MaPhienGoc\emph{(FK)}, ThoiGianTach, SoKhachTruocTach, SoKhachConLai, LyDoTach, GhiChu)
+  \item \dbn{CHI_TIET_TACH_PHIEN}(\underline{MaChiTietTach}, MaSuKien\emph{(FK)}, MaPhienMoi\emph{(FK, UQ)}, SoKhachTach, GhiChu)
+  \item \dbn{NHAN_VIEN}(\underline{MaNhanVien}, HoTen, SoDienThoai, VaiTro, TrangThai)
+  \item \dbn{PHAN_CONG_PHUC_VU}(\underline{MaPhanCong}, MaNhanVien\emph{(FK)}, MaPhien\emph{(FK)}, ThoiGianBatDau, ThoiGianKetThuc, VaiTroPhucVu, TrangThai)
+  \item \dbn{DANH_MUC_MON}(\underline{MaDanhMuc}, TenDanhMuc, MoTa, TrangThai)
+  \item \dbn{QUAY_XU_LY}(\underline{MaQuay}, TenQuay, LoaiQuay, ViTri, TrangThai, MoTa)
+  \item \dbn{MON}(\underline{MaMon}, MaDanhMuc\emph{(FK)}, MaQuayMacDinh\emph{(FK)}, TenMon, DonViTinh, DonGia, MoTa, TrangThai)
+  \item \dbn{DON_GOI_MON}(\underline{MaOrder}, MaPhien\emph{(FK)}, ThoiGianTao, ThoiGianXacNhan, TrangThai, GhiChu)
+  \item \dbn{CHI_TIET_ORDER}(\underline{MaChiTietOrder}, MaOrder\emph{(FK)}, MaMon\emph{(FK)}, TenMonTaiThoiDiemGoi, DonViTinhTaiThoiDiemGoi, SoLuong, DonGiaNiemYet, DonGiaTinhTien, ThanhTien, LoaiDong, TrangThaiDong, ThoiGianGoi, GhiChu)
+  \item \dbn{PHIEU_CHE_BIEN}(\underline{MaPhieuCheBien}, MaChiTietOrder\emph{(FK, UQ)}, MaQuay\emph{(FK)}, MaPhanCong\emph{(FK, NULL)}, ThoiGianTao, ThoiGianBatDauXuLy, ThoiGianHoanThanh, ThoiGianThongBao, ThoiGianGiaoMon, TrangThaiXuLy, GhiChu)
+  \item \dbn{HOA_DON}(\underline{MaHoaDon}, ThoiGianLap, TongTienHang, TongGiamGia, TongPhaiThu, TrangThai, GhiChu)
+  \item \dbn{CHI_TIET_HOA_DON}(\underline{MaChiTietHD}, MaHoaDon\emph{(FK)}, MaChiTietOrder\emph{(FK)}, KieuPhanBo, SoLuongPhanBo, SoTienPhanBo, GhiChu)
+  \item \dbn{GIAO_DICH_THANH_TOAN}(\underline{MaGiaoDich}, MaHoaDon\emph{(FK)}, ThoiGianGiaoDich, LoaiGiaoDich, PhuongThuc, SoTien, TrangThai, MaThamChieu, GhiChu)
+  \item \dbn{KHUYEN_MAI}(\underline{MaKhuyenMai}, TenKhuyenMai, LoaiKhuyenMai, ThoiGianBatDau, ThoiGianKetThuc, MaMonMua\emph{(FK, NULL)}, SoLuongMua, MaMonTang\emph{(FK, NULL)}, SoLuongTang, TyLeGiam, GiaTriHoaDonToiThieu, TrangThai, MoTa)
+  \item \dbn{AP_DUNG_KHUYEN_MAI}(\underline{MaApDung}, MaKhuyenMai\emph{(FK)}, MaPhien\emph{(FK, NULL)}, MaHoaDon\emph{(FK, NULL)}, MaChiTietOrderTang\emph{(FK, NULL, UQ)}, SoLuongMuaDaSuDung, SoLuongTangThucTe, SoTienGiam, ThoiGianApDung)
+\end{enumerate}
+}
 
-\subsubsection{Ánh xạ các mối liên kết (1--1, 1--n, n--n)}
-\todoText{Với từng liên kết, nêu khóa ngoại được thêm vào quan hệ nào hoặc quan hệ trung gian được tạo.}
+\subsubsection{Ánh xạ các mối liên kết}
+\textbf{Liên kết n--n} được giải quyết bằng 6 quan hệ trung gian:
+\begin{itemize}
+  \item Phiếu đặt bàn -- Bàn: \dbn{CHI_TIET_DAT_BAN}, \dbn{UNIQUE(MaDatBan, MaBan)}.
+  \item Phiên phục vụ -- Bàn: \dbn{PHAN_BO_BAN}, mang thêm khoảng thời gian và lý do kết thúc (chuyển bàn, tách phiên\ldots).
+  \item Nhóm gộp -- Phiên phục vụ: \dbn{CHI_TIET_NHOM_GOP}, mang thêm thời gian tham gia/rời và vai trò trong nhóm.
+  \item Nhân viên -- Phiên phục vụ: \dbn{PHAN_CONG_PHUC_VU}, mang thêm vai trò phục vụ.
+  \item Hóa đơn -- Dòng order: \dbn{CHI_TIET_HOA_DON}, cho phép tách hóa đơn theo số lượng hoặc theo giá trị.
+  \item Khuyến mãi -- Phiên/Hóa đơn/Dòng tặng: \dbn{AP_DUNG_KHUYEN_MAI}, ghi nhận từng lần áp dụng.
+\end{itemize}
+\textbf{Liên kết 1--1} (khóa ngoại kèm \dbn{UNIQUE}): \dbn{PHIEU_CHE_BIEN.MaChiTietOrder} (mỗi dòng order tối đa một phiếu chế biến), \dbn{CHI_TIET_TACH_PHIEN.MaPhienMoi} (mỗi phiên mới sinh ra từ đúng một sự kiện tách), \dbn{AP_DUNG_KHUYEN_MAI.MaChiTietOrderTang} (mỗi dòng tặng thuộc đúng một lần áp dụng).
+
+\textbf{Liên kết 1--n} còn lại được thể hiện bằng khóa ngoại ở phía \emph{n}, như liệt kê trong Bảng~\ref{tab:pk-fk}. Các khóa ngoại tùy chọn (\dbn{NULL}) gồm: \dbn{PHIEN_PHUC_VU.MaDatBan} (khách vãng lai không đặt trước), \dbn{PHIEU_CHE_BIEN.MaPhanCong}, hai khóa ngoại \dbn{MON} của \dbn{KHUYEN_MAI} (tùy loại khuyến mãi) và ba khóa ngoại tùy chọn của \dbn{AP_DUNG_KHUYEN_MAI}.
 
 \subsubsection{Tổng hợp khóa chính và khóa ngoại}
-\todoText{Bảng tổng hợp khóa chính, khóa ngoại của tất cả các quan hệ.}
+\small
+\begin{xltabular}{\linewidth}{|l|Y|Y|}
+\caption{Tổng hợp khóa chính và khóa ngoại}\label{tab:pk-fk}\\
+\hline Quan hệ & Khóa chính & Khóa ngoại \\ \hline
+\dbn{KHU_VUC} & MaKhuVuc & --- \\ \hline
+\dbn{BAN} & MaBan & MaKhuVuc $\rightarrow$ \dbn{KHU_VUC} \\ \hline
+\dbn{PHIEU_DAT_BAN} & MaDatBan & --- \\ \hline
+\dbn{CHI_TIET_DAT_BAN} & MaChiTietDat & MaDatBan $\rightarrow$ \dbn{PHIEU_DAT_BAN}; MaBan $\rightarrow$ \dbn{BAN} \\ \hline
+\dbn{PHIEN_PHUC_VU} & MaPhien & MaDatBan $\rightarrow$ \dbn{PHIEU_DAT_BAN} (NULL) \\ \hline
+\dbn{PHAN_BO_BAN} & MaPhanBo & MaPhien $\rightarrow$ \dbn{PHIEN_PHUC_VU}; MaBan $\rightarrow$ \dbn{BAN} \\ \hline
+\dbn{NHOM_GOP_PHIEN} & MaNhomGop & --- \\ \hline
+\dbn{CHI_TIET_NHOM_GOP} & MaChiTietNhom & MaNhomGop $\rightarrow$ \dbn{NHOM_GOP_PHIEN}; MaPhien $\rightarrow$ \dbn{PHIEN_PHUC_VU} \\ \hline
+\dbn{SU_KIEN_TACH_PHIEN} & MaSuKien & MaPhienGoc $\rightarrow$ \dbn{PHIEN_PHUC_VU} \\ \hline
+\dbn{CHI_TIET_TACH_PHIEN} & MaChiTietTach & MaSuKien $\rightarrow$ \dbn{SU_KIEN_TACH_PHIEN}; MaPhienMoi $\rightarrow$ \dbn{PHIEN_PHUC_VU} (UQ) \\ \hline
+\dbn{NHAN_VIEN} & MaNhanVien & --- \\ \hline
+\dbn{PHAN_CONG_PHUC_VU} & MaPhanCong & MaNhanVien $\rightarrow$ \dbn{NHAN_VIEN}; MaPhien $\rightarrow$ \dbn{PHIEN_PHUC_VU} \\ \hline
+\dbn{DANH_MUC_MON} & MaDanhMuc & --- \\ \hline
+\dbn{QUAY_XU_LY} & MaQuay & --- \\ \hline
+\dbn{MON} & MaMon & MaDanhMuc $\rightarrow$ \dbn{DANH_MUC_MON}; MaQuayMacDinh $\rightarrow$ \dbn{QUAY_XU_LY} \\ \hline
+\dbn{DON_GOI_MON} & MaOrder & MaPhien $\rightarrow$ \dbn{PHIEN_PHUC_VU} \\ \hline
+\dbn{CHI_TIET_ORDER} & MaChiTietOrder & MaOrder $\rightarrow$ \dbn{DON_GOI_MON}; MaMon $\rightarrow$ \dbn{MON} \\ \hline
+\dbn{PHIEU_CHE_BIEN} & MaPhieuCheBien & MaChiTietOrder $\rightarrow$ \dbn{CHI_TIET_ORDER} (UQ); MaQuay $\rightarrow$ \dbn{QUAY_XU_LY}; MaPhanCong $\rightarrow$ \dbn{PHAN_CONG_PHUC_VU} (NULL) \\ \hline
+\dbn{HOA_DON} & MaHoaDon & --- \\ \hline
+\dbn{CHI_TIET_HOA_DON} & MaChiTietHD & MaHoaDon $\rightarrow$ \dbn{HOA_DON}; MaChiTietOrder $\rightarrow$ \dbn{CHI_TIET_ORDER} \\ \hline
+\dbn{GIAO_DICH_THANH_TOAN} & MaGiaoDich & MaHoaDon $\rightarrow$ \dbn{HOA_DON} \\ \hline
+\dbn{KHUYEN_MAI} & MaKhuyenMai & MaMonMua $\rightarrow$ \dbn{MON} (NULL); MaMonTang $\rightarrow$ \dbn{MON} (NULL) \\ \hline
+\dbn{AP_DUNG_KHUYEN_MAI} & MaApDung & MaKhuyenMai $\rightarrow$ \dbn{KHUYEN_MAI}; MaPhien $\rightarrow$ \dbn{PHIEN_PHUC_VU} (NULL); MaHoaDon $\rightarrow$ \dbn{HOA_DON} (NULL); MaChiTietOrderTang $\rightarrow$ \dbn{CHI_TIET_ORDER} (NULL, UQ) \\ \hline
+\end{xltabular}
+\normalsize
 
 \subsection{Chuẩn hóa cơ sở dữ liệu}
 
 \subsubsection{Kiểm tra dạng chuẩn}
-\todoText{Kiểm tra 1NF, 2NF, 3NF (và BCNF nếu cần) cho từng quan hệ.}
+\begin{itemize}
+  \item \textbf{1NF:} mọi thuộc tính của 23 quan hệ đều đơn trị và nguyên tố, không có nhóm thuộc tính lặp. Các dữ liệu đa trị đã được tách sang quan hệ chi tiết (\dbn{CHI_TIET_DAT_BAN}, \dbn{CHI_TIET_NHOM_GOP}, \dbn{CHI_TIET_TACH_PHIEN}, \dbn{GIAO_DICH_THANH_TOAN}).
+  \item \textbf{2NF:} cả 23 quan hệ đều dùng khóa chính đơn, nên không thể có phụ thuộc hàm riêng phần; mọi thuộc tính không khóa phụ thuộc đầy đủ vào khóa chính.
+  \item \textbf{3NF/BCNF:} không có phụ thuộc bắc cầu giữa các thuộc tính không khóa. Tên khu vực nằm ở \dbn{KHU_VUC}, tên và loại quầy nằm ở \dbn{QUAY_XU_LY}, tên danh mục nằm ở \dbn{DANH_MUC_MON}. Mỗi quy cách bán của bia (cốc, ca 3L, bom 5L) là một bản ghi \dbn{MON} riêng, nên \dbn{DonGia} và \dbn{DonViTinh} phụ thuộc trực tiếp vào \dbn{MaMon}. Các ràng buộc \dbn{UNIQUE} chỉ tạo thêm khóa dự tuyển mà không sinh định thức không phải siêu khóa, nên BCNF được thỏa.
+\end{itemize}
 
 \subsubsection{Kết quả sau chuẩn hóa}
-\todoText{Nêu quan hệ nào được tách hoặc điều chỉnh, danh sách quan hệ sau chuẩn hóa và dạng chuẩn đạt được.}
+Sau kiểm tra, cả 23 quan hệ đạt 3NF và BCNF, không cần tách thêm. Mô hình chỉ giữ \textbf{hai vị trí phi chuẩn hóa có kiểm soát} (Bảng~\ref{tab:denorm}), được chấp nhận vì cần bảo toàn dữ liệu lịch sử và tăng tốc báo cáo.
+\begin{table}[htbp]\centering\small
+\caption{Phi chuẩn hóa có kiểm soát}\label{tab:denorm}
+\begin{tabularx}{\linewidth}{|l|Y|Y|}
+\hline Quan hệ & Thuộc tính lặp có chủ đích & Lý do \\ \hline
+\dbn{CHI_TIET_ORDER} & TenMonTaiThoiDiemGoi, DonViTinhTaiThoiDiemGoi, DonGiaNiemYet, DonGiaTinhTien, ThanhTien & Lưu ảnh chụp tại thời điểm gọi để việc đổi giá hoặc đổi tên món trong \dbn{MON} không làm sai hóa đơn và doanh thu cũ. \\ \hline
+\dbn{HOA_DON} & TongTienHang, TongGiamGia, TongPhaiThu & Khóa cứng số liệu tài chính khi chốt hóa đơn; báo cáo không phải cộng dồn lại nhiều dòng chi tiết. \\ \hline
+\end{tabularx}
+\end{table}
+
 
 \section{Mô hình vật lý và lược đồ cơ sở dữ liệu}
 
 \subsection{Lựa chọn hệ quản trị cơ sở dữ liệu}
-\todoText{Nêu hệ quản trị được chọn và lý do.}
+Hệ thống chọn \textbf{MySQL 8.0} (công cụ lưu trữ \dbn{InnoDB}), quản trị bằng MySQL Workbench 8.0. Lý do:
+\begin{itemize}
+  \item \dbn{InnoDB} hỗ trợ giao dịch ACID, khóa ngoại và khóa mức dòng, phù hợp nghiệp vụ nhiều thao tác đồng thời tại giờ cao điểm.
+  \item Từ bản 8.0.16, ràng buộc \dbn{CHECK} được thực thi thật, cho phép khai báo trực tiếp miền giá trị và các công thức tài chính.
+  \item Hỗ trợ trigger, thủ tục lưu trữ và view, đủ để cài các ràng buộc nghiệp vụ nhiều bảng và các view chỉ đọc cho Trợ lý AI.
+  \item Miễn phí, phổ biến, có công cụ Reverse Engineer để sinh EER Diagram từ cơ sở dữ liệu đã triển khai.
+\end{itemize}
 
 \subsection{Chuyển đổi kiểu dữ liệu sang mô hình vật lý}
-\todoText{Quy ước kiểu dữ liệu theo hệ quản trị đã chọn, quy ước đặt tên bảng, cột và cách chọn khóa chính.}
+\begin{itemize}
+  \item \textbf{Chuỗi:} \dbn{VARCHAR(n)} với bộ ký tự \dbn{utf8mb4}, collation \dbn{utf8mb4_0900_ai_ci}; chiều dài \emph{n} chọn theo nghiệp vụ (mã 10--15 ký tự, tên 100--150, ghi chú 255).
+  \item \textbf{Số nguyên:} \dbn{INT} cho số lượng khách, sức chứa, số lượng món.
+  \item \textbf{Tiền tệ:} \dbn{DECIMAL(18,2)}, không dùng kiểu số thực dấu phẩy động để tránh sai số làm tròn; tỷ lệ giảm giá dùng \dbn{DECIMAL(5,2)}.
+  \item \textbf{Thời gian:} \dbn{DATETIME}; các mốc phát sinh tự động có \dbn{DEFAULT CURRENT_TIMESTAMP}.
+  \item \textbf{Trạng thái và phân loại:} dùng \dbn{VARCHAR} kết hợp \dbn{CHECK} để giới hạn các giá trị hợp lệ theo nghiệp vụ; không dùng \dbn{ENUM} để có thể mở rộng danh sách giá trị mà không phải sửa cấu trúc bảng.
+  \item \textbf{Đặt tên:} bảng viết hoa, không dấu, nối bằng gạch dưới (\dbn{PHIEN_PHUC_VU}); cột theo kiểu PascalCase không dấu (\dbn{ThoiGianBatDau}); khóa chính bắt đầu bằng \dbn{Ma}; khóa ngoại trùng tên khóa chính được tham chiếu, trừ khi một bảng có nhiều khóa ngoại tới cùng một bảng cha (\dbn{MaMonMua}, \dbn{MaMonTang}).
+  \item \textbf{Khóa chính:} dùng mã nghiệp vụ dạng chuỗi (\dbn{VARCHAR}), đơn cột, dễ đọc trên POS và trong báo cáo; mỗi bảng chỉ có một khóa chính đơn.
+\end{itemize}
 
 \subsection{Đặc tả bảng dữ liệu}
-\todoText{Đoạn dẫn: số bảng của CSDL, ý nghĩa các ký hiệu ràng buộc. Sau đó mỗi bảng một bảng đặc tả theo mẫu dưới đây.}
-\begin{table}[htbp]
-\centering
-\caption{Mẫu từ điển dữ liệu của một bảng}\label{tab:data-dictionary}
-\begin{tabularx}{\linewidth}{@{}YYYY@{}}
-\toprule Thuộc tính & Kiểu dữ liệu & Ràng buộc & Ý nghĩa \\ \midrule
-\todoText{Tên cột} & \todoText{Kiểu} & \todoText{PK, FK, UNIQUE...} & \todoText{Mô tả} \\
-\bottomrule
+CSDL gồm \textbf{23 bảng}. Trong cột Ràng buộc: \textbf{PK} là khóa chính, \textbf{FK} là khóa ngoại (kèm bảng cha), \textbf{UQ} là giá trị duy nhất, \textbf{NN} là không được rỗng (\dbn{NOT NULL}), \textbf{CK} là ràng buộc \dbn{CHECK}, \textbf{DF} là giá trị mặc định. Cột không ghi \textbf{NN} cho phép \dbn{NULL}.
+
+\begin{ddtable}{Bảng \dbn{KHU_VUC}}{tab:dd-khu-vuc}
+\dbn{MaKhuVuc} & \dbn{VARCHAR(10)} & PK & Mã khu vực \\
+\dbn{TenKhuVuc} & \dbn{VARCHAR(100)} & NN & Tên khu vực \\
+\dbn{MoTa} & \dbn{VARCHAR(255)} & & Mô tả không gian \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'HOAT_DONG'} & Trạng thái khu vực \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{BAN}}{tab:dd-ban}
+\dbn{MaBan} & \dbn{VARCHAR(10)} & PK & Mã bàn \\
+\dbn{MaKhuVuc} & \dbn{VARCHAR(10)} & FK $\rightarrow$ \dbn{KHU_VUC}, NN & Khu vực chứa bàn \\
+\dbn{TenBan} & \dbn{VARCHAR(50)} & NN & Tên hiển thị trên sơ đồ \\
+\dbn{SucChua} & \dbn{INT} & NN, CK $>0$ & Số khách tối đa \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'TRONG'} & Trạng thái bàn \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú vị trí, tình trạng \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{PHIEU_DAT_BAN}}{tab:dd-phieu-dat-ban}
+\dbn{MaDatBan} & \dbn{VARCHAR(15)} & PK & Mã phiếu đặt bàn \\
+\dbn{TenNguoiDat} & \dbn{VARCHAR(100)} & NN & Họ tên khách đặt \\
+\dbn{SoDienThoai} & \dbn{VARCHAR(15)} & NN & Số điện thoại liên hệ \\
+\dbn{SoLuongKhach} & \dbn{INT} & NN, CK $>0$ & Số khách dự kiến \\
+\dbn{ThoiGianDen} & \dbn{DATETIME} & NN & Thời gian hẹn đến \\
+\dbn{ThoiGianKetThucDuKien} & \dbn{DATETIME} & NN, CK $>$ \dbn{ThoiGianDen} & Thời gian kết thúc dự kiến \\
+\dbn{ThoiGianTao} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm tạo phiếu \\
+\dbn{TrangThai} & \dbn{VARCHAR(25)} & NN, CK, DF \dbn{'CHO_XAC_NHAN'} & Trạng thái phiếu \\
+\dbn{YeuCauDacBiet} & \dbn{VARCHAR(500)} & & Yêu cầu chỗ ngồi, dịp đặc biệt \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú nội bộ \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{CHI_TIET_DAT_BAN}}{tab:dd-ct-dat-ban}
+\dbn{MaChiTietDat} & \dbn{VARCHAR(15)} & PK & Mã chi tiết đặt bàn \\
+\dbn{MaDatBan} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEU_DAT_BAN}, NN, UQ(\dbn{MaDatBan}, \dbn{MaBan}) & Phiếu đặt bàn \\
+\dbn{MaBan} & \dbn{VARCHAR(10)} & FK $\rightarrow$ \dbn{BAN}, NN & Bàn được đặt \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú riêng cho bàn \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{PHIEN_PHUC_VU}}{tab:dd-phien}
+\dbn{MaPhien} & \dbn{VARCHAR(15)} & PK & Mã phiên phục vụ \\
+\dbn{MaDatBan} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEU_DAT_BAN} & Phiếu đặt gốc; \dbn{NULL} nếu khách vãng lai \\
+\dbn{ThoiGianBatDau} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm mở phiên \\
+\dbn{ThoiGianKetThuc} & \dbn{DATETIME} & CK \dbn{NULL} hoặc $\ge$ bắt đầu & Thời điểm kết thúc \\
+\dbn{SoLuongKhach} & \dbn{INT} & NN, CK $>0$ & Số khách thực tế \\
+\dbn{TrangThai} & \dbn{VARCHAR(25)} & NN, CK, DF \dbn{'DANG_PHUC_VU'} & Trạng thái phiên \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú phiên \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{PHAN_BO_BAN}}{tab:dd-phan-bo-ban}
+\dbn{MaPhanBo} & \dbn{VARCHAR(15)} & PK & Mã phân bổ \\
+\dbn{MaPhien} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEN_PHUC_VU}, NN & Phiên được phân bổ \\
+\dbn{MaBan} & \dbn{VARCHAR(10)} & FK $\rightarrow$ \dbn{BAN}, NN & Bàn được phân bổ \\
+\dbn{ThoiGianBatDau} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Bắt đầu sử dụng bàn \\
+\dbn{ThoiGianKetThuc} & \dbn{DATETIME} & CK \dbn{NULL} hoặc $\ge$ bắt đầu & Kết thúc sử dụng bàn \\
+\dbn{LyDoKetThuc} & \dbn{VARCHAR(30)} & CK & Lý do kết thúc phân bổ \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{NHOM_GOP_PHIEN}}{tab:dd-nhom-gop}
+\dbn{MaNhomGop} & \dbn{VARCHAR(15)} & PK & Mã nhóm gộp \\
+\dbn{ThoiGianTao} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm tạo nhóm \\
+\dbn{ThoiGianKetThuc} & \dbn{DATETIME} & CK \dbn{NULL} hoặc $\ge$ tạo & Thời điểm giải thể nhóm \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'DANG_HOAT_DONG'} & Trạng thái nhóm \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{CHI_TIET_NHOM_GOP}}{tab:dd-ct-nhom-gop}
+\dbn{MaChiTietNhom} & \dbn{VARCHAR(15)} & PK & Mã chi tiết nhóm gộp \\
+\dbn{MaNhomGop} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{NHOM_GOP_PHIEN}, NN & Nhóm gộp \\
+\dbn{MaPhien} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEN_PHUC_VU}, NN & Phiên thành viên \\
+\dbn{ThoiGianThamGia} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm vào nhóm \\
+\dbn{ThoiGianRoi} & \dbn{DATETIME} & CK \dbn{NULL} hoặc $\ge$ tham gia & Thời điểm rời nhóm \\
+\dbn{VaiTroTrongNhom} & \dbn{VARCHAR(20)} & CK & Phiên chính hoặc phiên thành viên \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{SU_KIEN_TACH_PHIEN}}{tab:dd-su-kien-tach}
+\dbn{MaSuKien} & \dbn{VARCHAR(15)} & PK & Mã sự kiện tách \\
+\dbn{MaPhienGoc} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEN_PHUC_VU}, NN & Phiên bị tách \\
+\dbn{ThoiGianTach} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm tách \\
+\dbn{SoKhachTruocTach} & \dbn{INT} & NN, CK $>0$ & Số khách trước khi tách \\
+\dbn{SoKhachConLai} & \dbn{INT} & NN, CK $\ge0$ và $\le$ \dbn{SoKhachTruocTach} & Số khách còn lại ở phiên gốc \\
+\dbn{LyDoTach} & \dbn{VARCHAR(255)} & & Lý do tách \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{CHI_TIET_TACH_PHIEN}}{tab:dd-ct-tach}
+\dbn{MaChiTietTach} & \dbn{VARCHAR(15)} & PK & Mã chi tiết tách \\
+\dbn{MaSuKien} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{SU_KIEN_TACH_PHIEN}, NN & Sự kiện tách \\
+\dbn{MaPhienMoi} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEN_PHUC_VU}, NN, UQ & Phiên mới được sinh ra \\
+\dbn{SoKhachTach} & \dbn{INT} & NN, CK $>0$ & Số khách chuyển sang phiên mới \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{NHAN_VIEN}}{tab:dd-nhan-vien}
+\dbn{MaNhanVien} & \dbn{VARCHAR(15)} & PK & Mã nhân viên, dùng vào POS nhanh \\
+\dbn{HoTen} & \dbn{VARCHAR(100)} & NN & Họ tên \\
+\dbn{SoDienThoai} & \dbn{VARCHAR(15)} & & Số điện thoại \\
+\dbn{VaiTro} & \dbn{VARCHAR(30)} & NN, CK (5 vai trò) & Vai trò nghiệp vụ \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'DANG_LAM_VIEC'} & Trạng thái làm việc \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{PHAN_CONG_PHUC_VU}}{tab:dd-phan-cong}
+\dbn{MaPhanCong} & \dbn{VARCHAR(15)} & PK & Mã phân công \\
+\dbn{MaNhanVien} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{NHAN_VIEN}, NN & Nhân viên được phân công \\
+\dbn{MaPhien} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEN_PHUC_VU}, NN & Phiên phục vụ \\
+\dbn{ThoiGianBatDau} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Bắt đầu phân công \\
+\dbn{ThoiGianKetThuc} & \dbn{DATETIME} & CK \dbn{NULL} hoặc $\ge$ bắt đầu & Kết thúc phân công \\
+\dbn{VaiTroPhucVu} & \dbn{VARCHAR(30)} & NN, CK & Phục vụ chính hoặc hỗ trợ \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'DANG_PHAN_CONG'} & Trạng thái phân công \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{DANH_MUC_MON}}{tab:dd-danh-muc}
+\dbn{MaDanhMuc} & \dbn{VARCHAR(15)} & PK & Mã danh mục \\
+\dbn{TenDanhMuc} & \dbn{VARCHAR(100)} & NN & Tên danh mục \\
+\dbn{MoTa} & \dbn{VARCHAR(255)} & & Mô tả \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'HOAT_DONG'} & Trạng thái danh mục \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{QUAY_XU_LY}}{tab:dd-quay}
+\dbn{MaQuay} & \dbn{VARCHAR(15)} & PK & Mã quầy xử lý \\
+\dbn{TenQuay} & \dbn{VARCHAR(100)} & NN & Tên quầy hiển thị trên KDS \\
+\dbn{LoaiQuay} & \dbn{VARCHAR(30)} & NN, CK & Bếp, bia hoặc đồ uống \\
+\dbn{ViTri} & \dbn{VARCHAR(100)} & & Vị trí đặt quầy \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'HOAT_DONG'} & Trạng thái quầy \\
+\dbn{MoTa} & \dbn{VARCHAR(255)} & & Mô tả \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{MON}}{tab:dd-mon}
+\dbn{MaMon} & \dbn{VARCHAR(15)} & PK & Mã món (mỗi quy cách bán là một mã) \\
+\dbn{MaDanhMuc} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{DANH_MUC_MON}, NN & Danh mục \\
+\dbn{MaQuayMacDinh} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{QUAY_XU_LY}, NN & Quầy xử lý mặc định \\
+\dbn{TenMon} & \dbn{VARCHAR(150)} & NN & Tên món kèm quy cách \\
+\dbn{DonViTinh} & \dbn{VARCHAR(30)} & NN & Cốc, ca 3L, bom 5L, đĩa\ldots \\
+\dbn{DonGia} & \dbn{DECIMAL(18,2)} & NN, CK $\ge0$ & Đơn giá niêm yết \\
+\dbn{MoTa} & \dbn{VARCHAR(255)} & & Mô tả \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'DANG_BAN'} & Đang bán, tạm hết hoặc ngừng bán \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{DON_GOI_MON}}{tab:dd-don-goi-mon}
+\dbn{MaOrder} & \dbn{VARCHAR(15)} & PK & Mã đơn gọi món \\
+\dbn{MaPhien} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEN_PHUC_VU}, NN & Phiên phục vụ \\
+\dbn{ThoiGianTao} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm tạo đơn \\
+\dbn{ThoiGianXacNhan} & \dbn{DATETIME} & CK \dbn{NULL} hoặc $\ge$ tạo & Thời điểm xác nhận \\
+\dbn{TrangThai} & \dbn{VARCHAR(25)} & NN, CK, DF \dbn{'NHAP'} & Nháp, đã xác nhận hoặc đã hủy \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú chung \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{CHI_TIET_ORDER}}{tab:dd-ct-order}
+\dbn{MaChiTietOrder} & \dbn{VARCHAR(15)} & PK & Mã dòng order \\
+\dbn{MaOrder} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{DON_GOI_MON}, NN & Đơn gọi món \\
+\dbn{MaMon} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{MON}, NN & Món được gọi \\
+\dbn{TenMonTaiThoiDiemGoi} & \dbn{VARCHAR(150)} & NN & Ảnh chụp tên món \\
+\dbn{DonViTinhTaiThoiDiemGoi} & \dbn{VARCHAR(30)} & NN & Ảnh chụp đơn vị tính \\
+\dbn{SoLuong} & \dbn{INT} & NN, CK $>0$ & Số lượng \\
+\dbn{DonGiaNiemYet} & \dbn{DECIMAL(18,2)} & NN, CK $\ge0$ & Giá niêm yết lúc gọi \\
+\dbn{DonGiaTinhTien} & \dbn{DECIMAL(18,2)} & NN, CK $\ge0$; $=0$ nếu \dbn{TANG} & Giá tính tiền \\
+\dbn{ThanhTien} & \dbn{DECIMAL(18,2)} & NN, CK: số lượng nhân đơn giá, làm tròn 2 chữ số & Thành tiền \\
+\dbn{LoaiDong} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'MUA'} & Dòng mua hoặc dòng tặng \\
+\dbn{TrangThaiDong} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'HOP_LE'} & Hợp lệ hoặc đã hủy \\
+\dbn{ThoiGianGoi} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm gọi \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú chế biến, lý do hủy hoặc đổi \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{PHIEU_CHE_BIEN}}{tab:dd-phieu-che-bien}
+\dbn{MaPhieuCheBien} & \dbn{VARCHAR(15)} & PK & Mã phiếu chế biến \\
+\dbn{MaChiTietOrder} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{CHI_TIET_ORDER}, NN, UQ & Dòng order tương ứng \\
+\dbn{MaQuay} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{QUAY_XU_LY}, NN & Quầy xử lý \\
+\dbn{MaPhanCong} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHAN_CONG_PHUC_VU} & Nhân viên nhận giao món \\
+\dbn{ThoiGianTao} & \dbn{DATETIME} & NN & Mốc \dbn{DANG_CHO} \\
+\dbn{ThoiGianBatDauXuLy} & \dbn{DATETIME} & & Mốc \dbn{DANG_CHE_BIEN} \\
+\dbn{ThoiGianHoanThanh} & \dbn{DATETIME} & & Mốc \dbn{SAN_SANG} \\
+\dbn{ThoiGianThongBao} & \dbn{DATETIME} & & Mốc đẩy thông báo cho nhân viên \\
+\dbn{ThoiGianGiaoMon} & \dbn{DATETIME} & & Mốc \dbn{DA_PHUC_VU} \\
+\dbn{TrangThaiXuLy} & \dbn{VARCHAR(25)} & NN, CK, DF \dbn{'DANG_CHO'} & Trạng thái xử lý \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú quầy, lý do hủy \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{HOA_DON}}{tab:dd-hoa-don}
+\dbn{MaHoaDon} & \dbn{VARCHAR(15)} & PK & Mã hóa đơn \\
+\dbn{ThoiGianLap} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm lập \\
+\dbn{TongTienHang} & \dbn{DECIMAL(18,2)} & NN, CK $\ge0$ & Tổng tiền hàng \\
+\dbn{TongGiamGia} & \dbn{DECIMAL(18,2)} & NN, CK $\ge0$ và $\le$ \dbn{TongTienHang} & Tổng giảm giá \\
+\dbn{TongPhaiThu} & \dbn{DECIMAL(18,2)} & NN, CK: tổng tiền hàng trừ tổng giảm giá, làm tròn 2 chữ số & Tổng phải thu \\
+\dbn{TrangThai} & \dbn{VARCHAR(25)} & NN, CK, DF \dbn{'CHUA_THANH_TOAN'} & Trạng thái hóa đơn \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{CHI_TIET_HOA_DON}}{tab:dd-ct-hoa-don}
+\dbn{MaChiTietHD} & \dbn{VARCHAR(15)} & PK & Mã chi tiết hóa đơn \\
+\dbn{MaHoaDon} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{HOA_DON}, NN & Hóa đơn \\
+\dbn{MaChiTietOrder} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{CHI_TIET_ORDER}, NN & Dòng order được thanh toán \\
+\dbn{KieuPhanBo} & \dbn{VARCHAR(20)} & NN, CK & Phân bổ theo số lượng hoặc giá trị \\
+\dbn{SoLuongPhanBo} & \dbn{DECIMAL(10,2)} & $>0$ nếu \dbn{SO_LUONG} & Số lượng phân bổ \\
+\dbn{SoTienPhanBo} & \dbn{DECIMAL(18,2)} & NN, CK $\ge0$ & Số tiền phân bổ \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Ghi chú \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{GIAO_DICH_THANH_TOAN}}{tab:dd-giao-dich}
+\dbn{MaGiaoDich} & \dbn{VARCHAR(15)} & PK & Mã giao dịch \\
+\dbn{MaHoaDon} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{HOA_DON}, NN & Hóa đơn \\
+\dbn{ThoiGianGiaoDich} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm giao dịch \\
+\dbn{LoaiGiaoDich} & \dbn{VARCHAR(20)} & NN, CK & Thu hoặc hoàn \\
+\dbn{PhuongThuc} & \dbn{VARCHAR(20)} & NN, CK & Tiền mặt hoặc chuyển khoản \\
+\dbn{SoTien} & \dbn{DECIMAL(18,2)} & NN, CK $>0$ & Số tiền \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK & Thành công, thất bại hoặc đã hoàn \\
+\dbn{MaThamChieu} & \dbn{VARCHAR(100)} & & Mã giao dịch ngân hàng \\
+\dbn{GhiChu} & \dbn{VARCHAR(255)} & & Lý do hoàn tiền, nguyên nhân lỗi \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{KHUYEN_MAI}}{tab:dd-khuyen-mai}
+\dbn{MaKhuyenMai} & \dbn{VARCHAR(15)} & PK & Mã khuyến mãi \\
+\dbn{TenKhuyenMai} & \dbn{VARCHAR(150)} & NN & Tên chương trình \\
+\dbn{LoaiKhuyenMai} & \dbn{VARCHAR(30)} & NN, CK & Mua tặng hoặc giảm phần trăm \\
+\dbn{ThoiGianBatDau} & \dbn{DATETIME} & NN & Bắt đầu hiệu lực \\
+\dbn{ThoiGianKetThuc} & \dbn{DATETIME} & NN, CK $>$ bắt đầu & Hết hiệu lực \\
+\dbn{MaMonMua} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{MON} & Món phải mua (loại mua tặng) \\
+\dbn{SoLuongMua} & \dbn{INT} & CK $>0$ nếu mua tặng & Số lượng phải mua \\
+\dbn{MaMonTang} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{MON} & Món được tặng \\
+\dbn{SoLuongTang} & \dbn{INT} & CK $>0$ nếu mua tặng & Số lượng tặng \\
+\dbn{TyLeGiam} & \dbn{DECIMAL(5,2)} & CK $0<x\le100$ nếu giảm phần trăm & Tỷ lệ giảm \\
+\dbn{GiaTriHoaDonToiThieu} & \dbn{DECIMAL(18,2)} & & Ngưỡng giá trị các món không tặng \\
+\dbn{TrangThai} & \dbn{VARCHAR(20)} & NN, CK, DF \dbn{'HOAT_DONG'} & Trạng thái chương trình \\
+\dbn{MoTa} & \dbn{VARCHAR(500)} & & Thể lệ chi tiết \\
+\end{ddtable}
+
+\begin{ddtable}{Bảng \dbn{AP_DUNG_KHUYEN_MAI}}{tab:dd-ap-dung}
+\dbn{MaApDung} & \dbn{VARCHAR(15)} & PK & Mã lần áp dụng \\
+\dbn{MaKhuyenMai} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{KHUYEN_MAI}, NN & Khuyến mãi được áp dụng \\
+\dbn{MaPhien} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{PHIEN_PHUC_VU} & Phiên áp dụng \\
+\dbn{MaHoaDon} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{HOA_DON} & Hóa đơn áp dụng \\
+\dbn{MaChiTietOrderTang} & \dbn{VARCHAR(15)} & FK $\rightarrow$ \dbn{CHI_TIET_ORDER}, UQ & Dòng tặng phát sinh \\
+\dbn{SoLuongMuaDaSuDung} & \dbn{INT} & & Số lượng mua đã đổi quà \\
+\dbn{SoLuongTangThucTe} & \dbn{INT} & & Số lượng tặng phát sinh \\
+\dbn{SoTienGiam} & \dbn{DECIMAL(18,2)} & NN, CK $\ge0$, DF \dbn{0.00} & Số tiền được giảm \\
+\dbn{ThoiGianApDung} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm áp dụng \\
+\end{ddtable}
+
+\subsection{Lược đồ quan hệ cơ sở dữ liệu}
+\largeReportFigure{database-schema.pdf}{Lược đồ cơ sở dữ liệu}{fig:database}
+
+\section{Toàn vẹn dữ liệu và tối ưu}\label{sec:csdl-integrity}
+Các ràng buộc khóa, tham chiếu và miền giá trị đã nêu ở cột Ràng buộc của mục 7.2.3. Mục này trình bày các cơ chế còn lại. Cơ sở dữ liệu được bảo vệ theo bốn lớp: \dbn{CHECK} cho quy tắc trong một dòng, trigger cho quy tắc giữa nhiều dòng, thủ tục lưu trữ cùng giao dịch cho nghiệp vụ nhiều bước, và chỉ mục để các lớp trên vẫn chạy nhanh khi quán đông khách.
+
+\subsection{Ràng buộc nghiệp vụ ở tầng lưu trữ}
+\dbn{CHECK} chỉ nhìn được một dòng, nên các quy tắc phải so sánh với dòng khác hoặc bảng khác được cài bằng trigger. Việc đặt các quy tắc này trong cơ sở dữ liệu, thay vì chỉ trong mã C\#, bảo đảm chúng luôn đúng dù dữ liệu được ghi từ ứng dụng POS, từ công cụ quản trị hay từ một script nhập liệu.
+
+\textbf{Các quy tắc cài bằng trigger gồm:}
+\begin{itemize}
+  \item BR01: một bàn không thuộc hai phân bổ chồng lấn thời gian (trigger \dbn{BEFORE INSERT} và \dbn{BEFORE UPDATE} trên \dbn{PHAN_BO_BAN}). Hai khoảng thời gian chồng lấn khi khoảng này bắt đầu trước lúc khoảng kia kết thúc và ngược lại; \dbn{ThoiGianKetThuc} rỗng nghĩa là bàn đang được dùng nên được coi như một mốc rất xa. Bản ghi đã hủy bị bỏ qua, và khi cập nhật thì loại trừ chính bản ghi đang sửa.
+  \item BR02: một bàn không bị đặt trùng khung giờ (trigger trên \dbn{CHI_TIET_DAT_BAN}).
+  \item BR05: một phiên chỉ thuộc một nhóm gộp đang mở (trigger trên \dbn{CHI_TIET_NHOM_GOP}).
+  \item BR14: tổng phân bổ hóa đơn của một dòng order không vượt nghĩa vụ thanh toán của dòng đó (trigger trên \dbn{CHI_TIET_HOA_DON}).
+\end{itemize}
+Quy tắc BR12 (dòng tặng có giá tính tiền bằng 0) chỉ liên quan một dòng nên dùng \dbn{CHECK}. Quy tắc số khách khi tách phiên (số khách tách phải dương và nhỏ hơn số khách của phiên gốc) được kiểm tra trong thủ tục tách phiên, ngoài các \dbn{CHECK} trên \dbn{SU_KIEN_TACH_PHIEN}.
+
+\textbf{Hạn chế cần nêu rõ:} trigger chỉ thấy dữ liệu đã được ghi (commit). Nếu hai giao dịch cùng thêm phân bổ cho một bàn trống đúng lúc, cả hai có thể không thấy nhau và cùng thành công. Vì vậy các thủ tục phân bổ bàn phải khóa dòng \dbn{BAN} trước khi kiểm tra (mục~\ref{sec:csdl-tx}); trigger là lưới an toàn cuối cùng, không phải cơ chế chống tranh chấp duy nhất.
+
+\subsection{Hành vi khi xóa và sửa dữ liệu}
+Nguyên tắc: \emph{dữ liệu đã phát sinh nghiệp vụ thì không bị xóa}. Hóa đơn, doanh thu và thời gian chế biến là bằng chứng để đối soát và thống kê, nên hầu hết khóa ngoại dùng \dbn{ON DELETE RESTRICT} và \dbn{ON UPDATE RESTRICT}. Mã nghiệp vụ không thay đổi nên không cần lan truyền khi sửa khóa. Muốn ngừng một đối tượng, hệ thống đổi trạng thái (\dbn{NGUNG_HOAT_DONG}, \dbn{NGHI_VIEC}, \dbn{TAM_NGUNG}, \dbn{DA_HUY}) thay vì xóa.
+\begin{table}[htbp]\centering\small
+\caption{Hành vi khóa ngoại khi xóa bản ghi cha}\label{tab:fk-actions}
+\begin{tabularx}{\linewidth}{|l|l|Y|}
+\hline Khóa ngoại (bảng con) & Khi xóa cha & Lý do \\ \hline
+\dbn{PHIEN_PHUC_VU.MaDatBan} & SET NULL & Phiên đã phục vụ vẫn còn giá trị lịch sử như một phiên vãng lai dù phiếu đặt gốc bị dọn \\ \hline
+\dbn{PHIEU_CHE_BIEN.MaPhanCong} & SET NULL & Mốc thời gian chế biến vẫn phục vụ thống kê khi phân công bị gỡ \\ \hline
+28 khóa ngoại còn lại & RESTRICT & Dữ liệu cha còn được tham chiếu thì không được xóa \\ \hline
 \end{tabularx}
 \end{table}
 
-\subsection{Lược đồ quan hệ cơ sở dữ liệu}
-\reportfigure{database-schema.pdf}{Lược đồ cơ sở dữ liệu}{fig:database}
+MySQL 8.0 từ chối (lỗi 3823) khi một cột nằm trong \dbn{CHECK} lại được dùng cho \dbn{SET NULL} hoặc \dbn{CASCADE}. Hai cột \dbn{SET NULL} ở trên không thuộc ràng buộc \dbn{CHECK} nào nên hợp lệ; đây cũng là lý do mô hình không dùng \dbn{CASCADE} cho các cột như \dbn{MaMonMua}, \dbn{MaMonTang} của \dbn{KHUYEN_MAI}.
 
-
-
-
-\section{Toàn vẹn dữ liệu và tối ưu}
-\todoText{Một câu dẫn: các ràng buộc khóa, tham chiếu và miền giá trị đã nêu ở cột Ràng buộc của mục 7.2.3, mục này trình bày các cơ chế còn lại.}
-
-\subsection{Ràng buộc nghiệp vụ ở tầng lưu trữ}
-\todoText{Các quy tắc liên quan nhiều bảng mà CHECK không diễn đạt được (lấy từ mục 3.3), nêu cài bằng trigger hay thủ tục lưu trữ, kèm đoạn mã minh họa ngắn.}
-
-\subsection{Hành vi khi xóa và sửa dữ liệu}
-\todoText{Bảng liệt kê từng khóa ngoại: bảng con, bảng cha, hành vi khi xóa hoặc sửa (RESTRICT, CASCADE, SET NULL), kèm lý do.}
-
-\subsection{Quản lý giao dịch}
-\todoText{Những nghiệp vụ cần giao dịch và cách dùng BEGIN TRANSACTION, COMMIT, ROLLBACK.}
+\subsection{Quản lý giao dịch}\label{sec:csdl-tx}
+Một thao tác nghiệp vụ trên POS thường ghi vào nhiều bảng cùng lúc, và chỉ đúng khi tất cả cùng thành công. Chẳng hạn khi tách phiên mà thiếu dòng \dbn{CHI_TIET_TACH_PHIEN}, phiên mới sẽ mồ côi và số khách không còn khớp. Các nghiệp vụ cần giao dịch:
+\begin{itemize}
+  \item mở phiên: \dbn{PHIEN_PHUC_VU}, \dbn{PHAN_BO_BAN}, \dbn{PHAN_CONG_PHUC_VU} và trạng thái \dbn{BAN};
+  \item tách phiên: \dbn{SU_KIEN_TACH_PHIEN}, phiên mới, \dbn{CHI_TIET_TACH_PHIEN} và số khách của phiên gốc;
+  \item xác nhận đơn gọi món: \dbn{DON_GOI_MON}, \dbn{PHIEU_CHE_BIEN}, dòng tặng và \dbn{AP_DUNG_KHUYEN_MAI};
+  \item lập hóa đơn: \dbn{HOA_DON}, \dbn{CHI_TIET_HOA_DON} và khuyến mãi áp dụng;
+  \item thanh toán, hoàn tiền: \dbn{GIAO_DICH_THANH_TOAN} và trạng thái \dbn{HOA_DON}.
+\end{itemize}
+Cách làm chung: \dbn{START TRANSACTION}, khóa các dòng sẽ kiểm tra bằng \dbn{SELECT ... FOR UPDATE}, kiểm tra điều kiện, ghi dữ liệu, rồi \dbn{COMMIT}; khi có lỗi bất kỳ thì \dbn{ROLLBACK}. Bước khóa trước khi kiểm tra là bắt buộc, vì mức cô lập mặc định \dbn{REPEATABLE READ} chỉ cho mỗi giao dịch thấy ảnh chụp dữ liệu của mình, nên kiểm tra mà không khóa vẫn có thể bị giao dịch khác chen vào (đúng tình huống đã nêu ở BR01). Ở tầng ứng dụng C\#, mỗi nghiệp vụ tương ứng một giao dịch: \dbn{BeginTransaction}, \dbn{Commit}, và \dbn{Rollback} trong khối \dbn{catch}. Thời gian giữ giao dịch nên ngắn để không chặn các quầy khác.
 
 \subsection{Chỉ mục và tối ưu truy vấn}
-\todoText{Các chỉ mục được tạo, thuộc tính phái sinh không lưu vật lý, truy vấn điển hình được lợi từ chỉ mục.}
+Các khóa chính, khóa ngoại và ràng buộc \dbn{UNIQUE} đã có chỉ mục tương ứng. Ngoài ra, hệ thống bổ sung 10 chỉ mục tổng hợp để hỗ trợ các truy vấn thường dùng, kiểm tra ràng buộc nghiệp vụ và báo cáo. Các chỉ mục được nhóm theo mục đích như sau:
+\begin{itemize}
+  \item \textbf{Kiểm tra lịch và tính nhất quán dữ liệu:} \dbn{idx_pdb_tt_thoigian} trên \dbn{PHIEU_DAT_BAN(TrangThai, ThoiGianDen, ThoiGianKetThucDuKien)} hỗ trợ kiểm tra trùng khung giờ đặt bàn theo BR02; \dbn{idx_pbb_ban_thoigian} trên \dbn{PHAN_BO_BAN(MaBan, ThoiGianKetThuc, ThoiGianBatDau)} hỗ trợ kiểm tra các khoảng phân bổ bàn theo BR01; \dbn{idx_ctng_phien_roi} trên \dbn{CHI_TIET_NHOM_GOP(MaPhien, ThoiGianRoi)} hỗ trợ xác định phiên còn thuộc nhóm gộp đang mở theo BR05; và \dbn{idx_cthd_order_hd} trên \dbn{CHI_TIET_HOA_DON(MaChiTietOrder, MaHoaDon)} hỗ trợ kiểm tra tổng phân bổ hóa đơn theo BR14.
+  \item \textbf{Màn hình vận hành tại quán:} \dbn{idx_ban_khuvuc_tt} trên \dbn{BAN(MaKhuVuc, TrangThai)} phục vụ lọc bàn theo khu vực và trạng thái; \dbn{idx_pcpv_phien_tt} trên \dbn{PHAN_CONG_PHUC_VU(MaPhien, TrangThai)} giúp tìm nhân viên đang phụ trách phiên; \dbn{idx_mon_quay_tt} trên \dbn{MON(MaQuayMacDinh, TrangThai)} hỗ trợ lọc món theo quầy và trạng thái bán; \dbn{idx_cto_order_tt} trên \dbn{CHI_TIET_ORDER(MaOrder, TrangThaiDong, LoaiDong)} hỗ trợ tính tổng các dòng mua hợp lệ; \dbn{idx_pcb_quay_tt_tg} trên \dbn{PHIEU_CHE_BIEN(MaQuay, TrangThaiXuLy, ThoiGianTao)} phục vụ hàng đợi KDS theo quầy và theo dõi thời gian xử lý.
+  \item \textbf{Báo cáo:} \dbn{idx_hd_lap_tt} trên \dbn{HOA_DON(ThoiGianLap, TrangThai)} hỗ trợ truy vấn hóa đơn theo khoảng thời gian và trạng thái để tổng hợp doanh thu theo ngày hoặc ca.
+\end{itemize}
+Thứ tự cột trong mỗi chỉ mục được chọn theo điều kiện lọc và sắp xếp của truy vấn mục tiêu. Chỉ mục tổng hợp chỉ phát huy hiệu quả khi truy vấn sử dụng phù hợp các cột đầu của chỉ mục; vì vậy cần kiểm tra kế hoạch thực thi thay vì giả định rằng cứ tạo chỉ mục là truy vấn sẽ nhanh hơn.
+
+\textbf{Thuộc tính phái sinh không lưu vật lý.} Số tiền đã thu và còn phải thu của hóa đơn được tính từ các giao dịch \dbn{THU} thành công trừ giao dịch \dbn{HOAN}; nghĩa vụ thanh toán của dòng order, thời lượng phiên và thời gian từng chặng phục vụ cũng được suy ra từ dữ liệu gốc, trong đó các mốc chế biến lấy từ \dbn{PHIEU_CHE_BIEN}. Cách tính khi truy vấn tránh lưu nhiều bản sao có thể sai lệch. Các giá trị phục vụ Trợ lý AI được cung cấp qua ba view chỉ đọc \dbn{v_ai_doanh_thu_ngay}, \dbn{v_ai_mon_da_het_va_huy} và \dbn{v_ai_don_phuc_vu_qua_lau}. Riêng \dbn{ThanhTien} trong \dbn{CHI_TIET_ORDER} và \dbn{TongTienHang}, \dbn{TongGiamGia}, \dbn{TongPhaiThu} trong \dbn{HOA_DON} được lưu có chủ đích để bảo toàn số liệu lịch sử và hỗ trợ tổng hợp như đã trình bày ở Bảng~\ref{tab:denorm}.
+
+\textbf{Kiểm chứng hiệu quả.} Kế hoạch thực thi của truy vấn hàng đợi KDS và báo cáo doanh thu cần được kiểm tra bằng \dbn{EXPLAIN}. Cần xác nhận truy vấn sử dụng chỉ mục phù hợp, chẳng hạn \dbn{idx_pcb_quay_tt_tg} cho hàng đợi KDS và \dbn{idx_hd_lap_tt} cho báo cáo theo thời gian; đồng thời đối chiếu phần sắp xếp trong kế hoạch với yêu cầu thực tế của truy vấn. Kết quả đo trên dữ liệu thử nghiệm có thể được bổ sung làm bằng chứng đánh giá hiệu năng.
+
 
 \end{document}

@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor LT as Le tan (POS PC)
+    participant UI as DatBanWindow (PyQt6)
+    participant SVC as SessionLifecycleService
+    participant UOW as UnitOfWork (MySQL)
+    participant REPO as DatBan & PhanBo Repo
+
+    LT->>UI: Tim phieu dat DA_XAC_NHAN va chon mo 1 hoac N phien (1:0..N)
+    UI->>SVC: mo_phien_tu_dat_ban(ma_dat_ban, danh_sach_nhom_ban)
+    activate SVC
+    SVC->>UOW: begin_transaction()
+    SVC->>REPO: lay_phieu_dat(ma_dat_ban)
+    REPO-->>SVC: PhieuDatBan (DA_XAC_NHAN)
+    SVC->>REPO: kiem_tra_chong_lan_ban(ds_ma_ban, now)
+    alt Ban bi chong lan (Vi pham BR01)
+        REPO-->>SVC: Co xung dot ban
+        SVC->>UOW: rollback()
+        SVC-->>UI: Raise BusinessConflictError("Ban dang duoc phuc vu")
+        UI-->>LT: Hien thi canh bao chon ban thay the
+    else Ban hop le
+        loop Cho tung phien moi trong danh_sach_nhom_ban
+            SVC->>REPO: tao_phien_phuc_vu(ma_dat_ban, so_khach, DANG_PHUC_VU)
+            SVC->>REPO: tao_phan_bo_ban(ma_phien, ma_ban, now)
+            SVC->>REPO: cap_nhat_trang_thai_ban(ma_ban, DANG_PHUC_VU)
+        end
+        SVC->>REPO: cap_nhat_phieu_dat(ma_dat_ban, DA_NHAN_BAN)
+        SVC->>UOW: commit()
+        SVC-->>UI: Danh sach MaPhien moi
+        UI-->>LT: Hien thi phien da mo va cap nhat so do ban
+    end
+    deactivate SVC

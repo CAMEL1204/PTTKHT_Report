@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor PV as Phuc vu / Le tan (POS)
+    participant UI as DieuHanhPhienWindow (PyQt6)
+    participant SVC as SessionLifecycleService
+    participant UOW as UnitOfWork (MySQL)
+    participant DB as MySQL StoredProc (sp_tach_phien)
+
+    PV->>UI: Nhap SoKhachConLai va danh sach (SoKhachTach, MaBanMoi)
+    UI->>SVC: tach_phien(ma_phien_goc, so_khach_con_lai, ds_tach)
+    activate SVC
+    SVC->>SVC: kiem_tra_tong_khach_BR07(so_khach_truoc, so_khach_con_lai, ds_tach)
+    alt Sai lech tong khach (BR07)
+        SVC-->>UI: Raise ValidationError("Tong khach khong khop")
+    else Tong khach hop le
+        SVC->>UOW: begin_transaction()
+        SVC->>DB: CALL sp_tach_phien(ma_phien_goc, so_khach_con_lai, json_ds_tach)
+        alt Loi chong lan ban moi (BR01)
+            DB-->>SVC: SQLSTATE Error
+            SVC->>UOW: rollback()
+            SVC-->>UI: Thong bao chon lai ban trong
+        else Thanh cong
+            Note over DB: Tao SU_KIEN_TACH_PHIEN, tao các PHIEN_PHUC_VU moi, CHI_TIET_TACH_PHIEN, PHAN_BO_BAN
+            DB-->>SVC: Danh sach MaPhienMoi
+            SVC->>UOW: commit()
+            SVC-->>UI: Ket qua tach phien
+            UI-->>PV: Cap nhat so do ban va danh sach phien moi
+        end
+    end
+    deactivate SVC
