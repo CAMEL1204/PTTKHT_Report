@@ -4,34 +4,21 @@
 \ifSubfilesClassLoaded{\setcounter{chapter}{1}}{}
 \chapter{Khảo sát hiện trạng}\label{chap:khao-sat}
 
-Để xây dựng được một hệ thống sát với thực tế, trước hết nhóm cần hiểu nhà hàng đang vận hành như thế nào khi mọi việc vẫn dựa vào sổ sách, phiếu giấy và trao đổi bằng lời. Vì vậy, nhóm đã tìm hiểu hoạt động phục vụ bàn tại Nhà hàng Bia hơi Bách Khoa: không gian và cách tổ chức nhân sự, cách nhân viên tiếp đón, ghi order, chuyển món tới quầy và thu tiền, các loại sổ và phiếu đang dùng, cũng như những chỗ hay xảy ra nhầm lẫn trong giờ cao điểm. Chương này tổng hợp lại những gì nhóm ghi nhận được, chỉ ra các hạn chế của cách làm hiện tại và đề xuất hướng tin học hóa. Đây cũng là cơ sở để nhóm xác định yêu cầu hệ thống ở Chương~3.
+Chương này tổng hợp kết quả khảo sát hoạt động phục vụ bàn tại Nhà hàng Bia hơi Bách Khoa khi mọi việc còn dựa vào sổ sách, phiếu giấy và trao đổi bằng lời: tổ chức nhân sự, các quy trình hiện tại, hồ sơ đang dùng, các hạn chế và hướng tin học hóa. Đây là cơ sở để xác định yêu cầu hệ thống ở Chương~3.
 
 \section{Tổ chức và môi trường khảo sát}\label{sec:to-chuc}
 
 \subsection{Đơn vị khảo sát và phương pháp thu thập thông tin}
 
-Đơn vị khảo sát là một nhà hàng bia hơi quy mô vừa, được nhóm mô hình hóa dưới tên Nhà hàng Bia hơi Bách Khoa. Nhà hàng mở cửa cả ngày nhưng lượng khách tập trung chủ yếu vào hai khung giờ cao điểm là 11h00--13h30 và 17h30--22h30; vào buổi tối cuối tuần, gần như toàn bộ bàn đều có khách và nhiều đoàn khách phải chờ xếp bàn.
-
-Để thu thập thông tin, nhóm kết hợp ba phương pháp:
-
-\begin{itemize}
-  \item \textbf{Quan sát trực tiếp:} Theo dõi cách nhân viên tiếp đón khách, ghi order, chuyển phiếu xuống các quầy, giao món và tính tiền trong giờ cao điểm, chú ý những thời điểm phát sinh lỗi hoặc ùn tắc.
-  \item \textbf{Trao đổi với nhân viên các vị trí:} Hỏi lễ tân, nhân viên phục vụ, nhân viên quầy và thu ngân về các bước công việc hằng ngày, các tình huống thường gặp như khách chuyển bàn, tách nhóm, đổi món, chia hóa đơn, và những khó khăn khi xử lý.
-  \item \textbf{Thu thập và phân tích hồ sơ, biểu mẫu:} Ghi nhận các loại sổ sách, phiếu giấy và bảng biểu đang được sử dụng, từ đó rút ra các nhóm dữ liệu mà hệ thống mới cần lưu trữ (mục~\ref{sec:ho-so}).
-\end{itemize}
+Đơn vị khảo sát là một nhà hàng bia hơi quy mô vừa, đông khách nhất trong hai khung 11h00--13h30 và 17h30--22h30; tối cuối tuần gần như kín bàn. Nhóm kết hợp ba phương pháp: \textbf{quan sát trực tiếp} cách nhân viên đón khách, ghi order, chuyển phiếu, giao món và tính tiền trong giờ cao điểm; \textbf{phỏng vấn nhân viên} các vị trí về công việc hằng ngày và các tình huống chuyển bàn, tách nhóm, đổi món, chia hóa đơn; và \textbf{thu thập hồ sơ, biểu mẫu} đang dùng để rút ra dữ liệu cần lưu (mục~\ref{sec:ho-so}).
 
 \subsection{Không gian phục vụ và các quầy chế biến}
 
-Hoạt động của nhà hàng được tổ chức thành hai khối liên kết chặt chẽ với nhau:
-
-\begin{itemize}
-  \item \textbf{Khối không gian phục vụ khách:} Gồm 3 khu vực là Ngoài sân nằm gần quầy bia, Trong nhà -- Tầng 1 và Trong nhà -- Tầng 2 có điều hòa; nhà hàng không có phòng VIP. Mỗi khu vực bố trí nhiều bàn 4 chỗ và 6 chỗ. Khi đón đoàn khách đông, nhân viên thường ghép nhiều bàn liền kề; trong quá trình phục vụ, khách cũng có thể đề nghị chuyển sang bàn khác.
-  \item \textbf{Khối quầy chế biến:} Được tách thành 3 quầy chuyên trách để rút ngắn thời gian ra món: quầy Bếp (\texttt{BEP}) chế biến đồ nhắm nóng, đồ nướng, lẩu; quầy Bia (\texttt{BIA}) chiết rót bia hơi theo cốc 500ml, ca 3L, bom 5L và bảo đảm bia đủ lạnh; quầy Đồ uống (\texttt{DO\_\allowbreak{}UONG}) xuất nước ngọt, nước suối, trà đá và các loại đồ uống đóng chai.
-\end{itemize}
+Không gian phục vụ gồm 3 khu vực: Ngoài sân gần quầy bia, Trong nhà -- Tầng 1 và Trong nhà -- Tầng 2 có điều hòa, không có phòng VIP; mỗi khu vực có các bàn 4 chỗ và 6 chỗ, thường được ghép khi đón đoàn đông. Khu chế biến tách thành 3 quầy chuyên trách: quầy Bếp (\texttt{BEP}) làm đồ nhắm, đồ nướng, lẩu; quầy Bia (\texttt{BIA}) chiết rót bia hơi theo cốc 500ml, ca 3L, bom 5L; quầy Đồ uống (\texttt{DO\_\allowbreak{}UONG}) xuất nước ngọt, nước suối, trà đá và đồ uống đóng chai.
 
 \subsection{Cơ cấu tổ chức và phân nhiệm các vai trò}
 
-Hoạt động phục vụ bàn có sự phối hợp trực tiếp của 5 nhóm nhân sự dưới sự điều hành của Quản lý (Hình~\ref{fig:co-cau}). Đây cũng chính là 5 vai trò sẽ được đưa vào thuộc tính \texttt{VaiTro} của thực thể \texttt{NHAN\_\allowbreak{}VIEN} trong hệ thống mới. Trách nhiệm cụ thể của từng vai trò được tổng hợp tại Bảng~\ref{tab:vai-tro}.
+Hoạt động phục vụ bàn có 5 nhóm nhân sự dưới sự điều hành của Quản lý (Hình~\ref{fig:co-cau}); đây cũng là 5 giá trị của thuộc tính \texttt{VaiTro} trong thực thể \texttt{NHAN\_\allowbreak{}VIEN}. Trách nhiệm hiện tại của từng vai trò được tổng hợp tại Bảng~\ref{tab:vai-tro}.
 
 \begin{figure}[H]
   \centering
@@ -58,11 +45,10 @@ Hoạt động phục vụ bàn có sự phối hợp trực tiếp của 5 nhó
     \draw[line] (bep.north |- bus2) -- (du.north |- bus2);
     \foreach \n in {bep,bia,du} {\draw[line] (\n.north |- bus2) -- (\n.north);}
   \end{tikzpicture}
-  \caption{Cơ cấu tổ chức các bộ phận tham gia phục vụ bàn}
-  \label{fig:co-cau}
+  \caption{Cơ cấu tổ chức các bộ phận tham gia phục vụ bàn}\label{fig:co-cau}
 \end{figure}
 
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.8cm} Y@{}}
+\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.6cm} Y@{}}
 \caption{Phân nhiệm 5 vai trò nhân sự trong hoạt động phục vụ bàn}\label{tab:vai-tro}\\
 \toprule
 \textbf{STT} & \textbf{Vai trò} & \textbf{Vị trí làm việc} & \textbf{Trách nhiệm nghiệp vụ chính} \\
@@ -74,140 +60,72 @@ Hoạt động phục vụ bàn có sự phối hợp trực tiếp của 5 nhó
 \endhead
 \bottomrule
 \endfoot
-1 & Quản lý (\texttt{QUAN\_\allowbreak{}LY}) & Phòng quản lý, điều hành chung & Bố trí khu vực và bàn; quản lý hồ sơ nhân viên và phân ca; cập nhật thực đơn, quy cách bán, giá niêm yết; ban hành chương trình khuyến mãi; theo dõi tình hình phục vụ toàn quán và đối soát doanh thu cuối ngày. \\
-2 & Lễ tân (\texttt{LE\_\allowbreak{}TAN}) & Quầy đón tiếp ở cửa chính & Nhận đặt bàn qua điện thoại hoặc trực tiếp; kiểm tra bàn còn trống theo khung giờ và số khách; xác nhận, điều chỉnh hoặc hủy lịch đặt; đón khách đến nhận bàn và xếp bàn cho khách vãng lai. \\
-3 & Nhân viên phục vụ (\texttt{PHUC\_\allowbreak{}VU}) & Trực tiếp tại các khu vực bàn & Phụ trách bàn theo khu vực được giao với vai trò chính hoặc hỗ trợ; dẫn khách vào bàn; ghi order nhiều đợt; xử lý chuyển, ghép, tách bàn tại chỗ; mang món ra bàn và phối hợp với quầy khi khách hủy hoặc đổi món. \\
-4 & Nhân viên quầy chế biến (\texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN}) & Tại 3 quầy \texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG} & Nhận phiếu order của quầy mình; sắp xếp thứ tự chế biến, chiết rót; báo món đã xong để phục vụ mang ra; báo hết nguyên liệu và xử lý khi món bị hủy hoặc đổi. \\
-5 & Thu ngân (\texttt{THU\_\allowbreak{}NGAN}) & Quầy thu ngân trung tâm & Tổng hợp phiếu order của từng bàn hoặc nhóm bàn ghép; áp dụng khuyến mãi; tách hóa đơn khi khách yêu cầu; thu tiền mặt, xác nhận chuyển khoản, xử lý hoàn tiền khi có sai sót và chốt quỹ cuối ca. \\
+1 & Quản lý & Phòng quản lý & Bố trí khu vực, bàn; quản lý nhân viên, phân ca; cập nhật thực đơn, giá; ban hành khuyến mãi; đối soát doanh thu cuối ngày. \\
+2 & Lễ tân & Quầy đón tiếp & Nhận đặt bàn qua điện thoại hoặc trực tiếp; kiểm tra bàn trống; xác nhận, hủy lịch; đón khách và xếp bàn cho khách vãng lai. \\
+3 & Nhân viên phục vụ & Các khu vực bàn & Phụ trách bàn theo khu vực; ghi order nhiều đợt; xử lý chuyển, ghép, tách bàn; mang món ra bàn; phối hợp với quầy khi hủy, đổi món. \\
+4 & Quầy chế biến & 3 quầy \texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG} & Nhận phiếu của quầy mình; chế biến, chiết rót theo thứ tự; báo món xong; báo hết nguyên liệu. \\
+5 & Thu ngân & Quầy thu ngân & Tổng hợp phiếu của bàn hoặc nhóm bàn ghép; áp khuyến mãi; tách hóa đơn; thu tiền mặt, chuyển khoản, hoàn tiền; chốt quỹ cuối ca. \\
 \end{xltabular}
 
 \section{Quy trình nghiệp vụ hiện tại}\label{sec:quy-trinh-as-is}
 
-Tại thời điểm khảo sát, nhà hàng vận hành chủ yếu bằng sổ sách, phiếu order giấy nhiều liên và máy tính tiền đơn lẻ. Toàn bộ hoạt động phục vụ bàn được nhóm thành 6 quy trình nghiệp vụ; mỗi quy trình dưới đây được mô tả theo tác nhân, đầu vào, các bước xử lý, đầu ra và các trường hợp ngoại lệ.
+Nhà hàng hiện vận hành bằng sổ sách, phiếu order giấy nhiều liên và máy tính tiền rời. Hoạt động phục vụ bàn được nhóm thành 6 quy trình; mỗi quy trình dưới đây nêu tác nhân, các bước chính và vấn đề phát sinh. Mã hồ sơ \texttt{HS01}--\texttt{HS08} được giải thích ở Bảng~\ref{tab:ho-so}.
 
 \subsection{Quy trình tiếp nhận đặt bàn và xếp bàn}\label{subsec:qt-dat-ban}
 
-\begin{itemize}
-  \item \textbf{Tác nhân:} Khách hàng, Lễ tân, Nhân viên phục vụ.
-  \item \textbf{Đầu vào:} Yêu cầu đặt bàn qua điện thoại hoặc trực tiếp, gồm tên người đặt, số điện thoại, số khách, thời gian dự kiến đến và các yêu cầu đặc biệt như ngồi trong nhà hay xếp các bàn gần nhau.
-  \item \textbf{Các bước xử lý:}
-  \begin{enumerate}
-    \item Lễ tân mở sổ đặt bàn HS01 để dò xem trong khung giờ đó còn bàn trống đủ chỗ hay không.
-    \item Nếu còn bàn, lễ tân ghi tay tên khách, số điện thoại, số khách, giờ đến và ký hiệu bàn dự kiến giữ.
-    \item Gần đến giờ hoặc khi khách đến, lễ tân đối chiếu lại sổ và gọi nhân viên phục vụ dẫn khách ra bàn.
-  \end{enumerate}
-  \item \textbf{Đầu ra:} Một dòng lịch đặt trong sổ; bàn được giữ cho khách.
-  \item \textbf{Ngoại lệ:} Khách hủy sát giờ hoặc đến muộn quá lâu thì lễ tân gạch tay trên sổ. Khi lịch được ghi bằng bút chì, tẩy xóa nhiều lần, hai lịch đặt có thể vô tình bị xếp trùng vào cùng một bàn.
-\end{itemize}
+\textbf{Tác nhân:} Khách hàng, Lễ tân, Nhân viên phục vụ. Khách gọi điện hoặc đến trực tiếp, cho biết tên, số điện thoại, số khách, giờ đến và yêu cầu chỗ ngồi. Lễ tân dò sổ đặt bàn \texttt{HS01} xem khung giờ đó còn bàn đủ chỗ không, nếu còn thì ghi tay lịch và ký hiệu bàn giữ; khi khách đến, lễ tân đối chiếu sổ và gọi phục vụ dẫn khách ra bàn. \textbf{Vấn đề:} khách hủy hay đến muộn chỉ được gạch tay; sổ tẩy xóa nhiều nên hai lịch có thể bị xếp trùng một bàn.
 
 \subsection{Quy trình mở bàn, phân công và thay đổi bàn}\label{subsec:qt-mo-ban}
 
-\begin{itemize}
-  \item \textbf{Tác nhân:} Lễ tân, Quản lý ca, Nhân viên phục vụ.
-  \item \textbf{Đầu vào:} Khách đã đặt trước đến nhận bàn hoặc khách vãng lai; yêu cầu chuyển, ghép hoặc tách bàn phát sinh trong lúc ngồi.
-  \item \textbf{Các bước xử lý:}
-  \begin{enumerate}
-    \item Khi khách ngồi vào bàn, quản lý ca hoặc lễ tân chỉ định miệng nhân viên phục vụ phụ trách khu vực đó.
-    \item Khi khách muốn chuyển bàn vì nắng, ồn hoặc cần bàn rộng hơn, nhân viên phục vụ đưa khách sang bàn mới và sửa số bàn trên tờ phiếu order.
-    \item Khi hai nhóm khách quen nhau muốn ghép bàn để ngồi chung hoặc trả tiền chung, nhân viên phục vụ kẹp chung các tờ phiếu order của các bàn.
-    \item Khi một nhóm đông muốn tách thành nhiều bàn hoặc một phần khách tách ra trả tiền riêng, nhân viên phục vụ chép tay phần món liên quan sang tờ phiếu mới và tự ước lượng số khách mỗi bên.
-  \end{enumerate}
-  \item \textbf{Đầu ra:} Bàn có khách; các tờ phiếu order đã sửa, kẹp chung hoặc chép lại.
-  \item \textbf{Ngoại lệ:} Không ai ghi lại bàn cũ, thời điểm chuyển và người phục vụ cũ; khi ghép rồi lại tách, gần như không thể xác định món nào thuộc nhóm khách nào.
-\end{itemize}
+\textbf{Tác nhân:} Lễ tân, Quản lý ca, Nhân viên phục vụ. Khi khách ngồi, quản lý ca hoặc lễ tân chỉ định miệng người phục vụ khu vực. Khi khách chuyển bàn, phục vụ sửa số bàn trên phiếu order; khi hai nhóm ghép bàn, phục vụ kẹp chung các phiếu; khi một nhóm tách ra, phục vụ chép tay phần món liên quan sang phiếu mới và tự ước lượng số khách mỗi bên. \textbf{Vấn đề:} không ai ghi lại bàn cũ, thời điểm chuyển và người phục vụ cũ; ghép rồi lại tách thì gần như không xác định được món nào của nhóm nào.
 
 \subsection{Quy trình gọi món và chuyển yêu cầu xuống các quầy}\label{subsec:qt-goi-mon}
 
-\begin{itemize}
-  \item \textbf{Tác nhân:} Khách hàng, Nhân viên phục vụ, Nhân viên quầy chế biến.
-  \item \textbf{Đầu vào:} Yêu cầu gọi món của khách: tên món, quy cách bán là cốc, ca hay bom, số lượng và ghi chú như ít đá, không hành.
-  \item \textbf{Các bước xử lý:}
-  \begin{enumerate}
-    \item Nhân viên phục vụ ghi món lên phiếu order giấy nhiều liên HS02.
-    \item Nhân viên mang từng liên đến từng quầy: một liên xuống quầy Bếp, một liên sang quầy Bia hoặc quầy Đồ uống, liên còn lại giữ tại bàn hoặc gửi quầy Thu ngân.
-    \item Trong một buổi, khách thường gọi thêm từ 3 đến 6 đợt; mỗi đợt nhân viên lặp lại việc viết phiếu và đi qua các quầy.
-  \end{enumerate}
-  \item \textbf{Đầu ra:} Các liên phiếu order nằm ở các quầy và ở bàn.
-  \item \textbf{Ngoại lệ:} Phiếu viết vội khó đọc, rơi hoặc thất lạc liên; một phiếu có cả đồ nhắm lẫn bia khiến nhân viên phải đi nhiều vòng, có lúc quên báo một quầy.
-\end{itemize}
+\textbf{Tác nhân:} Khách hàng, Nhân viên phục vụ, Nhân viên quầy chế biến. Phục vụ ghi tên món, quy cách, số lượng, ghi chú lên phiếu order nhiều liên \texttt{HS02}, rồi mang từng liên tới quầy Bếp, quầy Bia hoặc Đồ uống, liên còn lại giữ tại bàn hoặc gửi thu ngân. Mỗi bàn thường gọi thêm 3--6 đợt, mỗi đợt lặp lại các bước này. \textbf{Vấn đề:} phiếu viết vội khó đọc, rơi liên; phiếu có cả đồ nhắm lẫn bia khiến phục vụ đi nhiều vòng và có lúc quên báo một quầy.
 
 \subsection{Quy trình chế biến và giao món}\label{subsec:qt-che-bien}
 
-\begin{itemize}
-  \item \textbf{Tác nhân:} Nhân viên quầy chế biến, Nhân viên phục vụ.
-  \item \textbf{Đầu vào:} Các liên phiếu order tại quầy.
-  \item \textbf{Các bước xử lý:}
-  \begin{enumerate}
-    \item Nhân viên quầy kẹp phiếu theo thứ tự nhận và lần lượt chế biến hoặc chiết rót.
-    \item Khi món xong, quầy đặt món ra bàn trung chuyển rồi gọi to số bàn hoặc nhờ bất kỳ nhân viên phục vụ nào đi ngang qua mang ra.
-    \item Nhân viên phục vụ đánh dấu bằng bút trên phiếu những món đã mang ra; món nào còn thiếu chủ yếu dựa vào trí nhớ.
-  \end{enumerate}
-  \item \textbf{Đầu ra:} Món được giao cho khách; phiếu có các dấu gạch đánh dấu.
-  \item \textbf{Ngoại lệ:} Khi khách hủy món, đổi món hoặc quầy hết nguyên liệu, nhân viên phục vụ phải xuống quầy báo miệng, rút phiếu cũ và viết phiếu mới. Bếp dễ chế biến thừa, liên tính tiền dễ bị quên gạch món đã hủy, và không có mốc thời gian nào được lưu lại để biết món nào ra chậm, chậm ở khâu nào.
-\end{itemize}
+\textbf{Tác nhân:} Nhân viên quầy chế biến, Nhân viên phục vụ. Quầy kẹp phiếu theo thứ tự nhận và lần lượt làm; món xong được đặt ra bàn trung chuyển, quầy gọi to số bàn hoặc nhờ phục vụ bất kỳ mang ra; phục vụ gạch trên phiếu những món đã giao. \textbf{Vấn đề:} hủy, đổi món hay hết nguyên liệu phải báo miệng và viết phiếu mới, nên bếp dễ làm thừa, liên tính tiền dễ quên gạch món hủy; không có mốc thời gian để biết món nào ra chậm, chậm ở khâu nào.
 
 \subsection{Quy trình áp dụng khuyến mãi}\label{subsec:qt-khuyen-mai}
 
-\begin{itemize}
-  \item \textbf{Tác nhân:} Quản lý, Nhân viên phục vụ, Nhân viên quầy Bia, Thu ngân.
-  \item \textbf{Đầu vào:} Chương trình khuyến mãi đang áp dụng, ví dụ ``Uống 5 cốc bia hơi tặng 1 cốc'' hoặc ``Giảm 10\% cho hóa đơn từ 300.000 đồng''.
-  \item \textbf{Các bước xử lý:}
-  \begin{enumerate}
-    \item Quản lý thông báo miệng hoặc dán bảng thông báo khuyến mãi HS04 ở khu vực nhân viên.
-    \item Khi khách gọi đủ số lượng, nhân viên phục vụ tự ghi thêm dòng ``tặng'' vào phiếu hoặc báo miệng quầy Bia rót thêm.
-    \item Khi tính tiền, thu ngân tự kiểm tra điều kiện khuyến mãi bằng mắt và tự trừ phần trăm giảm giá.
-  \end{enumerate}
-  \item \textbf{Đầu ra:} Dòng món tặng trên phiếu; số tiền giảm ghi trên phiếu tạm tính.
-  \item \textbf{Ngoại lệ:} Cùng một số cốc bia đã mua bị tính tặng nhiều lần; giảm phần trăm cho cả phần món đã được tặng; áp sai tỷ lệ giảm khi hóa đơn chưa đủ giá trị tối thiểu.
-\end{itemize}
+\textbf{Tác nhân:} Quản lý, Nhân viên phục vụ, Quầy Bia, Thu ngân. Quản lý thông báo chương trình như ``Uống 5 cốc tặng 1'' hay ``Giảm 10\% cho hóa đơn từ 300.000 đồng'' bằng bảng \texttt{HS04}; khi khách gọi đủ số lượng, phục vụ tự ghi dòng ``tặng'' hoặc báo quầy Bia rót thêm; khi tính tiền, thu ngân kiểm tra điều kiện bằng mắt và tự trừ phần trăm. \textbf{Vấn đề:} cùng số cốc đã mua bị tính tặng nhiều lần; giảm phần trăm cả phần đã tặng; áp giảm khi hóa đơn chưa đủ ngưỡng.
 
 \subsection{Quy trình tính tiền, lập hóa đơn và thanh toán}\label{subsec:qt-thanh-toan}
 
-\begin{itemize}
-  \item \textbf{Tác nhân:} Khách hàng, Nhân viên phục vụ, Thu ngân.
-  \item \textbf{Đầu vào:} Yêu cầu thanh toán của khách; toàn bộ các liên phiếu order của bàn, kể cả phiếu đã sửa khi chuyển bàn, phiếu ghép và phiếu chép lại khi tách.
-  \item \textbf{Các bước xử lý:}
-  \begin{enumerate}
-    \item Nhân viên phục vụ gom các liên phiếu order của bàn đưa về quầy Thu ngân.
-    \item Thu ngân nhập lại từng món vào máy tính tiền hoặc cộng tay, đối chiếu đơn giá trên bảng giá in sẵn HS03, trừ khuyến mãi và in phiếu tạm tính HS05.
-    \item Khi khách yêu cầu chia hóa đơn theo món hoặc theo số tiền, thu ngân tự chia và in nhiều phiếu.
-    \item Khi khách trả bằng cả tiền mặt và chuyển khoản, hoặc chuyển khoản nhiều lần, thu ngân ghi chú tay ở mặt sau hóa đơn HS06 để cuối ca đối chiếu két tiền.
-  \end{enumerate}
-  \item \textbf{Đầu ra:} Hóa đơn đã thanh toán; ghi chú thanh toán; bàn được dọn để đón khách mới.
-  \item \textbf{Ngoại lệ:} Chuyển khoản lỗi hoặc chuyển thừa phải hoàn tiền nhưng không có chỗ ghi nhận rõ ràng; hóa đơn cũ tính lại theo bảng giá mới khi thực đơn vừa đổi giá; cuối ca chênh lệch quỹ mà không truy được nguyên nhân.
-\end{itemize}
+\textbf{Tác nhân:} Khách hàng, Nhân viên phục vụ, Thu ngân. Phục vụ gom các liên phiếu của bàn về quầy thu ngân; thu ngân nhập lại từng món hoặc cộng tay theo bảng giá \texttt{HS03}, trừ khuyến mãi, in phiếu tạm tính \texttt{HS05}; nếu khách chia hóa đơn thì tự chia và in nhiều phiếu; khoản trả kết hợp tiền mặt, chuyển khoản được ghi tay sau hóa đơn (\texttt{HS06}). \textbf{Vấn đề:} chuyển khoản lỗi hoặc thừa không có chỗ ghi hoàn tiền; hóa đơn cũ bị tính lại theo giá mới; cuối ca lệch quỹ mà không truy được nguyên nhân.
 
 \section{Hồ sơ, biểu mẫu và dữ liệu sử dụng}\label{sec:ho-so}
 
 \subsection{Danh mục hồ sơ và biểu mẫu}
 
-Qua khảo sát, nhóm ghi nhận 8 loại hồ sơ, biểu mẫu đang được sử dụng trong hoạt động phục vụ bàn (Bảng~\ref{tab:ho-so}). Các hồ sơ được đánh mã \texttt{HS01}--\texttt{HS08} để tham chiếu trong các quy trình ở mục~\ref{sec:quy-trinh-as-is}.
+Nhóm ghi nhận 8 loại hồ sơ, biểu mẫu đang sử dụng, đánh mã \texttt{HS01}--\texttt{HS08} (Bảng~\ref{tab:ho-so}).
 
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}p{2.4cm} Y >{\raggedright\arraybackslash}p{3cm}@{}}
+\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.3cm} Y >{\raggedright\arraybackslash}p{3cm}@{}}
 \caption{Danh mục hồ sơ, biểu mẫu đang sử dụng tại nhà hàng}\label{tab:ho-so}\\
 \toprule
-\textbf{Mã} & \textbf{Tên hồ sơ} & \textbf{Người lập / sử dụng} & \textbf{Nội dung chính} & \textbf{Vấn đề ghi nhận} \\
+\textbf{Mã} & \textbf{Tên hồ sơ} & \textbf{Người dùng} & \textbf{Nội dung chính} & \textbf{Vấn đề ghi nhận} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Mã} & \textbf{Tên hồ sơ} & \textbf{Người lập / sử dụng} & \textbf{Nội dung chính (tiếp)} & \textbf{Vấn đề ghi nhận} \\
+\textbf{Mã} & \textbf{Tên hồ sơ} & \textbf{Người dùng} & \textbf{Nội dung chính (tiếp)} & \textbf{Vấn đề ghi nhận} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\texttt{HS01} & Sổ đặt bàn & Lễ tân & Ngày, giờ đến, tên người đặt, số điện thoại, số khách, bàn giữ, yêu cầu đặc biệt, trạng thái đã đến hoặc hủy. & Tẩy xóa nhiều; không thấy ngay bàn nào bị trùng giờ. \\
-\texttt{HS02} & Phiếu order nhiều liên & Phục vụ, Quầy, Thu ngân & Số bàn, giờ gọi, tên món, quy cách, số lượng, ghi chú; liên gửi quầy và liên tính tiền. & Dễ thất lạc; sửa số bàn khi chuyển bàn; không ghi giờ món xong, giờ giao. \\
-\texttt{HS03} & Bảng giá, thực đơn in sẵn & Quản lý lập; mọi bộ phận dùng & Danh mục món, quy cách bán, đơn vị tính, đơn giá. & Đổi giá phải in lại; không biết giá cũ áp cho hóa đơn trước đó. \\
-\texttt{HS04} & Bảng thông báo khuyến mãi & Quản lý lập; Phục vụ, Thu ngân dùng & Tên chương trình, điều kiện mua hoặc ngưỡng hóa đơn, quà tặng hoặc tỷ lệ giảm, thời gian áp dụng. & Không lưu lại lần nào đã áp dụng cho bàn nào. \\
-\texttt{HS05} & Phiếu tạm tính, hóa đơn bán lẻ & Thu ngân & Số bàn, danh sách món, thành tiền, tiền giảm, tổng phải thu. & Tính tay dễ sai; chia hóa đơn phải chép lại. \\
-\texttt{HS06} & Ghi chú thanh toán & Thu ngân & Số tiền mặt, số tiền chuyển khoản, mã giao dịch, khoản hoàn, ghi ở mặt sau hóa đơn. & Rời rạc, khó đối chiếu cuối ca. \\
-\texttt{HS07} & Sổ chốt quỹ, doanh thu cuối ca & Thu ngân, Quản lý & Tổng thu theo ca, theo phương thức, chênh lệch quỹ. & Lập thủ công, chậm; không có số liệu theo món, theo bàn. \\
-\texttt{HS08} & Bảng phân khu vực cho nhân viên & Quản lý ca & Tên nhân viên phục vụ, khu vực hoặc dãy bàn phụ trách trong ca, thường viết trên bảng trắng hoặc phân công miệng. & Không gắn được người phục vụ với từng bàn, từng lượt khách. \\
+\texttt{HS01} & Sổ đặt bàn & Lễ tân & Ngày giờ đến, người đặt, số điện thoại, số khách, bàn giữ, trạng thái. & Tẩy xóa; khó thấy trùng giờ. \\
+\texttt{HS02} & Phiếu order nhiều liên & Phục vụ, Quầy, Thu ngân & Số bàn, giờ gọi, món, quy cách, số lượng, ghi chú. & Dễ thất lạc; không ghi giờ xong, giờ giao. \\
+\texttt{HS03} & Bảng giá, thực đơn in sẵn & Quản lý lập; mọi bộ phận & Danh mục, món, quy cách, đơn vị tính, đơn giá. & Đổi giá phải in lại; mất giá cũ. \\
+\texttt{HS04} & Bảng thông báo khuyến mãi & Quản lý; Phục vụ, Thu ngân & Điều kiện, quà tặng hoặc tỷ lệ giảm, thời gian. & Không lưu đã áp cho bàn nào. \\
+\texttt{HS05} & Phiếu tạm tính, hóa đơn & Thu ngân & Món, thành tiền, tiền giảm, phải thu. & Tính tay dễ sai; chia phải chép lại. \\
+\texttt{HS06} & Ghi chú thanh toán & Thu ngân & Tiền mặt, chuyển khoản, mã giao dịch, khoản hoàn. & Rời rạc, khó đối chiếu. \\
+\texttt{HS07} & Sổ chốt quỹ cuối ca & Thu ngân, Quản lý & Tổng thu theo ca, theo phương thức, chênh lệch. & Chậm; không có số liệu theo món, bàn. \\
+\texttt{HS08} & Bảng phân khu vực & Quản lý ca & Nhân viên và khu vực phụ trách trong ca. & Không gắn người phục vụ với lượt khách. \\
 \end{xltabular}
 
 \subsection{Mẫu phiếu order minh họa}
 
-Phiếu order \texttt{HS02} là chứng từ trung tâm của toàn bộ hoạt động phục vụ, đi qua tay cả nhân viên phục vụ, quầy chế biến và thu ngân. Bảng~\ref{tab:mau-phieu-order} mô phỏng nội dung một liên phiếu order của một đợt gọi món; dữ liệu trong bảng là dữ liệu minh họa, đã lược bỏ thông tin cá nhân của khách.
+Phiếu order \texttt{HS02} là chứng từ trung tâm, đi qua tay phục vụ, quầy và thu ngân. Bảng~\ref{tab:mau-phieu-order} mô phỏng một liên phiếu của một đợt gọi món với dữ liệu minh họa.
 
 \begin{table}[H]
 \centering
@@ -230,132 +148,98 @@ Phiếu order \texttt{HS02} là chứng từ trung tâm của toàn bộ hoạt 
 \end{tabularx}
 \end{table}
 
-Mẫu phiếu cho thấy rõ các hạn chế của chứng từ giấy: đơn giá được chép tay từ bảng giá tại thời điểm ghi, nên khi bảng giá đổi thì không còn căn cứ đối chiếu; dòng tặng và dòng hủy chỉ được đánh dấu bằng chữ viết; phiếu không có thông tin món đã được chế biến xong hay đã giao lúc nào; và mỗi đợt gọi là một tờ riêng, nên muốn biết tổng số cốc bia đã mua để xét khuyến mãi, thu ngân phải cộng tay qua nhiều tờ.
+Mẫu phiếu cho thấy các hạn chế của chứng từ giấy: đơn giá chép tay nên mất căn cứ khi bảng giá đổi; dòng tặng, dòng hủy chỉ đánh dấu bằng chữ viết; không có thời điểm món xong hay giao; mỗi đợt một tờ nên muốn xét khuyến mãi phải cộng tay qua nhiều tờ.
 
 \subsection{Các nhóm dữ liệu rút ra từ hồ sơ}
 
-Từ các hồ sơ trên, nhóm xác định được các nhóm dữ liệu mà hệ thống mới cần lưu trữ, đồng thời phát hiện những dữ liệu hiện chưa được ghi nhận ở bất kỳ đâu nhưng cần thiết cho quản lý (Bảng~\ref{tab:nhom-du-lieu}). Đây là cơ sở để xây dựng 23 thực thể của mô hình dữ liệu ở mục~4.3.
+Từ các hồ sơ trên, nhóm xác định các nhóm dữ liệu hệ thống cần lưu, kể cả những dữ liệu hiện chưa được ghi ở đâu (Bảng~\ref{tab:nhom-du-lieu}); đây là cơ sở xây dựng 23 thực thể ở mục~4.3.
 
 \begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.2cm} Y@{}}
 \caption{Các nhóm dữ liệu rút ra từ hồ sơ khảo sát}\label{tab:nhom-du-lieu}\\
 \toprule
-\textbf{Nhóm dữ liệu} & \textbf{Nguồn} & \textbf{Dữ liệu cần lưu và dữ liệu hiện còn thiếu} \\
+\textbf{Nhóm dữ liệu} & \textbf{Nguồn} & \textbf{Dữ liệu cần lưu; \textit{dữ liệu còn thiếu}} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Nhóm dữ liệu} & \textbf{Nguồn} & \textbf{Dữ liệu cần lưu và dữ liệu hiện còn thiếu (tiếp)} \\
+\textbf{Nhóm dữ liệu} & \textbf{Nguồn} & \textbf{Dữ liệu cần lưu; \textit{dữ liệu còn thiếu} (tiếp)} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-Khu vực và bàn & Thực tế, \texttt{HS01} & Khu vực, bàn, sức chứa, trạng thái bàn. Còn thiếu: trạng thái bàn tức thời gồm trống, đã đặt, đang phục vụ, bảo trì. \\
-Đặt bàn & \texttt{HS01} & Người đặt, số điện thoại, số khách, khung giờ đến và kết thúc dự kiến, các bàn giữ, trạng thái phiếu đặt. \\
-Lượt phục vụ và lịch sử bàn & \texttt{HS02} & Còn thiếu: định danh cho từng lượt khách, lịch sử bàn được dùng theo thời gian, lịch sử ghép và tách nhóm khách. \\
-Nhân viên và phân công & \texttt{HS08} & Họ tên, số điện thoại, vai trò. Còn thiếu: nhân viên nào phục vụ lượt khách nào, từ lúc nào đến lúc nào. \\
-Thực đơn và quầy & \texttt{HS03} & Danh mục, món theo quy cách bán, đơn vị tính, đơn giá, quầy chế biến tương ứng, món tạm hết. \\
-Order và chế biến & \texttt{HS02} & Đợt gọi, dòng món, số lượng, ghi chú. Còn thiếu: giá tại thời điểm gọi, trạng thái chế biến, các mốc giờ tạo, bắt đầu làm, hoàn thành, thông báo và giao món. \\
-Khuyến mãi & \texttt{HS04} & Loại chương trình, điều kiện, quà tặng hoặc tỷ lệ giảm, thời gian. Còn thiếu: nhật ký từng lần áp dụng cho phiên, hóa đơn. \\
-Hóa đơn và thanh toán & \texttt{HS05}, \texttt{HS06}, \texttt{HS07} & Tổng tiền hàng, giảm giá, phải thu; từng giao dịch thu, hoàn theo phương thức và mã tham chiếu. Còn thiếu: cách chia một dòng món vào nhiều hóa đơn. \\
+Khu vực và bàn & Thực tế, \texttt{HS01} & Khu vực, bàn, sức chứa; \textit{trạng thái bàn tức thời}. \\
+Đặt bàn & \texttt{HS01} & Người đặt, số điện thoại, số khách, khung giờ, bàn giữ, trạng thái phiếu. \\
+Lượt phục vụ, lịch sử bàn & \texttt{HS02} & \textit{Định danh lượt khách, lịch sử bàn theo thời gian, lịch sử ghép và tách nhóm}. \\
+Nhân viên, phân công & \texttt{HS08} & Họ tên, số điện thoại, vai trò; \textit{ai phục vụ lượt khách nào, từ lúc nào}. \\
+Thực đơn và quầy & \texttt{HS03} & Danh mục, món theo quy cách, đơn vị tính, đơn giá, quầy chế biến, món tạm hết. \\
+Order và chế biến & \texttt{HS02} & Đợt gọi, dòng món, số lượng, ghi chú; \textit{giá tại thời điểm gọi, trạng thái và các mốc giờ chế biến, giao món}. \\
+Khuyến mãi & \texttt{HS04} & Loại, điều kiện, quà tặng hoặc tỷ lệ giảm, thời gian; \textit{nhật ký từng lần áp dụng}. \\
+Hóa đơn, thanh toán & \texttt{HS05}--\texttt{HS07} & Tiền hàng, giảm giá, phải thu; từng giao dịch thu, hoàn; \textit{cách chia một dòng món vào nhiều hóa đơn}. \\
 \end{xltabular}
 
 \section{Đánh giá hiện trạng và đề xuất}\label{sec:danh-gia}
 
 \subsection{Ưu điểm của cách làm hiện tại}
 
-Cách vận hành thủ công vẫn có một số ưu điểm cần được giữ lại khi thiết kế hệ thống mới:
-
-\begin{itemize}
-  \item \textbf{Chi phí thấp, dễ làm quen:} Nhân viên mới chỉ cần biết ghi phiếu và đọc bảng giá; không phụ thuộc thiết bị hay mạng.
-  \item \textbf{Linh hoạt theo tình huống:} Nhân viên tự xử lý ngay các yêu cầu chuyển bàn, ghép bàn, đổi món mà không cần qua thủ tục nào.
-  \item \textbf{Phân công quầy đã hợp lý:} Việc tách 3 quầy \texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG} giúp chế biến song song; hệ thống mới chỉ cần chuyển yêu cầu đúng quầy chứ không phải thay đổi cách tổ chức bếp.
-\end{itemize}
-
-Từ đó, hệ thống mới cần giữ được tốc độ thao tác và tính linh hoạt như cách làm thủ công, trong khi bổ sung khả năng lưu vết và kiểm soát dữ liệu.
+Cách làm thủ công có chi phí thấp, dễ làm quen, không phụ thuộc thiết bị hay mạng; nhân viên xử lý linh hoạt ngay các yêu cầu chuyển bàn, ghép bàn, đổi món; việc tách 3 quầy \texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG} giúp chế biến song song. Hệ thống mới cần giữ tốc độ và tính linh hoạt đó, đồng thời bổ sung khả năng lưu vết và kiểm soát dữ liệu; tổ chức quầy được giữ nguyên, hệ thống chỉ cần chuyển yêu cầu đúng quầy.
 
 \subsection{Hạn chế và nguyên nhân}
 
-Đối chiếu các quy trình ở mục~\ref{sec:quy-trinh-as-is} và hồ sơ ở mục~\ref{sec:ho-so}, mô hình vận hành thủ công bộc lộ 7 nhóm hạn chế ảnh hưởng trực tiếp tới trải nghiệm của khách và độ chính xác của số liệu quản trị (Bảng~\ref{tab:han-che}).
+Đối chiếu quy trình (mục~\ref{sec:quy-trinh-as-is}) và hồ sơ (mục~\ref{sec:ho-so}), cách làm hiện tại có 7 nhóm hạn chế (Bảng~\ref{tab:han-che}); cột cuối nêu hướng giải quyết và quy tắc nghiệp vụ tương ứng, được đặc tả ở mục~3.3.
 
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.1cm} Y Y >{\raggedright\arraybackslash}p{3.3cm}@{}}
+\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3cm} Y >{\raggedright\arraybackslash}p{4.4cm}@{}}
 \caption{Các hạn chế của hiện trạng, nguyên nhân và hướng giải quyết}\label{tab:han-che}\\
 \toprule
-\textbf{STT} & \textbf{Hạn chế} & \textbf{Nguyên nhân} & \textbf{Hệ quả} & \textbf{Hướng giải quyết} \\
+\textbf{STT} & \textbf{Hạn chế} & \textbf{Nguyên nhân và hệ quả} & \textbf{Hướng giải quyết} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{STT} & \textbf{Hạn chế} & \textbf{Nguyên nhân} & \textbf{Hệ quả} & \textbf{Hướng giải quyết (tiếp)} \\
+\textbf{STT} & \textbf{Hạn chế} & \textbf{Nguyên nhân và hệ quả (tiếp)} & \textbf{Hướng giải quyết} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-1 & Trùng lịch đặt bàn, xếp nhầm bàn đang có khách & Sổ đặt bàn và tình trạng bàn thực tế không liên thông. & Hai nhóm khách bị xếp trùng một bàn giờ cao điểm. & Kiểm tra tự động trùng lịch đặt và chồng lấn sử dụng bàn (\texttt{BR01}, \texttt{BR02}). \\
-2 & Mất dấu khi chuyển bàn, ghép, tách nhóm & Ghép và tách bằng cách sửa, kẹp, chép lại phiếu; không có định danh lượt khách. & Không biết món nào thuộc nhóm nào; nhầm khi nhóm tách ra trả riêng. & Quản lý theo phiên phục vụ; lưu nhóm gộp và sự kiện tách (\texttt{BR03}--\texttt{BR07}). \\
-3 & Thất lạc phiếu, ra món chậm hoặc giao nhầm bàn & Phục vụ phải tự đi tới 3 quầy; quầy báo món xong không đích danh người nhận. & Sót món, khách chờ lâu, nhân viên rời khu vực bàn nhiều. & Tự phân món về đúng quầy; báo món sẵn sàng tới đúng người được phân công (\texttt{BR09}--\texttt{BR11}, \texttt{BR20}). \\
-4 & Sai lệch số liệu khi thực đơn đổi giá & Giá chỉ có trên bảng giá in tĩnh. & Không đối soát được doanh thu các hóa đơn trước khi đổi giá. & Lưu tên, đơn vị, đơn giá tại thời điểm gọi trên từng dòng order. \\
-5 & Áp dụng khuyến mãi sai hoặc trùng lặp & Kiểm tra điều kiện bằng mắt; không lưu lần đã áp dụng. & Tặng trùng, giảm sai tỷ lệ hoặc giảm cả phần đã được tặng. & Lưu nhật ký áp dụng; chống dùng trùng số lượng và chống ưu đãi kép (\texttt{BR12}, \texttt{BR13}, \texttt{BR16}, \texttt{BR17}, \texttt{BR21}). \\
-6 & Khó chia hóa đơn và thanh toán nhiều lần & Không có cách chia một dòng món vào nhiều hóa đơn hay ghi từng giao dịch thu, hoàn. & Cộng sai, thiếu tiền; chênh lệch quỹ cuối ca. & Phân bổ dòng order vào hóa đơn theo số lượng hoặc giá trị; ghi nhiều giao dịch trên một hóa đơn (\texttt{BR14}, \texttt{BR15}). \\
-7 & Quản lý thiếu thông tin điều hành & Dữ liệu nằm rải rác trên giấy, cuối ngày mới tổng hợp tay. & Không biết món nào hay hết, bàn nào ra món chậm, chậm do ai, để điều chỉnh. & Tập trung dữ liệu vào một CSDL; báo cáo tổng kết cuối ngày bằng AI (\texttt{BR22}). \\
+1 & Trùng lịch đặt bàn, xếp nhầm bàn có khách & Sổ đặt bàn và tình trạng bàn không liên thông; hai nhóm bị xếp trùng bàn giờ cao điểm. & Tự kiểm tra trùng lịch đặt và chồng lấn sử dụng bàn (\texttt{BR01}, \texttt{BR02}). \\
+2 & Mất dấu khi chuyển, ghép, tách & Sửa, kẹp, chép lại phiếu, không có định danh lượt khách; không biết món nào của nhóm nào. & Quản lý theo phiên; lưu nhóm gộp và sự kiện tách (\texttt{BR03}--\texttt{BR07}). \\
+3 & Thất lạc phiếu, ra món chậm, giao nhầm & Phục vụ tự đi tới 3 quầy, quầy báo món không đích danh; sót món, khách chờ lâu. & Tự phân món về đúng quầy; báo món sẵn sàng tới người được phân công (\texttt{BR09}--\texttt{BR11}, \texttt{BR20}). \\
+4 & Sai lệch khi đổi giá & Giá chỉ có trên bảng in; không đối soát được hóa đơn cũ. & Lưu tên, đơn vị, giá tại thời điểm gọi trên từng dòng order. \\
+5 & Khuyến mãi sai hoặc trùng & Kiểm tra bằng mắt, không lưu lần áp dụng; tặng trùng, giảm sai. & Lưu nhật ký áp dụng; chống dùng trùng và ưu đãi kép (\texttt{BR12}, \texttt{BR13}, \texttt{BR16}, \texttt{BR17}, \texttt{BR21}). \\
+6 & Khó chia hóa đơn, trả nhiều lần & Không có cách chia dòng món hay ghi từng giao dịch; cộng sai, lệch quỹ. & Phân bổ dòng order theo số lượng hoặc giá trị; nhiều giao dịch trên một hóa đơn (\texttt{BR14}, \texttt{BR15}). \\
+7 & Thiếu thông tin điều hành & Dữ liệu rải rác trên giấy; không biết món hay hết, bàn nào ra món chậm. & Tập trung dữ liệu vào cơ sở dữ liệu; báo cáo cuối ngày bằng AI chỉ đọc (\texttt{BR22}). \\
 \end{xltabular}
 
 \subsection{Giải pháp đề xuất}
 
-Để khắc phục các hạn chế trên, nhóm đề xuất xây dựng Hệ thống Quản lý Phục vụ Bàn dưới dạng Web App chuẩn PWA chạy trong mạng LAN nội bộ của nhà hàng, kết nối tập trung tới cơ sở dữ liệu MySQL 8.0 thiết kế theo mô hình ERD V4.2. Nhân viên phục vụ dùng điện thoại cầm tay chạy Mobile PWA ngay tại bàn; Quản lý, Lễ tân và Thu ngân dùng máy tính tại vị trí làm việc; mỗi quầy chế biến có một màn hình KDS hiển thị phiếu chế biến. Phân bổ thiết bị theo vai trò đã được nêu tại Bảng~\ref{tab:doi-tuong}. Quy trình mục tiêu được số hóa khép kín qua 6 bước:
+Nhóm đề xuất xây dựng Hệ thống Quản lý Phục vụ Bàn dạng Web App chuẩn PWA chạy trong mạng LAN nội bộ, dùng chung cơ sở dữ liệu MySQL 8.0 theo ERD, các thao tác nhiều bước chạy trong giao dịch \texttt{ACID}. Phục vụ dùng điện thoại tại bàn; Quản lý, Lễ tân, Thu ngân dùng PC; mỗi quầy có màn hình KDS (Bảng~\ref{tab:doi-tuong}). Quy trình mục tiêu To-Be gồm 6 bước:
 
 \begin{enumerate}
-  \item \textbf{Chuẩn bị dữ liệu nền:} Quản lý khai báo khu vực, bàn, nhân viên và tài khoản, quầy xử lý, danh mục, món, trong đó mỗi quy cách bán là một món, và các chương trình khuyến mãi đang hiệu lực.
-  \item \textbf{Đặt bàn và mở phiên:} Lễ tân lưu phiếu đặt cùng các bàn giữ, tự chặn trùng lịch (\texttt{BR02}). Khi khách đến, mở một hoặc nhiều phiên phục vụ từ phiếu đặt (\texttt{1:0..N}) hoặc cho khách vãng lai, đồng thời ghi phân bổ bàn (\texttt{BR01}) và phân công nhân viên phục vụ.
-  \item \textbf{Điều hành phiên:} Phục vụ hoặc Lễ tân chuyển bàn bằng cách đóng dòng phân bổ cũ và mở dòng mới; gộp phiên qua nhóm gộp mà vẫn giữ nguyên order gốc (\texttt{BR03}--\texttt{BR05}); tách phiên qua sự kiện tách, bảo toàn tổng số khách (\texttt{BR06}, \texttt{BR07}).
-  \item \textbf{Gọi món và chế biến:} Order của nhân viên phục vụ được lưu kèm ảnh chụp giá tại thời điểm gọi; từng dòng được tự phân về đúng quầy và tạo phiếu chế biến. Quầy cập nhật Đang chờ $\rightarrow$ Đang chế biến $\rightarrow$ Sẵn sàng; hệ thống báo ngay cho nhân viên được phân công, nhân viên xác nhận Đã phục vụ. Hủy, đổi món được xác nhận đồng bộ giữa quầy và phục vụ, mọi bước đều lưu mốc thời gian.
-  \item \textbf{Khuyến mãi và thanh toán:} Hệ thống tự xét mua tặng ở mức phiên, sinh dòng tặng 0 đồng; thu ngân lập hóa đơn gộp hoặc tách, áp dụng giảm phần trăm chỉ trên các món không tặng (\texttt{BR21}) và ghi nhận nhiều giao dịch thu, hoàn cho tới khi đủ, rồi đóng phiên và trả bàn.
-  \item \textbf{Tổng kết cuối ngày:} Quản lý chạy báo cáo AI chỉ đọc về doanh thu, món đã hết/hủy và các đơn phục vụ quá lâu kèm bàn, khu vực, quầy và nhân viên; khi không gọi được AI, hệ thống tự chuyển sang báo cáo bằng truy vấn SQL.
+  \item \textbf{Chuẩn bị dữ liệu nền:} Quản lý khai báo khu vực, bàn, nhân viên, quầy, danh mục, món và khuyến mãi.
+  \item \textbf{Đặt bàn và mở phiên:} Lễ tân lưu phiếu đặt và bàn giữ, hệ thống chặn trùng lịch (\texttt{BR02}); khi khách đến, mở một hoặc nhiều phiên từ phiếu đặt hoặc phiên vãng lai, ghi phân bổ bàn (\texttt{BR01}) và phân công phục vụ.
+  \item \textbf{Điều hành phiên:} chuyển bàn bằng cách đóng phân bổ cũ, mở phân bổ mới; gộp phiên qua nhóm gộp, giữ nguyên order gốc (\texttt{BR03}--\texttt{BR05}); tách phiên bảo toàn số khách (\texttt{BR06}, \texttt{BR07}).
+  \item \textbf{Gọi món và chế biến:} order lưu giá tại thời điểm gọi, từng dòng tự về đúng quầy; quầy cập nhật \texttt{DANG\_\allowbreak{}CHO} $\rightarrow$ \texttt{DANG\_\allowbreak{}CHE\_\allowbreak{}BIEN} $\rightarrow$ \texttt{SAN\_\allowbreak{}SANG}, hệ thống báo ngay qua WebSocket cho nhân viên được phân công, nhân viên xác nhận \texttt{DA\_\allowbreak{}PHUC\_\allowbreak{}VU}; hủy, đổi món được xác nhận đồng bộ, mọi bước có mốc thời gian.
+  \item \textbf{Khuyến mãi và thanh toán:} hệ thống tự xét mua tặng theo phiên, sinh dòng tặng 0 đồng; thu ngân lập hóa đơn gộp hoặc tách, giảm phần trăm chỉ trên món không tặng (\texttt{BR21}), ghi nhiều giao dịch thu, hoàn tới khi đủ rồi đóng phiên, trả bàn.
+  \item \textbf{Tổng kết cuối ngày:} Quản lý chạy báo cáo AI chỉ đọc về doanh thu, món hết, hủy và đơn phục vụ quá lâu; khi không gọi được AI, hệ thống chuyển sang báo cáo bằng truy vấn SQL.
 \end{enumerate}
-
-Bảng~\ref{tab:as-is-to-be} so sánh cách làm hiện tại với giải pháp đề xuất theo từng tiêu chí.
-
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} Y Y@{}}
-\caption{So sánh hiện trạng và giải pháp đề xuất}\label{tab:as-is-to-be}\\
-\toprule
-\textbf{Tiêu chí} & \textbf{Hiện trạng} & \textbf{Giải pháp đề xuất} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Tiêu chí} & \textbf{Hiện trạng (tiếp)} & \textbf{Giải pháp đề xuất (tiếp)} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-Phương tiện thao tác & Sổ tay, phiếu order nhiều liên, máy tính tiền rời. & Web App trên PC và Mobile PWA trên điện thoại, dùng chung một CSDL qua mạng LAN. \\
-Lưu trữ dữ liệu & Rải rác trên giấy, dễ thất lạc, không liên thông. & Tập trung trên MySQL 8.0; các thao tác nhiều bước chạy trong giao dịch (\texttt{ACID}). \\
-Đặt bàn và xếp bàn & Dò tay trên sổ, dễ trùng lịch. & Tự kiểm tra trùng lịch đặt (\texttt{BR02}) và chồng lấn sử dụng bàn (\texttt{BR01}). \\
-Chuyển, gộp, tách & Sửa, kẹp, chép lại phiếu; mất nguồn gốc món và số khách. & Lưu lịch sử phân bổ bàn, nhóm gộp và sự kiện tách; giữ nguyên order gốc, kiểm tra cân bằng số khách. \\
-Chuyển món xuống quầy & Nhân viên đi bộ tới từng quầy. & Tự phân từng dòng về đúng quầy \texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG}. \\
-Báo món sẵn sàng & Gọi to hoặc nhờ người đi ngang. & Thông báo thời gian thực qua WebSocket tới đúng nhân viên được phân công. \\
-Hủy, đổi món & Báo miệng, không lưu thời điểm. & Xác nhận đồng bộ trên hệ thống, lưu trạng thái \texttt{DA\_\allowbreak{}HUY} và mốc thời gian. \\
-Giá và khuyến mãi & Tra bảng giá, tự tính quà tặng và tiền giảm. & Lưu giá tại thời điểm gọi; tự xét khuyến mãi, chống dùng trùng và chống ưu đãi kép. \\
-Hóa đơn và thanh toán & Tự chia hóa đơn; ghi chú tay các khoản chuyển khoản, hoàn tiền. & Gộp, tách hóa đơn theo số lượng hoặc giá trị; ghi từng giao dịch thu, hoàn, thất bại. \\
-Thông tin quản lý & Tổng hợp tay cuối ngày, thiếu số liệu chi tiết. & Báo cáo cuối ngày bằng AI chỉ đọc, có dự phòng SQL; chỉ rõ bàn, khu vực, quầy, nhân viên liên quan. \\
-\end{xltabular}
 
 \subsection{Tổng hợp kết quả khảo sát}
 
-Theo hướng dẫn của học phần, kết quả khảo sát được tổng hợp thành 4 nhóm đầu ra; mỗi nhóm là đầu vào trực tiếp cho một phần phân tích ở các chương sau (Bảng~\ref{tab:dau-ra-khao-sat}).
+Kết quả khảo sát gồm 4 nhóm đầu ra, mỗi nhóm là đầu vào cho một phần phân tích ở các chương sau (Bảng~\ref{tab:dau-ra-khao-sat}).
 
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.4cm} Y >{\raggedright\arraybackslash}p{3.4cm}@{}}
-\caption{Bốn nhóm đầu ra của khảo sát và nơi sử dụng}\label{tab:dau-ra-khao-sat}\\
+\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.2cm} Y >{\raggedright\arraybackslash}p{4cm}@{}}
+\caption{Các nhóm đầu ra của khảo sát và nơi sử dụng}\label{tab:dau-ra-khao-sat}\\
 \toprule
-\textbf{STT} & \textbf{Nhóm đầu ra} & \textbf{Nội dung đã thu được} & \textbf{Sử dụng tại} \\
+\textbf{STT} & \textbf{Nhóm đầu ra} & \textbf{Nội dung} & \textbf{Sử dụng tại} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{STT} & \textbf{Nhóm đầu ra} & \textbf{Nội dung đã thu được (tiếp)} & \textbf{Sử dụng tại} \\
+\textbf{STT} & \textbf{Nhóm đầu ra} & \textbf{Nội dung (tiếp)} & \textbf{Sử dụng tại} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-1 & Tổ chức và vai trò & 3 khu vực phục vụ, 3 quầy chế biến; 5 vai trò nhân sự và trách nhiệm của từng vai trò (mục~\ref{sec:to-chuc}). & Tác nhân trong DFD (mục~4.2) và Use Case (Chương~5). \\
-2 & Quy trình nghiệp vụ & 6 quy trình hiện tại với tác nhân, đầu vào, các bước, đầu ra và ngoại lệ (mục~\ref{sec:quy-trinh-as-is}). & Yêu cầu chức năng (Chương~3); BFD, DFD (Chương~4); biểu đồ hoạt động (Chương~5). \\
-3 & Hồ sơ và dữ liệu & 8 loại hồ sơ, biểu mẫu và các nhóm dữ liệu cần lưu, kể cả dữ liệu đang thiếu (mục~\ref{sec:ho-so}). & Mô hình ERD (mục~4.3) và thiết kế CSDL (Chương~7). \\
-4 & Vấn đề và hướng giải quyết & 7 nhóm hạn chế, nguyên nhân và giải pháp đề xuất (mục~\ref{sec:danh-gia}). & Quy tắc nghiệp vụ, yêu cầu phi chức năng và tiêu chí nghiệm thu (Chương~3). \\
+1 & Tổ chức và vai trò & 3 khu vực, 3 quầy, 5 vai trò, mục~\ref{sec:to-chuc}. & Tác nhân DFD ở mục~4.2, Use Case ở Chương~5. \\
+2 & Quy trình nghiệp vụ & 6 quy trình hiện tại, mục~\ref{sec:quy-trinh-as-is}. & Yêu cầu chức năng ở Chương~3; BFD, DFD ở Chương~4; biểu đồ hoạt động ở Chương~5. \\
+3 & Hồ sơ và dữ liệu & 8 hồ sơ và các nhóm dữ liệu cần lưu, mục~\ref{sec:ho-so}. & ERD ở mục~4.3, thiết kế CSDL ở Chương~7. \\
+4 & Vấn đề và giải pháp & 7 nhóm hạn chế và quy trình To-Be, mục~\ref{sec:danh-gia}. & Quy tắc nghiệp vụ, yêu cầu phi chức năng, tiêu chí nghiệm thu ở Chương~3. \\
 \end{xltabular}
 
 \end{document}

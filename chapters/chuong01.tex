@@ -6,123 +6,91 @@
 
 \section{Bối cảnh và lý do chọn đề tài}\label{sec:boi-canh}
 
-Trong lĩnh vực dịch vụ ăn uống tại Việt Nam, nhà hàng bia hơi là loại hình có cường độ vận hành rất cao, đặc biệt trong hai khung giờ cao điểm buổi trưa và buổi tối. Khác với quán cà phê hay mô hình bán hàng mang đi, hoạt động phục vụ bàn tại nhà hàng bia hơi diễn ra liên tục trong suốt thời gian khách ngồi, với nhiều lượt gọi món, nhiều lần thay đổi chỗ ngồi và nhiều cách thanh toán khác nhau trên cùng một nhóm khách.
-
-Đề tài lấy Nhà hàng Bia hơi Bách Khoa làm đơn vị mô phỏng. Không gian phục vụ của nhà hàng gồm 3 khu vực là Ngoài sân, Trong nhà -- Tầng 1 và Trong nhà -- Tầng 2, không có phòng VIP; các khu vực bố trí các bàn 4 chỗ và 6 chỗ; khu chế biến được chia thành 3 quầy chuyên trách là quầy bếp (\texttt{BEP}), quầy bia (\texttt{BIA}) và quầy đồ uống (\texttt{DO\_\allowbreak{}UONG}). Qua tìm hiểu quy trình vận hành của mô hình này, nhóm nhận thấy hoạt động phục vụ bàn mang 5 đặc thù nghiệp vụ nổi bật sau:
+Nhà hàng bia hơi là loại hình dịch vụ ăn uống có cường độ vận hành rất cao, tập trung vào hai khung giờ cao điểm trưa và tối. Đề tài lấy Nhà hàng Bia hơi Bách Khoa làm đơn vị mô phỏng: nhà hàng có 3 khu vực là Ngoài sân, Trong nhà -- Tầng 1 và Trong nhà -- Tầng 2 với các bàn 4 chỗ và 6 chỗ, cùng 3 quầy chế biến là quầy bếp (\texttt{BEP}), quầy bia (\texttt{BIA}) và quầy đồ uống (\texttt{DO\_\allowbreak{}UONG}). Hoạt động phục vụ bàn tại đây có 5 đặc thù:
 
 \begin{itemize}
-  \item \textbf{Khách đông và thường đi theo nhóm lớn:} Khách hay đặt bàn trước cho cả đoàn hoặc đến theo nhóm đông, dẫn tới nhu cầu giữ đồng thời nhiều bàn trong cùng khu vực, hoặc ghép thêm bàn khi có khách đến sau.
-  \item \textbf{Cấu trúc bàn thay đổi ngay trong lúc phục vụ:} Trong một buổi, khách có thể chuyển sang bàn khác, gộp hai bàn đang ngồi riêng để thanh toán chung, hoặc tách một bàn đông thành nhiều nhóm nhỏ khi một phần khách ra về trước.
-  \item \textbf{Gọi món nhiều đợt và phân tán theo nhiều quầy:} Khách gọi bổ sung bia, đồ uống và đồ nhắm nhiều lần. Mỗi món phải được chuyển về đúng quầy chế biến, và nhân viên phục vụ cần biết ngay khi món đã sẵn sàng để mang ra đúng bàn.
-  \item \textbf{Nhiều quy cách bán và nhiều chương trình khuyến mãi:} Bia hơi được bán theo cốc 500ml, ca 3L hay bom 5L, đi kèm các chương trình mua tặng như uống 5 cốc tặng 1 cốc, hoặc giảm giá theo phần trăm khi hóa đơn đạt giá trị tối thiểu.
-  \item \textbf{Thanh toán linh hoạt:} Khi kết thúc, khách có thể thanh toán gộp cho cả nhóm bàn, thanh toán riêng từng bàn hoặc chia một món sang nhiều hóa đơn; một hóa đơn có thể được trả qua nhiều giao dịch bằng tiền mặt và chuyển khoản, kể cả hoàn tiền khi khách chuyển thừa.
+  \item \textbf{Khách đông, đi theo nhóm lớn:} thường đặt trước nhiều bàn cho cả đoàn hoặc ghép thêm bàn khi có khách đến sau.
+  \item \textbf{Bàn thay đổi ngay trong lúc phục vụ:} khách chuyển bàn, gộp hai bàn để trả chung hoặc tách một bàn đông thành nhiều nhóm.
+  \item \textbf{Gọi món nhiều đợt, phân tán theo quầy:} mỗi món phải về đúng quầy và phục vụ phải biết ngay khi món sẵn sàng.
+  \item \textbf{Nhiều quy cách bán và khuyến mãi:} bia bán theo cốc 500ml, ca 3L, bom 5L; có chương trình mua tặng như uống 5 cốc tặng 1 và giảm phần trăm theo giá trị hóa đơn.
+  \item \textbf{Thanh toán linh hoạt:} trả gộp hoặc tách hóa đơn; một hóa đơn trả qua nhiều giao dịch tiền mặt, chuyển khoản, kể cả hoàn tiền khi khách chuyển thừa.
 \end{itemize}
 
-Thực tế, nhiều nhà hàng bia hơi hiện vẫn quản lý các nghiệp vụ trên bằng sổ đặt bàn giấy, phiếu order viết tay nhiều liên và máy tính tiền đơn lẻ. Cách làm này dẫn tới hàng loạt bất cập: trùng lịch đặt bàn hoặc xếp nhầm bàn đang có khách; mất dấu lịch sử khi khách chuyển, gộp hay tách bàn; thất lạc phiếu chế biến, giao chậm hoặc giao nhầm món; sai lệch số liệu hóa đơn cũ khi thực đơn đổi tên hay đổi giá; áp dụng khuyến mãi sai hoặc trùng lặp; và Quản lý gần như không có số liệu điều hành trong ngày. Các bất cập này được khảo sát và phân tích chi tiết ở Chương~2.
-
-Xuất phát từ nhu cầu thực tiễn đó, nhóm lựa chọn đề tài ``Phân tích và thiết kế Hệ thống Quản lý Phục vụ Bàn Nhà hàng Bia hơi''. Đề tài phù hợp với mục tiêu của học phần Phân tích và thiết kế hệ thống vì bài toán có đủ các yếu tố cần thiết để vận dụng cả hai hướng tiếp cận phân tích: nhiều tác nhân với vai trò khác nhau, nhiều luồng dữ liệu đan xen giữa các bộ phận, nhiều trạng thái cần quản lý theo thời gian và một tập quy tắc nghiệp vụ đủ chặt chẽ để kiểm chứng tính đúng đắn của mô hình dữ liệu.
+Trong khi đó, nhiều nhà hàng vẫn dùng sổ đặt bàn, phiếu order viết tay nhiều liên và máy tính tiền rời, dẫn tới trùng lịch bàn, mất dấu khi chuyển, gộp, tách bàn, thất lạc phiếu, sai giá và sai khuyến mãi; các bất cập này được phân tích ở Chương~2. Vì vậy nhóm chọn đề tài ``Phân tích và thiết kế Hệ thống Quản lý Phục vụ Bàn Nhà hàng Bia hơi''. Bài toán có nhiều tác nhân, nhiều luồng dữ liệu đan xen, nhiều trạng thái thay đổi theo thời gian và một tập quy tắc nghiệp vụ chặt chẽ, nên phù hợp để vận dụng cả phương pháp phân tích có cấu trúc lẫn hướng đối tượng của học phần.
 
 \section{Mục tiêu của hệ thống}\label{sec:muc-tieu}
 
 \subsection{Mục tiêu tổng quát}
 
-Phân tích đầy đủ yêu cầu nghiệp vụ và thiết kế hoàn chỉnh một hệ thống thông tin quản lý phục vụ bàn cho Nhà hàng Bia hơi Bách Khoa, bao phủ khép kín chuỗi nghiệp vụ đặt bàn $\rightarrow$ mở phiên phục vụ $\rightarrow$ gọi món $\rightarrow$ chế biến và giao món $\rightarrow$ khuyến mãi $\rightarrow$ lập hóa đơn và thanh toán. Hệ thống được phân tích theo cả hai phương pháp: phân tích có cấu trúc với BFD, DFD, ERD và phân tích hướng đối tượng với UML, Design Patterns; hệ thống dựa trên mô hình dữ liệu ERD V4.2 gồm 23 thực thể và định hướng triển khai dưới dạng Web App chuẩn PWA chạy trong mạng LAN nội bộ, kết nối cơ sở dữ liệu MySQL 8.0.
+Phân tích yêu cầu và thiết kế hệ thống thông tin quản lý phục vụ bàn cho Nhà hàng Bia hơi Bách Khoa, bao phủ khép kín chuỗi đặt bàn $\rightarrow$ mở phiên phục vụ $\rightarrow$ gọi món $\rightarrow$ chế biến, giao món $\rightarrow$ khuyến mãi $\rightarrow$ lập hóa đơn và thanh toán; bảo đảm toàn vẹn dữ liệu lịch sử như giá tại thời điểm gọi, lịch sử phân bổ bàn, phân công nhân viên, gộp và tách phiên. Hệ thống dựa trên mô hình dữ liệu ERD gồm 23 thực thể và được định hướng triển khai thành Web App chuẩn PWA chạy trong mạng LAN nội bộ, dùng cơ sở dữ liệu MySQL 8.0.
 
-\subsection{Mục tiêu cụ thể}
-
-Để hiện thực hóa mục tiêu tổng quát, báo cáo hướng tới 5 mục tiêu cụ thể:
+\subsection{Mục tiêu cụ thể và kết quả kỳ vọng}
 
 \begin{enumerate}
-  \item \textbf{Chuẩn hóa quy trình theo 8 phân hệ nghiệp vụ:} Hệ thống hóa luồng vận hành từ quản lý khu vực và bàn, đặt bàn và phân bổ bàn, mở/gộp/tách phiên, quản lý nhân viên và phân công, quản lý thực đơn và quầy, gọi món và chế biến, khuyến mãi, cho tới lập hóa đơn và thanh toán (\texttt{FR01}--\texttt{FR08}).
-  \item \textbf{Xây dựng bộ hồ sơ phân tích nhất quán:} Lập sơ đồ phân cấp chức năng (BFD), sơ đồ luồng dữ liệu (DFD) ở mức ngữ cảnh, mức 0 và mức chi tiết, mô hình thực thể liên kết (ERD), biểu đồ và đặc tả Use Case, biểu đồ hoạt động và lớp phân tích, bảo đảm mọi sơ đồ đều truy vết được về tập quy tắc nghiệp vụ \texttt{BR01}--\texttt{BR22}.
-  \item \textbf{Thiết kế cơ sở dữ liệu chuẩn hóa trên MySQL 8.0:} Chuyển đổi chính xác 23 thực thể và 30 khóa ngoại của ERD V4.2 sang lược đồ quan hệ đạt dạng chuẩn 3NF, kết hợp các ràng buộc toàn vẹn như \texttt{CHECK}, \texttt{UNIQUE}, trigger, thủ tục lưu trữ và các chỉ mục phục vụ các truy vấn thường dùng.
-  \item \textbf{Thiết kế kiến trúc phần mềm và áp dụng mẫu thiết kế:} Xây dựng kiến trúc phân tầng cho ứng dụng Web App viết bằng Python, dùng FastAPI REST kết hợp WebSocket; thiết kế biểu đồ tuần tự, biểu đồ lớp thiết kế, các phân hệ và giao diện giao tiếp; áp dụng các mẫu thiết kế phù hợp với bài toán như State cho vòng đời phiếu chế biến, Strategy cho các loại khuyến mãi, Observer cho thông báo món sẵn sàng, cùng Repository/Unit of Work, Factory và Singleton.
-  \item \textbf{Thiết kế giao diện Web App PWA theo vai trò và mô-đun AI tổng kết cuối ngày:} Xây dựng sơ đồ điều hướng và nguyên mẫu các màn hình thao tác nhanh cho từng vai trò trong giờ cao điểm, vừa chạy như cửa sổ Desktop App tại quầy PC, vừa chạy trên điện thoại cầm tay của phục vụ qua Wi-Fi LAN; tích hợp trợ lý AI chỉ đọc dữ liệu (\texttt{READ-ONLY}) để tổng kết doanh thu, món đã hết và các đơn phục vụ quá lâu vào cuối ngày, có phương án dự phòng bằng truy vấn SQL thuần khi không gọi được AI.
+  \item \textbf{Chuẩn hóa quy trình theo 8 phân hệ nghiệp vụ} \texttt{FR01}--\texttt{FR08}, từ khu vực, bàn, đặt bàn tới hóa đơn và thanh toán.
+  \item \textbf{Xây dựng bộ hồ sơ phân tích nhất quán:} BFD, DFD các mức, ERD, Use Case, biểu đồ hoạt động và lớp phân tích, truy vết được về các quy tắc nghiệp vụ \texttt{BR01}--\texttt{BR22}.
+  \item \textbf{Thiết kế cơ sở dữ liệu MySQL 8.0 đạt 3NF} từ 23 thực thể và 30 khóa ngoại, kèm ràng buộc \texttt{CHECK}, \texttt{UNIQUE}, trigger, thủ tục lưu trữ và chỉ mục.
+  \item \textbf{Thiết kế kiến trúc phân tầng} cho Web App Python dùng FastAPI REST và WebSocket, kèm biểu đồ tuần tự, biểu đồ lớp và các mẫu thiết kế Observer, Adapter, State, Strategy, Factory.
+  \item \textbf{Thiết kế giao diện theo vai trò} chạy trên PC và điện thoại của phục vụ, cùng mô-đun AI chỉ đọc tổng kết cuối ngày, có dự phòng bằng truy vấn SQL khi không gọi được AI.
 \end{enumerate}
 
-\subsection{Kết quả kỳ vọng}
-
-Khi hoàn thành, báo cáo cần bàn giao được các sản phẩm và đạt các kết quả sau:
-
-\begin{itemize}
-  \item \textbf{Về hồ sơ phân tích -- thiết kế:} Một bộ tài liệu thống nhất từ khảo sát, yêu cầu, phân tích có cấu trúc, phân tích hướng đối tượng tới thiết kế hệ thống, cơ sở dữ liệu và giao diện; mỗi yêu cầu chức năng đều có chức năng lá trong BFD, tiến trình trong DFD và Use Case tương ứng.
-  \item \textbf{Về dữ liệu:} Lược đồ cơ sở dữ liệu 23 bảng kèm script MySQL 8.0 chạy được, lưu đủ lịch sử nghiệp vụ gồm phân bổ bàn, gộp/tách phiên, giá tại thời điểm gọi món, mốc thời gian chế biến, giao dịch thu/hoàn, đồng thời tự chặn các vi phạm quy tắc quan trọng như trùng lịch bàn (\texttt{BR01}, \texttt{BR02}) hay phân bổ hóa đơn vượt nghĩa vụ (\texttt{BR14}).
-  \item \textbf{Về vận hành:} Một bàn không bao giờ bị xếp cho hai nhóm khách cùng lúc; món được chuyển đúng quầy ngay khi order được xác nhận; nhân viên phục vụ nhận thông báo trong vòng vài giây khi món sẵn sàng; thu ngân lập được hóa đơn gộp hoặc tách và ghi nhận nhiều giao dịch trên cùng một hóa đơn mà không cần tính tay.
-  \item \textbf{Về quản trị:} Quản lý có báo cáo tổng kết cuối ngày bằng tiếng Việt về doanh thu, món đã hết/hủy và các đơn phục vụ quá lâu, chỉ rõ bàn, khu vực, quầy và nhân viên liên quan để điều chỉnh cho ngày hôm sau.
-\end{itemize}
+Kết quả kỳ vọng là một bộ hồ sơ phân tích -- thiết kế thống nhất, trong đó mỗi yêu cầu chức năng đều có chức năng lá trong BFD, tiến trình trong DFD và Use Case tương ứng; lược đồ 23 bảng tự chặn được các vi phạm quan trọng như trùng lịch bàn (\texttt{BR01}, \texttt{BR02}). Về vận hành, món được chuyển đúng quầy ngay khi xác nhận, phục vụ nhận thông báo món sẵn sàng trong vài giây, thu ngân lập hóa đơn gộp, tách mà không cần tính tay, còn Quản lý có báo cáo cuối ngày về doanh thu, món hết và đơn phục vụ quá lâu.
 
 \section{Phạm vi và đối tượng sử dụng}\label{sec:pham-vi}
 
 \subsection{Đối tượng sử dụng}
 
-Hệ thống phục vụ trực tiếp 5 nhóm người dùng nội bộ của nhà hàng, tương ứng với 5 giá trị của thuộc tính \texttt{VaiTro} trong thực thể \texttt{NHAN\_\allowbreak{}VIEN}. Mỗi nhân viên đăng nhập bằng tài khoản do Quản lý cấp và được điều hướng vào đúng không gian làm việc theo vai trò (Bảng~\ref{tab:doi-tuong}). Khách hàng không trực tiếp thao tác trên hệ thống; mọi yêu cầu của khách như đặt bàn, gọi món hay thanh toán đều do nhân viên tiếp nhận và ghi nhận.
+Hệ thống phục vụ 5 nhóm người dùng nội bộ, tương ứng 5 giá trị thuộc tính \texttt{VaiTro} của \texttt{NHAN\_\allowbreak{}VIEN} (Bảng~\ref{tab:doi-tuong}). Mỗi nhân viên đăng nhập bằng tài khoản do Quản lý cấp và được đưa vào không gian làm việc theo vai trò. Khách hàng không trực tiếp thao tác; mọi yêu cầu của khách đều do nhân viên ghi nhận.
 
 \begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3cm} Y@{}}
-\caption{Năm nhóm người dùng của hệ thống và thiết bị sử dụng}\label{tab:doi-tuong}\\
+\caption{Các nhóm người dùng của hệ thống và thiết bị sử dụng}\label{tab:doi-tuong}\\
 \toprule
-\textbf{STT} & \textbf{Vai trò (\texttt{VaiTro})} & \textbf{Thiết bị sử dụng} & \textbf{Nhiệm vụ chính trên hệ thống} \\
+\textbf{STT} & \textbf{Vai trò (\texttt{VaiTro})} & \textbf{Thiết bị} & \textbf{Nhiệm vụ chính trên hệ thống} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{STT} & \textbf{Vai trò (\texttt{VaiTro})} & \textbf{Thiết bị sử dụng} & \textbf{Nhiệm vụ chính trên hệ thống (tiếp)} \\
+\textbf{STT} & \textbf{Vai trò (\texttt{VaiTro})} & \textbf{Thiết bị} & \textbf{Nhiệm vụ chính trên hệ thống (tiếp)} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-1 & Quản lý (\texttt{QUAN\_\allowbreak{}LY}) & Web App trên PC tại phòng quản lý & Cấu hình khu vực, bàn, thực đơn, quầy xử lý và chương trình khuyến mãi; cấp, khóa và đặt lại mật khẩu tài khoản nhân viên; giám sát vận hành và chạy báo cáo tổng kết cuối ngày bằng AI. \\
-2 & Lễ tân (\texttt{LE\_\allowbreak{}TAN}) & Web App trên PC tại quầy lễ tân & Tiếp nhận, xác nhận, hủy phiếu đặt bàn hoặc đánh dấu khách không đến; xếp bàn, mở phiên phục vụ khi khách đến và phân công nhân viên phục vụ. \\
-3 & Nhân viên phục vụ (\texttt{PHUC\_\allowbreak{}VU}) & Mobile PWA trên điện thoại cầm tay qua Wi-Fi LAN, hoặc Web App trên PC & Mở phiên cho khách vãng lai, chuyển bàn, gộp và tách phiên; lập đơn gọi món; nhận thông báo món sẵn sàng, xác nhận đã phục vụ và phối hợp hủy/đổi món. \\
-4 & Nhân viên quầy chế biến (\texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN}) & Màn hình KDS trên PC đặt tại 3 quầy \texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG} & Nhận các món được phân về quầy mình, cập nhật tiến độ chế biến (\texttt{DANG\_\allowbreak{}CHE\_\allowbreak{}BIEN}, \texttt{SAN\_\allowbreak{}SANG}), báo tạm hết món và xác nhận hủy/đổi món. \\
-5 & Thu ngân (\texttt{THU\_\allowbreak{}NGAN}) & Web App trên PC tại quầy thu ngân & Lập hóa đơn gộp hoặc tách, áp dụng khuyến mãi giảm phần trăm, ghi nhận các giao dịch thu và hoàn tiền bằng tiền mặt, chuyển khoản. \\
+1 & Quản lý (\texttt{QUAN\_\allowbreak{}LY}) & PC phòng quản lý & Cấu hình khu vực, bàn, thực đơn, quầy, khuyến mãi; cấp, khóa và đặt lại mật khẩu tài khoản; giám sát và chạy báo cáo AI cuối ngày. \\
+2 & Lễ tân (\texttt{LE\_\allowbreak{}TAN}) & PC quầy lễ tân & Tiếp nhận, xác nhận, hủy đặt bàn; xếp bàn, mở phiên và phân công phục vụ. \\
+3 & Nhân viên phục vụ (\texttt{PHUC\_\allowbreak{}VU}) & Điện thoại chạy Mobile PWA qua Wi-Fi LAN hoặc PC & Mở phiên vãng lai, chuyển, gộp, tách phiên; gọi món; nhận thông báo món sẵn sàng, xác nhận đã phục vụ và phối hợp hủy, đổi món. \\
+4 & Quầy chế biến (\texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN}) & Màn hình KDS tại 3 quầy & Nhận món của quầy, cập nhật tiến độ chế biến, báo tạm hết, xác nhận hủy, đổi món. \\
+5 & Thu ngân (\texttt{THU\_\allowbreak{}NGAN}) & PC quầy thu ngân & Lập hóa đơn gộp, tách; áp giảm phần trăm; ghi nhận thu, hoàn tiền. \\
 \end{xltabular}
 
 \subsection{Phạm vi nghiệp vụ}
 
-Hệ thống bao phủ trọn vẹn 8 phân hệ nghiệp vụ, gắn với 23 thực thể của mô hình ERD V4.2 (Bảng~\ref{tab:pham-vi}). Mỗi phân hệ tương ứng với một nhóm yêu cầu chức năng \texttt{FR01}--\texttt{FR08} được đặc tả ở Chương~3.
+Hệ thống bao phủ 8 phân hệ nghiệp vụ gắn với 23 thực thể của ERD (Bảng~\ref{tab:pham-vi}); yêu cầu chi tiết của từng phân hệ được đặc tả ở Chương~3, danh sách thực thể ở mục~4.3.
 
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.3cm} Y@{}}
-\caption{Phạm vi 8 phân hệ nghiệp vụ và các thực thể dữ liệu liên quan}\label{tab:pham-vi}\\
+\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.6cm} Y@{}}
+\caption{Phạm vi 8 phân hệ nghiệp vụ}\label{tab:pham-vi}\\
 \toprule
-\textbf{Mã} & \textbf{Phân hệ} & \textbf{Thực thể liên quan} & \textbf{Phạm vi xử lý} \\
+\textbf{Mã} & \textbf{Phân hệ} & \textbf{Phạm vi xử lý} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Mã} & \textbf{Phân hệ} & \textbf{Thực thể liên quan} & \textbf{Phạm vi xử lý (tiếp)} \\
+\textbf{Mã} & \textbf{Phân hệ} & \textbf{Phạm vi xử lý (tiếp)} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\texttt{FR01} & Khu vực và bàn & \texttt{KHU\_\allowbreak{}VUC}, \texttt{BAN} & Quản lý khu vực, bàn, sức chứa và 4 trạng thái bàn (\texttt{TRONG}, \texttt{DA\_\allowbreak{}DAT}, \texttt{DANG\_\allowbreak{}PHUC\_\allowbreak{}VU}, \texttt{BAO\_\allowbreak{}TRI}). \\
-\texttt{FR02} & Đặt bàn và phân bổ bàn & \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN}, \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} & Đặt trước một hoặc nhiều bàn theo khung giờ, chống trùng lịch đặt (\texttt{BR02}); lưu lịch sử bàn được gán cho phiên và chống chồng lấn thời gian sử dụng bàn (\texttt{BR01}). \\
-\texttt{FR03} & Phiên, gộp và tách phiên & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU}, \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP}, \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} & Mở phiên từ phiếu đặt (\texttt{1:0..N}) hoặc cho khách vãng lai; chuyển bàn; gộp nhiều phiên mà không trộn order gốc; tách một phiên thành nhiều phiên mới và bảo toàn tổng số khách (\texttt{BR03}--\texttt{BR07}). \\
-\texttt{FR04} & Nhân viên và phân công & \texttt{NHAN\_\allowbreak{}VIEN}, \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} & Quản lý hồ sơ và tài khoản nhân viên theo 5 vai trò; lưu lịch sử phân công phục vụ chính hoặc hỗ trợ theo từng phiên. \\
-\texttt{FR05} & Thực đơn và quầy xử lý & \texttt{DANH\_\allowbreak{}MUC\_\allowbreak{}MON}, \texttt{MON}, \texttt{QUAY\_\allowbreak{}XU\_\allowbreak{}LY} & Quản lý danh mục, món theo từng quy cách bán, giá niêm yết, quầy xử lý mặc định và trạng thái tạm hết món. \\
-\texttt{FR06} & Gọi món và chế biến & \texttt{DON\_\allowbreak{}GOI\_\allowbreak{}MON}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER}, \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} & Gọi món nhiều đợt, lưu ảnh chụp tên, đơn vị và giá tại thời điểm gọi; phân từng dòng về đúng quầy, theo dõi tiến độ chế biến và thông báo khi món sẵn sàng (\texttt{BR08}--\texttt{BR11}). \\
-\texttt{FR07} & Khuyến mãi & \texttt{KHUYEN\_\allowbreak{}MAI}, \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} & Hai hình thức: \texttt{MUA\_\allowbreak{}TANG} sinh dòng tặng 0 đồng, \texttt{GIAM\_\allowbreak{}PHAN\_\allowbreak{}TRAM} giảm trên hóa đơn đạt ngưỡng; lưu vết từng lần áp dụng để chống dùng trùng và chống ưu đãi kép. \\
-\texttt{FR08} & Hóa đơn, thanh toán và báo cáo & \texttt{HOA\_\allowbreak{}DON}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON}, \texttt{GIAO\_\allowbreak{}DICH\_\allowbreak{}THANH\_\allowbreak{}TOAN} & Lập hóa đơn gộp hoặc tách theo số lượng, giá trị (\texttt{BR14}); ghi nhận nhiều giao dịch thu, hoàn trên một hóa đơn (\texttt{BR15}); giám sát vận hành và báo cáo AI cuối ngày. \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Tổng cộng: 8 phân hệ}} & \multicolumn{2}{l}{\textbf{23 thực thể của ERD V4.2}} \\
+\texttt{FR01} & Khu vực và bàn & Khu vực, bàn, sức chứa và 4 trạng thái bàn. \\
+\texttt{FR02} & Đặt bàn và phân bổ bàn & Đặt trước nhiều bàn theo khung giờ, chống trùng lịch (\texttt{BR02}); lịch sử gán bàn cho phiên, chống chồng lấn (\texttt{BR01}). \\
+\texttt{FR03} & Phiên, gộp và tách phiên & Mở phiên từ phiếu đặt hoặc cho khách vãng lai; chuyển bàn; gộp phiên không trộn order; tách phiên bảo toàn số khách (\texttt{BR03}--\texttt{BR07}). \\
+\texttt{FR04} & Nhân viên và phân công & Hồ sơ, tài khoản theo 5 vai trò; lịch sử phân công phục vụ theo phiên. \\
+\texttt{FR05} & Thực đơn và quầy xử lý & Danh mục, món theo quy cách bán, giá, quầy mặc định, trạng thái tạm hết. \\
+\texttt{FR06} & Gọi món và chế biến & Gọi món nhiều đợt, lưu giá tại thời điểm gọi, phân món về đúng quầy, theo dõi tiến độ và báo món sẵn sàng (\texttt{BR08}--\texttt{BR11}). \\
+\texttt{FR07} & Khuyến mãi & \texttt{MUA\_\allowbreak{}TANG} và \texttt{GIAM\_\allowbreak{}PHAN\_\allowbreak{}TRAM}, lưu vết từng lần áp dụng, chống dùng trùng và ưu đãi kép. \\
+\texttt{FR08} & Hóa đơn, thanh toán và báo cáo & Hóa đơn gộp, tách (\texttt{BR14}); nhiều giao dịch thu, hoàn (\texttt{BR15}); giám sát và báo cáo AI cuối ngày. \\
 \end{xltabular}
 
-Bên cạnh phạm vi chức năng, đề tài tuân thủ 4 quyết định thiết kế nền tảng của mô hình ERD V4.2, được dùng xuyên suốt các chương sau:
-
-\begin{itemize}
-  \item \textbf{Một phiếu đặt bàn mở được nhiều phiên (\texttt{1:0..N}):} Đoàn khách đặt nhiều bàn có thể được mở thành một hoặc nhiều phiên phục vụ; khách vãng lai mở phiên trực tiếp mà không cần phiếu đặt, khi đó \texttt{MaDatBan} để trống.
-  \item \textbf{Gộp phiên không trộn dữ liệu order gốc:} Việc gộp được ghi nhận qua \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN} và \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP}; mọi đơn gọi món vẫn thuộc phiên đã phát sinh ra nó (\texttt{BR03}).
-  \item \textbf{Tách phiên lưu vết sự kiện cha -- con:} \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN} và \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} cho biết phiên mới được tách ra từ phiên nào, với bao nhiêu khách (\texttt{BR06}, \texttt{BR07}).
-  \item \textbf{Không dùng thực thể quy cách bán và đợt thanh toán riêng:} Mỗi quy cách bán như cốc 500ml, ca 3L hay bom 5L là một món \texttt{MON} độc lập; thanh toán nhiều lần được lưu thẳng bằng nhiều bản ghi \texttt{GIAO\_\allowbreak{}DICH\_\allowbreak{}THANH\_\allowbreak{}TOAN} của cùng một hóa đơn.
-\end{itemize}
+Mô hình ERD dựa trên 4 quyết định thiết kế dùng xuyên suốt các chương sau: (1) một phiếu đặt bàn mở được không, một hoặc nhiều phiên (\texttt{1:0..N}), phiên vãng lai để trống \texttt{MaDatBan}; (2) gộp phiên chỉ ghi nhận qua nhóm gộp, đơn gọi món vẫn thuộc phiên gốc (\texttt{BR03}); (3) tách phiên lưu vết sự kiện cha -- con kèm số khách (\texttt{BR06}, \texttt{BR07}); (4) không dùng thực thể quy cách bán hay đợt thanh toán riêng: mỗi quy cách là một \texttt{MON}, mỗi lần trả là một bản ghi \texttt{GIAO\_\allowbreak{}DICH\_\allowbreak{}THANH\_\allowbreak{}TOAN}.
 
 \subsection{Giới hạn phạm vi}
 
-Để tập trung vào nghiệp vụ phục vụ bàn và giữ nhất quán với mô hình dữ liệu 23 thực thể, phiên bản hiện tại của hệ thống không bao gồm các nội dung sau:
-
-\begin{itemize}
-  \item Quản lý kho nguyên vật liệu, định lượng công thức chế biến và nhập, xuất, tồn kho bia hơi.
-  \item Kế toán thuế và phát hành hóa đơn điện tử kết nối cơ quan thuế.
-  \item Chấm công, tính lương và thưởng doanh số cho nhân viên.
-  \item Kênh tự phục vụ dành cho khách hàng như đặt bàn trực tuyến, tự gọi món qua mã QR, và kết nối trực tiếp với cổng thanh toán; giao dịch chuyển khoản do thu ngân xác nhận và ghi mã tham chiếu.
-  \item Theo dõi giao món theo từng phần trên cùng một dòng order: mỗi dòng \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} chỉ ứng với tối đa một \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\texttt{BR09}). Hạn chế này được nêu lại ở Chương~10 như một hướng phát triển.
-\end{itemize}
+Phiên bản hiện tại không bao gồm: quản lý kho, định lượng nguyên liệu; kế toán thuế và hóa đơn điện tử; chấm công, tính lương; kênh tự phục vụ cho khách như đặt bàn trực tuyến, gọi món qua QR và kết nối cổng thanh toán, giao dịch chuyển khoản do thu ngân xác nhận bằng mã tham chiếu; giao món theo từng phần trên một dòng order, vì mỗi dòng chỉ có tối đa một phiếu chế biến (\texttt{BR09}).
 
 \end{document}
