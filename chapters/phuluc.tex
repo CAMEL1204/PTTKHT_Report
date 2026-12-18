@@ -185,6 +185,43 @@ Các yêu cầu phi chức năng có thể liên quan đến nhiều phân hệ.
 \medskip
 \noindent\textbf{Giới hạn của ma trận.} Một mã nghiệm thu cho biết nơi mô tả tình huống và kết quả mong đợi. Kết luận đạt hay chưa đạt còn phụ thuộc vào bằng chứng thực hiện. Chương~10 tổng hợp những giới hạn của dữ liệu đánh giá hiện có.
 
+\PLstart{D}{Kho mã nguồn và hướng dẫn chạy thử nghiệm}
+
+Toàn bộ mã nguồn ứng dụng Web App PWA (FastAPI + WebSocket + HTML/CSS/JS), kịch bản khởi tạo cơ sở dữ liệu MySQL 8.0 / SQLite, tài liệu phân tích -- thiết kế và bộ kiểm thử tự động của hệ thống \textbf{Quản lý Phục vụ Bàn Nhà hàng Bia hơi Bách Khoa} được lưu trữ công khai tại kho GitHub:
+
+\begin{itemize}[leftmargin=1.2cm,topsep=4pt,itemsep=2pt]
+  \item \textbf{Địa chỉ kho mã nguồn:} \url{https://github.com/tiendung-hust/PTTKHT-HUST.git}
+  \item \textbf{Nhánh chính:} \texttt{main}
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{.24\linewidth}|Y|}
+\hline
+\textbf{Thư mục / Tệp} & \textbf{Nội dung chính trong kho mã nguồn} \\ \hline
+\texttt{backend/} & Máy chủ FastAPI (\texttt{app.py}), kênh thời gian thực WebSocket \texttt{/ws} (\texttt{events.py}), 13 router API (\texttt{api/}) và 15 mô-đun nghiệp vụ (\texttt{services/}). \\ \hline
+\texttt{database/} & Bộ điều hợp kết nối \texttt{DBConnection} (\texttt{connection.py}), kịch bản SQL MySQL~8.0 (23 bảng nghiệp vụ, bảng \texttt{POS\_REQUEST\_RECEIPT}, 9 trigger, 2 thủ tục, 3 view AI) và bản SQLite chạy thử cục bộ. \\ \hline
+\texttt{frontend/} & Giao diện Web App PWA (\texttt{static/index.html}, \texttt{manifest.json}, \texttt{sw.js}, \texttt{core/}, \texttt{screens/}, \texttt{styles/}) hỗ trợ PC và điện thoại cầm tay qua Wi-Fi LAN. \\ \hline
+\texttt{docs/} & Hồ sơ phân tích và thiết kế chi tiết các chương (phiên bản V4.2). \\ \hline
+\texttt{scripts/}, \texttt{tests/} & Tệp khởi chạy nhanh \texttt{scripts/run\_app.bat}, tiện ích sao lưu dữ liệu và bộ kiểm thử tự động end-to-end \texttt{tests/test\_demo.py} (kiểm chứng đủ 23 bảng, \texttt{BR01--BR22}, \texttt{UI-00--UI-10}). \\ \hline
+\end{tabularx}
+\caption{Cấu trúc kho mã nguồn trên GitHub}\label{tab:pl-repo}
+\end{table}
+
+\noindent\textbf{Hướng dẫn tải và chạy thử nghiệm cục bộ:}
+\begin{lstlisting}[style=reportcode]
+git clone https://github.com/tiendung-hust/PTTKHT-HUST.git
+cd PTTKHT-HUST
+pip install -r requirements.txt
+
+# Khoi chay Web App POS (Windows) hoac bang uvicorn
+scripts\run_app.bat
+# Hoac: python -m uvicorn backend.app:app --host 0.0.0.0 --port 8000
+
+# Chay bo kiem thu tu dong end-to-end
+python -u tests/test_demo.py
+\end{lstlisting}
+
 \clearpage
 \endgroup
 \end{document}

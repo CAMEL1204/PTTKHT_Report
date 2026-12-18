@@ -46,8 +46,8 @@
   \noindent\rotatebox{\outwardAngle}{\begin{minipage}[c][.98\linewidth][c]{.98\textheight}
     \centering
     \sbox{\diagramBox}{\input{\subfix{../figures/tikz/#1.tex}}}%
-    \ifdim\dimexpr\ht\diagramBox+\dp\diagramBox\relax>.62\wd\diagramBox
-      \resizebox*{!}{.60\linewidth}{\usebox{\diagramBox}}%
+    \ifdim\dimexpr\ht\diagramBox+\dp\diagramBox\relax>.66\wd\diagramBox
+      \resizebox*{!}{.66\linewidth}{\usebox{\diagramBox}}%
     \else
       \resizebox{.98\linewidth}{!}{\usebox{\diagramBox}}%
     \fi
@@ -90,11 +90,11 @@ Hệ thống được tổ chức theo kiến trúc phân tầng gồm năm tầ
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.28\linewidth}|Y|>{\raggedright\arraybackslash}p{0.29\linewidth}|}
 \hline
 \textbf{Thư viện / Tệp} & \textbf{Vai trò} & \textbf{Thành phần tiêu biểu} \\ \hline
-\texttt{web\_demo/static/} & SPA và PWA của ứng dụng web tầng giao diện; gồm 11 màn hình UI-00--UI-10, trạng thái CSS và chế độ 480 px. & \texttt{index.html}, \texttt{styles.css}, \texttt{app.js}, \texttt{views\_ops.js}, \texttt{views\_admin.js}, \texttt{manifest.json}, \texttt{icon.svg} \\ \hline
-\texttt{web\_demo/app.py} & API HTTP REST, xác thực bằng Bearer Token (RBAC \texttt{QUAN\_LY}) và WebSocket tại \texttt{/ws}. & FastAPI, \texttt{\_require\_auth}, \texttt{\_require\_manager}, \texttt{websocket\_endpoint}, \texttt{find\_free\_port} \\ \hline
-\texttt{web\_demo/services.py} & Tầng nghiệp vụ BR01--BR22, Design Patterns, \texttt{RealtimeEventBus} và \texttt{AIAnalyticsFacade}. & \texttt{authenticate\_staff}, \texttt{create\_staff}, \texttt{reset\_staff\_password}, \texttt{generate\_eod\_ai\_report} \\ \hline
-\texttt{web\_demo/database.py} & Tầng truy cập dữ liệu, mã hóa PBKDF2-HMAC-SHA256, DDL 23 bảng, 3 AI Views và dữ liệu mẫu. & \texttt{DBConnection}, \texttt{hash\_password}, \texttt{verify\_password}, \texttt{init\_db}, \texttt{seed\_demo\_data} \\ \hline
-\path{sql/nha_hang_bia_hoi_mysql8.sql} & Script cơ sở dữ liệu MySQL 8.0 cho triển khai sản xuất (23 bảng, 30 FK, trigger và thủ tục lưu trữ). & \texttt{CREATE TABLE}, \texttt{trg\_*}, \texttt{sp\_tach\_phien}, \texttt{v\_ai\_*} \\ \hline
+\texttt{frontend/static/} & SPA và PWA tầng giao diện; gồm 11 màn hình \texttt{UI-00}--\texttt{UI-10}, CSS theo nhóm và chế độ di động 480\,px. & \texttt{app.js}, \texttt{core/api.js}, \texttt{core/realtime.js}, \texttt{screens/*.js}, \texttt{manifest.json}, \texttt{sw.js} \\ \hline
+\texttt{backend/app.py}, \texttt{backend/api/} & Router REST API theo chức năng, xác thực Bearer Token (RBAC \texttt{QUAN\_LY}) và WebSocket tại \texttt{/ws}. & FastAPI, \texttt{dependencies.py}, \texttt{api/orders.py}, \texttt{api/kds.py}, \texttt{api/billing.py}, \texttt{events.py} \\ \hline
+\texttt{backend/services/} & Tầng nghiệp vụ thực thi \texttt{BR01}--\texttt{BR22}, điều phối giao dịch và báo cáo AI cuối ngày. & \texttt{reservations.py}, \texttt{sessions.py}, \texttt{orders.py}, \texttt{kds.py}, \texttt{billing.py}, \texttt{reporting.py} \\ \hline
+\texttt{database/} & Tầng truy cập dữ liệu (\texttt{DBConnection}), mã hóa PBKDF2-HMAC-SHA256, DDL SQLite/MySQL và dữ liệu mẫu. & \texttt{connection.py}, \texttt{db.py}, \texttt{passwords.py}, \texttt{seed.py}, \texttt{sqlite/*.sql} \\ \hline
+\texttt{database/mysql/}, \texttt{scripts/} & Bộ script MySQL 8.0 tách theo mô-đun (23 bảng, 30 FK, trigger, thủ tục, 3 View AI) và launcher Windows. & \texttt{01\_schema.sql}--\texttt{06\_demo\_data.sql}, \texttt{run\_app.bat}, \texttt{build\_mysql\_schema.py} \\ \hline
 \end{tabularx}
 \caption{Cấu trúc mã nguồn và vai trò các thành phần}\label{tab:source-structure}
 \end{table}
@@ -185,7 +185,10 @@ Các phân hệ nghiệp vụ được thiết kế theo hướng phụ thuộc 
 \end{table}
 
 \clearpage
-\setlist[itemize]{topsep=4pt,itemsep=1pt,parsep=0pt}
+\begingroup
+\setstretch{1.05}
+\setlength{\parskip}{2pt}
+\setlist[itemize]{topsep=2pt,itemsep=0pt,parsep=0pt}
 \section{Class Diagram}
 Mục này trình bày nguyên tắc thiết kế lớp, cấu trúc gói domain, các gói nghiệp vụ và dữ liệu, cùng với các lớp giao diện của Web App.
 
@@ -221,7 +224,7 @@ Cụm 1 gồm 12 lớp thuộc các nhóm không gian, đặt bàn, phiên phụ
 \end{itemize}
 Các lớp thực thể cung cấp các thao tác kiểm tra nghiệp vụ tương ứng: xác định bàn có thể phục vụ, kiểm tra khung giờ đặt, xác định phân bổ bàn còn hiệu lực, nhận biết phiên đang mở và kiểm tra nhân viên đang làm việc.
 
-\clearpage\subsubsection{Cụm 2: Thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi}
+\subsubsection{Cụm 2: Thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi}
 Cụm 2 gồm 11 lớp thuộc các nhóm thực đơn, gọi món, chế biến, hóa đơn và khuyến mãi. Mỗi dòng \ident{CHI_TIET_ORDER} lưu ảnh chụp tên món, đơn vị tính và đơn giá tại thời điểm gọi, đồng thời có tối đa một \ident{PHIEU_CHE_BIEN}.
 
 Phiếu chế biến lưu năm mốc thời gian xử lý; từ đó hệ thống tính tổng thời gian phục vụ và xác định các đơn vượt ngưỡng SLA.
@@ -230,6 +233,8 @@ Phiếu chế biến lưu năm mốc thời gian xử lý; từ đó hệ thốn
 
 \ident{KHUYEN_MAI} xác định thời gian hiệu lực của chương trình và liên kết với \ident{AP_DUNG_KHUYEN_MAI} để lưu vết từng lần áp dụng.
 
+\noindent\textit{Quy ước trình bày trên Hình~\ref{fig:class-domain-1} và Hình~\ref{fig:class-domain-2}:} Để giữ bố cục hai cụm rõ ràng, ba khóa ngoại liên cụm (\ident{DON_GOI_MON.MaPhien}, \ident{PHIEU_CHE_BIEN.MaPhanCong}, \ident{AP_DUNG_KHUYEN_MAI.MaPhien}) được thể hiện qua thuộc tính khóa ngoại thay vì kéo đường nối xuyên trang; hai khóa ngoại \ident{MaMonMua} và \ident{MaMonTang} của \ident{KHUYEN_MAI} được gom chung thành một đường kết hợp tới \ident{MON}; tám thuộc tính mô tả tùy chọn (\ident{GhiChu}, \ident{MoTa}) được lược vẽ gọn trên Hình~\ref{fig:class-domain-2} và đặc tả đầy đủ trong Chương~7.
+
 \subsection{Các gói services, repositories, ai và db}
 Tầng nghiệp vụ gồm bốn dịch vụ: \texttt{TableAllocation\allowbreak Service}, \texttt{SessionLifecycle\allowbreak Service}, \texttt{OrderKitchen\allowbreak Service} và \texttt{BillingPayment\allowbreak Service}. Mỗi dịch vụ nhận \ident{IUnitOfWork} qua hàm khởi tạo. Dịch vụ gọi món phát thông báo qua \ident{notifier}; dịch vụ thanh toán dùng \ident{promo_engine} để tính khuyến mãi.
 
@@ -237,8 +242,11 @@ Lớp quản lý giao dịch hiện thực \ident{IUnitOfWork}, lấy kết nố
 
 Trong gói phân tích AI, \texttt{AIAnalytics\allowbreak Facade} kết hợp repository chỉ đọc, máy khách AI và bộ phân tích SQL dự phòng. Thành phần này cung cấp báo cáo doanh thu, món đã hết và đơn phục vụ quá lâu; repository chỉ thực hiện truy vấn đọc.
 
+\noindent\textit{Ánh xạ từ thiết kế hướng đối tượng sang mã nguồn Python (FastAPI):} Khi hiện thực hóa trong bản Web App PWA, các lớp dịch vụ logic trên Hình~\ref{fig:class-services} được tổ chức gọn thành các module hàm thuần Python theo từng miền nghiệp vụ để giảm mã khung (\textit{boilerplate}): \texttt{TableAllocation\allowbreak{}Service} $\rightarrow$ \texttt{backend/services/tables.py}, \texttt{reservations.py}; \texttt{SessionLifecycle\allowbreak{}Service} $\rightarrow$ \texttt{sessions.py}, \texttt{staff.py}; \texttt{OrderKitchen\allowbreak{}Service} $\rightarrow$ \texttt{orders.py}, \texttt{kds.py}, \texttt{menu.py}; \texttt{BillingPayment\allowbreak{}Service} $\rightarrow$ \texttt{billing.py}, \texttt{promotions.py}; \texttt{AIAnalytics\allowbreak{}Facade} $\rightarrow$ \texttt{reporting.py}. Hai thành phần hạ tầng có trạng thái dùng chung được cài đặt trực tiếp thành lớp: \texttt{DBConnection} (\texttt{database/connection.py}, đảm nhiệm vai trò \ident{IUnitOfWork} và bộ điều hợp MySQL/SQLite) và \texttt{RealtimeEventBus} (\texttt{backend/events.py}, đảm nhiệm cơ chế Observer qua WebSocket \texttt{/ws}).
+
 \subsection{Tầng giao diện Web App}
 Tầng giao diện quản lý phiên đăng nhập, token xác thực và chế độ cầm tay; đồng thời điều hướng màn hình, kết nối WebSocket và gọi API. Bốn nhóm view được trình bày trong Hình~\ref{fig:class-ui}.
+\endgroup
 
 \classDiagram{class-domain-1}{Biểu đồ lớp thiết kế, gói domain (cụm 1)}{fig:class-domain-1}
 \classDiagram{class-domain-2}{Biểu đồ lớp thiết kế, gói domain (cụm 2)}{fig:class-domain-2}
@@ -254,6 +262,10 @@ Tầng giao diện quản lý phiên đăng nhập, token xác thực và chế 
 \newlength{\seqHeight}
 \newcommand{\seqDiagram}[3]{%
   \par\setlength{\seqHeight}{\dimexpr\textheight-\pagetotal-55pt\relax}%
+  \ifdim\seqHeight<0.48\textheight
+    \clearpage
+    \setlength{\seqHeight}{\dimexpr\textheight-55pt\relax}%
+  \fi
   \sbox{\diagramBox}{\input{\subfix{../figures/tikz/#1.tex}}}%
   \begin{figure}[H]\centering
     \ifdim\dimexpr\ht\diagramBox+\dp\diagramBox\relax>\seqHeight
@@ -263,6 +275,7 @@ Tầng giao diện quản lý phiên đăng nhập, token xác thực và chế 
     \fi
     \caption{#2}\label{#3}
   \end{figure}}
+\newcommand{\codeGuard}{\par\ifdim\dimexpr\textheight-\pagetotal\relax<175pt\clearpage\fi}
 
 % ---------------------------------------------------------------------
 \subsection{Tiếp nhận khách đặt bàn và mở phiên phục vụ}
@@ -274,7 +287,7 @@ và cập nhật trạng thái bàn sang \ident{DANG_PHUC_VU}.
 \par\noindent\textbf{Đối tượng tham gia.}
 \bangdoituong{
 Lễ tân (POS PC)                    & Tác nhân, tìm phiếu đặt và yêu cầu mở phiên \\
-\ident{DatBanWindow}               & Giao diện nhận thao tác, hiển thị cảnh báo và sơ đồ bàn \\
+\ident{ReservationsView} (Web PWA)  & Giao diện đặt bàn, hiển thị cảnh báo và sơ đồ bàn \\
 \texttt{SessionLifecycle\allowbreak Service} & Điều phối nghiệp vụ mở phiên \\
 \ident{UnitOfWork} (MySQL)         & Quản lý giao dịch \\
 \texttt{DatBan \& PhanBo Repo}     & Đọc/ghi phiếu đặt, phiên, phân bổ bàn, trạng thái bàn \\
@@ -291,7 +304,21 @@ Lễ tân (POS PC)                    & Tác nhân, tìm phiếu đặt và yêu
 \end{itemize}
 
 \seqDiagram{sequence-1}{Biểu đồ tuần tự mở phiên phục vụ từ phiếu đặt bàn}{fig:seq1}
-\clearpage
+\codeGuard
+\noindent\textbf{Mã nguồn đối chiếu (\texttt{backend/services/reservations.py}):} Khớp nhánh \texttt{alt}/\texttt{loop} trên Hình~\ref{fig:seq1}: hàm \texttt{ensure\_no\_table\_overlap()} chặn xung đột \texttt{BR01} trước khi chèn \texttt{PHAN\_BO\_BAN}, chuyển \texttt{BAN} sang \texttt{DANG\_PHUC\_VU} và kết thúc bằng \texttt{UPDATE PHIEU\_DAT\_BAN} rồi \texttt{db.commit()}.
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/reservations.py - checkin_reservation()
+if res["TrangThai"] not in ("CHO_XAC_NHAN", "DA_XAC_NHAN"):
+    raise DomainError("Phieu dat ban khong o trang thai cho nhan ban.")
+for idx, spec in enumerate(sessions_spec, start=1):  # loop tung phien moi (1:0..N)
+    db.execute("INSERT INTO PHIEN_PHUC_VU (...) VALUES (?, ?, ?, ?, 'DANG_PHUC_VU', ?)", ...)
+    for ma_ban in spec["ma_ban_list"]:
+        ensure_no_table_overlap(db, ma_ban, ts)      # alt: loi BR01 -> rollback
+        db.execute("INSERT INTO PHAN_BO_BAN (...) VALUES (?, ?, ?, ?)", ...)
+        db.execute("UPDATE BAN SET TrangThai = 'DANG_PHUC_VU' WHERE MaBan = ?", (ma_ban,))
+db.execute("UPDATE PHIEU_DAT_BAN SET TrangThai = 'DA_NHAN_BAN' WHERE MaDatBan = ?", (ma_dat_ban,))
+db.commit()
+\end{lstlisting}
 
 % ---------------------------------------------------------------------
 \subsection{Gộp nhiều phiên phục vụ vào nhóm gộp}
@@ -303,7 +330,7 @@ tạo nhóm gộp và chi tiết nhóm
 \par\noindent\textbf{Đối tượng tham gia.}
 \bangdoituong{
 Phục vụ / Lễ tân (POS)            & Tác nhân, chọn các phiên cần gộp \\
-\ident{DieuHanhPhienWindow}       & Giao diện điều hành phiên \\
+\ident{SessionsView} (Web PWA)    & Giao diện điều hành phiên \\
 \texttt{SessionLifecycle\allowbreak Service} & Kiểm tra BR04, BR05 và điều phối gộp \\
 \ident{UnitOfWork} (MySQL)        & Quản lý giao dịch \\
 \ident{NhomGopRepo}               & Tạo nhóm gộp và chi tiết nhóm \\
@@ -323,7 +350,24 @@ Phục vụ / Lễ tân (POS)            & Tác nhân, chọn các phiên cần 
 \end{itemize}
 
 \seqDiagram{sequence-2}{Biểu đồ tuần tự gộp phiên phục vụ}{fig:seq2}
-\clearpage
+\codeGuard
+\noindent\textbf{Mã nguồn đối chiếu (\texttt{backend/services/sessions.py}):} Khớp hai nhánh \texttt{alt} lồng nhau trên Hình~\ref{fig:seq2}: kiểm tra \texttt{len < 2} (\texttt{BR04}), kiểm tra \texttt{get\_session\_active\_merge()} (\texttt{BR05}), sau đó tạo \texttt{NHOM\_GOP\_PHIEN} và lặp chèn \texttt{CHI\_TIET\_NHOM\_GOP} mà không sửa đổi \texttt{DON\_GOI\_MON.MaPhien} (\texttt{BR03}).
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/sessions.py - merge_sessions()
+if len(unique_sessions) < 2:
+    raise DomainError("BR04: Nhom gop phai co toi thieu 2 phien.")
+for mp in unique_sessions:
+    if get_session_active_merge(db, mp):             # BR05: dang thuoc nhom khac
+        raise DomainError(f"BR05: Phien {mp} da thuoc nhom gop khac.")
+db.execute("INSERT INTO NHOM_GOP_PHIEN (MaNhomGop, ThoiGianTao, TrangThai) "
+           "VALUES (?, ?, 'DANG_HOAT_DONG')", (ma_nhom, ts))
+for mp in unique_sessions:                           # loop them thanh vien, giu BR03
+    role = "PHIEN_CHINH" if mp == primary else "PHIEN_THANH_VIEN"
+    db.execute("INSERT INTO CHI_TIET_NHOM_GOP (MaChiTietNhom, MaNhomGop, MaPhien, "
+               "ThoiGianThamGia, VaiTroTrongNhom) VALUES (?, ?, ?, ?, ?)",
+               (ma_ct, ma_nhom, mp, ts, role))
+db.commit()
+\end{lstlisting}
 
 % ---------------------------------------------------------------------
 \subsection{Tách phiên phục vụ và cân bằng số khách}
@@ -336,7 +380,7 @@ chi tiết tách và phân bổ bàn.
 \par\noindent\textbf{Đối tượng tham gia.}
 \bangdoituong{
 Phục vụ / Lễ tân (POS)              & Tác nhân, nhập số khách còn lại và danh sách tách \\
-\ident{DieuHanhPhienWindow}         & Giao diện điều hành phiên \\
+\ident{SessionsView} (Web PWA)      & Giao diện điều hành phiên \\
 \texttt{SessionLifecycle\allowbreak Service} & Kiểm tra BR07 và gọi thủ tục tách \\
 \ident{UnitOfWork} (MySQL)          & Quản lý giao dịch \\
 \ident{sp_tach_phien} (StoredProc)  & Thực hiện tách phiên trong CSDL \\
@@ -356,7 +400,22 @@ Phục vụ / Lễ tân (POS)              & Tác nhân, nhập số khách còn
 \end{itemize}
 
 \seqDiagram{sequence-3}{Biểu đồ tuần tự tách phiên phục vụ}{fig:seq3}
-\clearpage
+\codeGuard
+\noindent\textbf{Mã nguồn đối chiếu (\texttt{backend/services/sessions.py}):} Khớp trực tiếp với Hình~\ref{fig:seq3}: tầng nghiệp vụ kiểm tra cân bằng khách \texttt{BR07} trước khi ghi \texttt{SU\_KIEN\_TACH\_PHIEN}, kiểm tra chồng lấn bàn đích (\texttt{BR01}) và ghi đồng bộ \texttt{PHIEN\_PHUC\_VU} mới, \texttt{CHI\_TIET\_TACH\_PHIEN}, \texttt{PHAN\_BO\_BAN} (tương đương thủ tục \texttt{sp\_tach\_phien} ở Chương~7 khi triển khai MySQL 8.0).
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/sessions.py - split_session()
+so_truoc = int(sess["SoLuongKhach"])
+tong_tach = sum(int(sp["so_khach_tach"]) for sp in splits)
+if so_truoc != so_khach_con_lai + tong_tach:         # BR07: can bang so khach
+    raise DomainError("BR07: Tong so khach truoc va sau tach khong khop.")
+db.execute("INSERT INTO SU_KIEN_TACH_PHIEN (...) VALUES (?, ?, ?, ?, ?, ?)", ...)
+for sp in splits:
+    ensure_no_table_overlap(db, sp["ma_ban"], ts)    # BR01: chan trung ban dich
+    db.execute("INSERT INTO PHIEN_PHUC_VU (...) VALUES (?, NULL, ?, ?, 'DANG_PHUC_VU', ?)", ...)
+    db.execute("INSERT INTO CHI_TIET_TACH_PHIEN (MaChiTietTach, MaSuKien, MaPhienMoi, SoKhachTach) "
+               "VALUES (?, ?, ?, ?)", (ma_ctt, ma_sk, ma_phien_moi, sp["so_khach_tach"]))
+    db.execute("INSERT INTO PHAN_BO_BAN (...) VALUES (?, ?, ?, ?)", ...)
+\end{lstlisting}
 
 % ---------------------------------------------------------------------
 \subsection{Ghi nhận đơn gọi món, phân dòng xuống quầy
@@ -371,7 +430,7 @@ order, nhờ \ident{KitchenTicketFactory} sinh phiếu chế biến theo quầy 
 \par\noindent\textbf{Đối tượng tham gia.}
 \bangdoituong{
 Nhân viên phục vụ (POS cầm tay/PC) & Tác nhân, chọn món và xác nhận gọi món \\
-\ident{GoiMonPOSWidget}             & Giao diện gọi món \\
+\ident{OrdersView} (Web PWA)        & Giao diện gọi món trên POS cầm tay/PC \\
 \ident{OrderKitchenService}         & Kiểm tra món, tạo đơn, tính tiền, điều phối sinh phiếu \\
 \ident{KitchenTicketFactory}        & Factory tạo \ident{PhieuCheBien} theo quầy mặc định của món \\
 \ident{UnitOfWork} (MySQL)          & Quản lý giao dịch \\
@@ -387,7 +446,22 @@ Nhân viên phục vụ (POS cầm tay/PC) & Tác nhân, chọn món và xác nh
         lưu phiếu), sau đó \ident{commit()}.
 \end{itemize}
 \seqDiagram{sequence-4}{Biểu đồ tuần tự ghi nhận đơn gọi món và sinh phiếu chế biến}{fig:seq4}
-\clearpage
+\codeGuard
+\noindent\textbf{Mã nguồn đối chiếu (\texttt{backend/services/orders.py}):} Trong bản cài đặt thực tế, vòng lặp tạo \texttt{CHI\_TIET\_ORDER} và \texttt{PHIEU\_CHE\_BIEN} nằm trong hàm \texttt{place\_order()} (thay vì tách riêng lớp \texttt{KitchenTicketFactory} như đề xuất trên Hình~\ref{fig:seq4}), vẫn bảo đảm chặt kiểm tra \texttt{BR08}, snapshot giá món, định tuyến \texttt{MaQuayMacDinh} (\texttt{BR09}) và tự động xét \texttt{MUA\_TANG} cuối giao dịch.
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/orders.py - place_order()
+for it in items:                                     # loop tung mon trong ds_mon_dat
+    mon = db.fetchone("SELECT * FROM MON WHERE MaMon = ?", (it["ma_mon"],))
+    if not mon or mon["TrangThai"] != "DANG_BAN":    # alt: mon TAM_HET -> rollback
+        raise DomainError("BR08: Mon dang tam het hoac ngung ban.")
+    db.execute("INSERT INTO CHI_TIET_ORDER (...) VALUES (...)", ...)  # snapshot gia
+    db.execute("INSERT INTO PHIEU_CHE_BIEN (..., MaQuay, ..., TrangThaiXuLy) "
+               "VALUES (..., ?, ..., 'DANG_CHO')", (..., mon["MaQuayMacDinh"], ...))
+if auto_apply_mua_tang:
+    for promo in _get_session_promo_eligibility(db, ma_phien):
+        if promo["so_suat_kha_dung"] > 0:
+            _apply_mua_tang_internal(db, ma_phien, promo["MaKhuyenMai"], ma_order, ts)
+\end{lstlisting}
 
 % ---------------------------------------------------------------------
 \subsection{Quầy cập nhật phiếu chế biến, thông báo và xác nhận}
@@ -395,18 +469,18 @@ Nhân viên phục vụ (POS cầm tay/PC) & Tác nhân, chọn món và xác nh
 Quầy chế biến xem các dòng \ident{DANG_CHO} theo quầy. Ở quy trình bình
 thường, quầy chuyển \ident{DANG_CHO} $\rightarrow$ \ident{DANG_CHE_BIEN}
 $\rightarrow$ \ident{SAN_SANG}; service tìm nhân viên được phân công,
-phát tín hiệu \ident{ticket_ready_signal} để POS phục vụ hiện thông báo;
-sau khi giao món, phục vụ xác nhận 
+phát sự kiện \ident{ticket_ready} qua WebSocket \texttt{/ws} để POS phục vụ hiện thông báo;
+sau khi giao món, phục vụ xác nhận \ident{DA_PHUC_VU}.
 
 \par\noindent\textbf{Đối tượng tham gia.}
 \bangdoituong{
 Quầy chế biến (POS PC KDS)           & Tác nhân, xử lý phiếu theo quầy \\
-\ident{QuayKDSWindow}                & Giao diện màn hình bếp/quầy (KDS) \\
+\ident{KDSKitchenView} (Web PWA)     & Giao diện màn hình bếp/quầy (KDS) \\
 \ident{OrderKitchenService}          & Cập nhật trạng thái phiếu, xử lý hủy/đổi món \\
-\ident{KitchenTicketSubject} (signal)& Đối tượng phát thông báo (Observer) \\
+\ident{RealtimeEventBus} (\texttt{/ws}) & Đối tượng phát thông báo thời gian thực (Observer) \\
 \ident{Order \& Kitchen Repo}        & Cập nhật phiếu và chi tiết order \\
-\ident{GoiMonPOSWidget}              & Nhận thông báo món sẵn sàng \\
-Nhân viên phục vụ                    &  giao món và xác nhận \ident{DA_PHUC_VU}; có thể  hủy/đổi món \\
+\ident{OrdersView} (POS phục vụ)     & Nhận thông báo món sẵn sàng qua WebSocket \\
+Nhân viên phục vụ                    & Giao món và xác nhận \ident{DA_PHUC_VU}; có thể hủy/đổi món \\
 }
 
 \par\noindent\textbf{Nhánh điều kiện.}
@@ -422,7 +496,24 @@ Nhân viên phục vụ                    &  giao món và xác nhận \ident{D
 \end{itemize}
 
 \seqDiagram{sequence-5}{Biểu đồ tuần tự cập nhật phiếu chế biến, thông báo và xác nhận}{fig:seq5}
-\clearpage
+\codeGuard
+\noindent\textbf{Mã nguồn đối chiếu (\texttt{backend/services/kds.py}, \texttt{backend/services/orders.py}):} Hai hàm \texttt{kds\_transition()} và \texttt{swap\_order\_item()} phản ánh trực tiếp hai nhánh \texttt{alt} trên Hình~\ref{fig:seq5}: chuyển trạng thái phiếu kèm mốc thời gian (và phát sự kiện \texttt{ticket\_ready} qua \texttt{event\_bus} ở lớp API), hoặc hủy đồng bộ dòng/phiếu cũ sang \texttt{DA\_HUY} rồi chèn dòng/phiếu mới \texttt{DANG\_CHO} trong cùng một giao dịch.
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/kds.py - kds_transition() (nhanh che bien & san sang)
+if action == "start":
+    db.execute("UPDATE PHIEU_CHE_BIEN SET TrangThaiXuLy='DANG_CHE_BIEN', "
+               "ThoiGianBatDauXuLy=? WHERE MaPhieuCheBien=?", (ts, ma_phieu))
+elif action == "ready":
+    db.execute("UPDATE PHIEU_CHE_BIEN SET TrangThaiXuLy='SAN_SANG', ThoiGianHoanThanh=?, "
+               "ThoiGianThongBao=? WHERE MaPhieuCheBien=?", (finish_ts, finish_ts, ma_phieu))
+
+# backend/services/orders.py - swap_order_item() (nhanh huy / doi mon dong bo)
+old_cto = _cancel_order_item_in_tx(db, ma_chi_tiet_order, ly_do)  # dat DA_HUY ca CTO & PCB
+db.execute("INSERT INTO CHI_TIET_ORDER (...) VALUES (...)", ...)  # dong mon moi
+db.execute("INSERT INTO PHIEU_CHE_BIEN (..., MaQuay, ..., TrangThaiXuLy) "
+           "VALUES (..., ?, ..., 'DANG_CHO')", (..., mon["MaQuayMacDinh"], ...))
+db.commit()
+\end{lstlisting}
 
 % ---------------------------------------------------------------------
 \subsection{Áp dụng khuyến mãi, lập hóa đơn và ba kịch bản thanh toán}
@@ -434,7 +525,7 @@ Thu ngân chọn phiên/nhóm gộp, kiểu lập hóa đơn (gộp hoặc tách
 \par\noindent\textbf{Đối tượng tham gia.}
 \bangdoituong{
 Thu ngân (POS PC)                 & Tác nhân, chọn phiên/nhóm gộp, lập hóa đơn, nhập giao dịch \\
-\ident{ThuNganWindow}             & Giao diện thu ngân \\
+\ident{CashierBillingView} (Web PWA) & Giao diện thu ngân lập hóa đơn và thanh toán \\
 \ident{BillingPaymentService}     & Lập hóa đơn, ghi nhận giao dịch, cập nhật  hóa đơn \\
 \ident{PromotionService}          & Tính giảm giá theo khuyến mãi \\
 \ident{UnitOfWork} (MySQL)        & Quản lý giao dịch \\
@@ -450,29 +541,43 @@ Thu ngân (POS PC)                 & Tác nhân, chọn phiên/nhóm gộp, lậ
 \end{itemize}
 
 \seqDiagram{sequence-6}{Biểu đồ tuần tự áp dụng khuyến mãi, lập hóa đơn và thanh toán}{fig:seq6}
-\clearpage
+\codeGuard
+\noindent\textbf{Mã nguồn đối chiếu (\texttt{backend/services/billing.py}):} Hàm \texttt{record\_payment()} chèn bản ghi bất biến vào \texttt{GIAO\_DICH\_THANH\_TOAN} (\texttt{BR15}), tính \texttt{net = \_invoice\_net()} ($\sum \texttt{THU} - \sum \texttt{HOAN}$) để đối chiếu với \texttt{TongPhaiThu} như hai nhánh \texttt{alt} trên Hình~\ref{fig:seq6}, và tự động đóng \texttt{PHIEN\_PHUC\_VU}, chốt \texttt{PHAN\_BO\_BAN}, giải phóng \texttt{BAN = 'TRONG'} khi thu đủ.
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/billing.py - record_payment()
+db.execute(
+    "INSERT INTO GIAO_DICH_THANH_TOAN (MaGiaoDich, MaHoaDon, ThoiGianGiaoDich, "
+    "LoaiGiaoDich, PhuongThuc, SoTien, TrangThai, MaThamChieu) VALUES (?,?,?,?,?,?,?,?)",
+    (ma_gd, ma_hoa_don, now_str(), loai_giao_dich, phuong_thuc, so_tien, trang_thai, ma_tham_chieu),
+)
+net = _invoice_net(db, ma_hoa_don)                   # SUM(THU) - SUM(HOAN) THANH_CONG
+new_status = "DA_THANH_TOAN" if net >= tong_phai_thu else (
+    "THANH_TOAN_MOT_PHAN" if net > 0 else "CHUA_THANH_TOAN"
+)
+db.execute("UPDATE HOA_DON SET TrangThai = ? WHERE MaHoaDon = ?", (new_status, ma_hoa_don))
+# Khi DA_THANH_TOAN va het mon chua lap HD -> dong PHIEN_PHUC_VU, tra BAN = 'TRONG'
+\end{lstlisting}
 
 % ---------------------------------------------------------------------
-\subsection{Khai thác Trợ lý AI POS bất đồng bộ bằng \ident{QThread}}
+\subsection{Khai thác Trợ lý AI POS bất đồng bộ qua FastAPI}
 
-Quản lý chọn tab báo cáo, sau đó giao diện chạy \ident{AIReportWorker}
-trên luồng nền để không bị treo. Worker gọi \ident{AIAnalyticsFacade},
+Quản lý chọn tab báo cáo, sau đó giao diện gửi yêu cầu bất đồng bộ (\texttt{fetch()} tới \texttt{POST /api/ai/eod-report}) để không làm treo trình duyệt. Endpoint FastAPI gọi \ident{AIAnalyticsFacade},
 lấy \ident{KPIData} chỉ đọc từ các bảng hóa đơn, giao dịch, món và phiếu
 chế biến rồi gửi dữ liệu đến dịch vụ AI. Khi dịch vụ phản hồi hợp lệ,
 facade trả kết quả có nguồn \ident{AI}. Nếu xảy ra lỗi mạng, hết thời
 gian chờ hoặc dịch vụ không khả dụng (NFR08), facade tạo báo cáo dự phòng
-bằng SQL và trả kết quả có nguồn \ident{SQL_FALLBACK}. Worker phát tín hiệu
-\ident{report_ready_signal} để giao diện hiển thị biểu đồ, thống kê và
+bằng SQL và trả kết quả có nguồn \ident{SQL_FALLBACK}. Máy chủ trả phản hồi
+JSON (HTTP 200) để giao diện hiển thị biểu đồ, thống kê và
 nội dung phân tích.
 
 \par\noindent\textbf{Đối tượng tham gia.}
 \bangdoituong{
-Quản lý (POS PC)                  & Tác nhân, chọn loại báo cáo \\
-\ident{ManagerAIDashboard}       & Giao diện bảng điều khiển AI \\
-\ident{AIReportWorker} (QThread) & Luồng nền, không chặn giao diện chính \\
-\ident{AIAnalyticsFacade}        & Điều phối truy vấn dữ liệu và gọi AI, có phương án dự phòng \\
-\ident{ReadOnlyAnalyticsRepo}    & Truy vấn tổng hợp chỉ đọc \\
-Dịch vụ AI ngoài/nội bộ          & Sinh nhận xét, phát hiện bất thường, gợi ý \\
+Quản lý (POS PC)                     & Tác nhân, chọn loại báo cáo \\
+\ident{ManagerDashboardView} (Web PWA) & Giao diện bảng điều khiển quản lý và Trợ lý AI \\
+\texttt{FastAPI Async} (\texttt{/api/ai/eod-report}) & Endpoint xử lý bất đồng bộ, không chặn giao diện chính \\
+\ident{AIAnalyticsFacade}            & Điều phối truy vấn dữ liệu và gọi AI, có phương án dự phòng \\
+\ident{ReadOnlyAnalyticsRepo}        & Truy vấn tổng hợp chỉ đọc \\
+Dịch vụ AI ngoài/nội bộ              & Sinh nhận xét, phát hiện bất thường, gợi ý \\
 }
 
 \par\noindent\textbf{Nhánh điều kiện.}
@@ -486,6 +591,23 @@ Dịch vụ AI ngoài/nội bộ          & Sinh nhận xét, phát hiện bất
 \end{itemize}
 
 \seqDiagram{sequence-7}{Biểu đồ tuần tự khai thác Trợ lý AI POS bất đồng bộ}{fig:seq7}
+\codeGuard
+\noindent\textbf{Mã nguồn đối chiếu (\texttt{backend/services/reporting.py}):} Đoạn mã thể hiện đúng hai nhánh \texttt{alt} trên Hình~\ref{fig:seq7}: tổng hợp số liệu chỉ đọc (\texttt{BR22}), gửi tới Gemini Flash REST API với \texttt{timeout=15}, và nếu không có khóa API, lỗi HTTP hoặc ngoại lệ mạng thì tự động chuyển về \texttt{\_build\_sql\_fallback\_markdown()} (\texttt{SQL\_FALLBACK}, \texttt{NFR08}).
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/reporting.py - generate_eod_ai_report()
+dashboard_data = get_manager_dashboard(db, ngay=ngay, sla_phut=sla_phut)  # READ-ONLY (BR22)
+source, report_md = "SQL_FALLBACK", ""
+if api_key:
+    try:
+        resp = requests.post(url, params={"key": api_key}, json=payload, timeout=15)
+        if resp.status_code == 200 and extract_text(resp.json()):
+            report_md, source = extract_text(resp.json()), "AI_GEMINI"
+    except Exception:
+        pass                                         # NFR08: khong de treo giao dien
+if not report_md:
+    report_md = _build_sql_fallback_markdown(dashboard_data)  # Nhanh du phong SQL
+return {"nguon": source, "noi_dung_markdown": report_md, "du_lieu_goc": dashboard_data}
+\end{lstlisting}
 \clearpage
 
 \endgroup

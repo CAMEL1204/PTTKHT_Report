@@ -1,0 +1,109 @@
+\begin{tikzpicture}[
+  x=0.220mm, y=-0.220mm,
+  >=Stealth,
+  every node/.style={font=\sffamily, align=center, text=black},
+  actor/.style={rectangle, draw=black!85, fill=white, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.6pt},
+  proc/.style={rectangle, rounded corners=3.5pt, draw=black!85, fill=gray!14, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.8pt},
+  store/.style={cylinder, shape border rotate=90, aspect=0.18, draw=black!85, fill=gray!14, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.8pt},
+  flow/.style={draw=black!80, line width=0.7pt, ->},
+  bflow/.style={draw=black!80, line width=0.7pt, <->},
+  elbl/.style={fill=gray!20, font=\sffamily\fontsize{5.8}{6.8}\selectfont, inner sep=1.1pt, align=center}
+]
+  \node[actor, minimum width=29.92mm, minimum height=11.44mm, text width=27.32mm] (QL) at (88.0, 60.0) {Quản lý\\(QUAN\_LY)};
+  \node[actor, minimum width=29.92mm, minimum height=11.44mm, text width=27.32mm] (LT) at (88.0, 224.0) {Lễ tân\\(LE\_TAN)};
+  \node[actor, minimum width=29.92mm, minimum height=11.88mm, text width=27.32mm] (PV) at (88.0, 393.0) {Nhân viên phục vụ\\(PHUC\_VU)};
+  \node[actor, minimum width=29.92mm, minimum height=11.88mm, text width=27.32mm] (QB) at (88.0, 561.0) {Quầy chế biến\\(BEP / BIA / DO\_UONG)};
+  \node[actor, minimum width=29.92mm, minimum height=11.44mm, text width=27.32mm] (TN) at (88.0, 730.0) {Thu ngân\\(THU\_NGAN)};
+  \node[proc, minimum width=40.70mm, minimum height=14.08mm, text width=38.10mm] (P1) at (377.5, 60.0) {P1. Quản lý Khu vực\\và Bàn};
+  \node[proc, minimum width=40.70mm, minimum height=14.08mm, text width=38.10mm] (P4) at (377.5, 258.0) {P4. Quản lý Nhân sự,\\Tài khoản \& Phân công};
+  \node[proc, minimum width=40.70mm, minimum height=14.08mm, text width=38.10mm] (P5) at (377.5, 458.0) {P5. Quản lý Thực đơn\\và Quầy xử lý};
+  \node[proc, minimum width=40.70mm, minimum height=14.08mm, text width=38.10mm] (P7) at (377.5, 658.0) {P7. Quản lý và Áp dụng\\Khuyến mãi};
+  \node[proc, minimum width=42.90mm, minimum height=14.08mm, text width=40.30mm] (P2) at (672.5, 158.0) {P2. Quản lý Đặt bàn\\và Phân bổ bàn};
+  \node[proc, minimum width=42.90mm, minimum height=14.08mm, text width=40.30mm] (P3) at (672.5, 358.0) {P3. Quản lý Phiên,\\Gộp và Tách phiên};
+  \node[proc, minimum width=42.90mm, minimum height=14.08mm, text width=40.30mm] (P6) at (672.5, 558.0) {P6. Gọi món, Phân quầy\\và Phiếu chế biến};
+  \node[proc, minimum width=42.90mm, minimum height=14.08mm, text width=40.30mm] (P8) at (672.5, 736.0) {P8. Hóa đơn, Thanh toán\\và Báo cáo AI cuối ngày};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D1) at (1040.0, 60.0) {D1. Khu vực và Bàn};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D2) at (1040.0, 158.0) {D2. Đặt bàn và Phân bổ};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D4) at (1040.0, 258.0) {D4. Nhân viên \& Phân công};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D3) at (1040.0, 358.0) {D3. Phiên, Gộp và Tách};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D5) at (1040.0, 458.0) {D5. Thực đơn và Quầy};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D6) at (1040.0, 558.0) {D6. Order \& Phiếu chế biến};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D7) at (1040.0, 658.0) {D7. Khuyến mãi \& Áp dụng};
+  \node[store, minimum width=46.20mm, minimum height=12.32mm, text width=43.60mm] (D8) at (1040.0, 736.0) {D8. Hóa đơn và Giao dịch};
+  \draw[bflow] (470.0,60.0) -- (935.0,60.0);
+  \node[elbl] at (759.5,60.0) {Khu vực, bàn};
+  \draw[bflow] (770.0,158.0) -- (935.0,158.0);
+  \node[elbl] at (852.5,158.0) {Đặt bàn, phân bổ};
+  \draw[bflow] (470.0,258.0) -- (935.0,258.0);
+  \node[elbl] at (661.8,258.0) {TK, hồ sơ,\\phân công};
+  \draw[bflow] (770.0,358.0) -- (935.0,358.0);
+  \node[elbl] at (852.5,358.0) {Phiên, gộp, tách};
+  \draw[bflow] (470.0,458.0) -- (935.0,458.0);
+  \node[elbl] at (645.5,458.0) {Món, giá, quầy};
+  \draw[bflow] (770.0,558.0) -- (935.0,558.0);
+  \node[elbl] at (852.5,558.0) {Order, PCB};
+  \draw[bflow] (470.0,658.0) -- (935.0,658.0);
+  \node[elbl] at (613.0,658.0) {KM, áp dụng};
+  \draw[bflow] (770.0,736.0) -- (935.0,736.0);
+  \node[elbl] at (852.5,736.0) {HĐ, giao dịch};
+  \draw[flow] (935.0,76.8) -- (815.0,77.0) -- (815.0,140.0) -- (770.0,140.1);
+  \node[elbl] at (845.0,77.0) {Bàn hiện có};
+  \draw[bflow] (935.0,175.9) -- (900.0,176.0) -- (900.0,338.0) -- (770.0,337.5);
+  \node[elbl] at (900.0,310.4) {Đặt bàn,\\phân bổ};
+  \draw[flow] (935.0,341.2) -- (805.0,341.0) -- (805.0,280.0) -- (470.0,279.8);
+  \node[elbl] at (650.2,279.9) {Phiên mở};
+  \draw[flow] (935.0,375.9) -- (888.0,376.0) -- (888.0,535.0) -- (770.0,535.0);
+  \node[elbl] at (888.0,491.0) {Phiên\\hợp lệ};
+  \draw[flow] (935.0,277.0) -- (914.0,277.0) -- (914.0,546.0) -- (770.0,546.5);
+  \node[elbl] at (914.0,458.0) {NV phân công};
+  \draw[flow] (935.0,475.9) -- (815.0,476.0) -- (815.0,571.0) -- (770.0,570.8);
+  \node[elbl] at (815.0,504.3) {Giá, quầy\\mặc định};
+  \draw[flow] (935.0,480.4) -- (788.0,480.0) -- (788.0,638.0) -- (470.0,637.5);
+  \node[elbl] at (788.0,546.3) {Món mua/tặng};
+  \draw[bflow] (935.0,577.0) -- (806.0,577.0) -- (806.0,650.0) -- (470.0,650.3);
+  \node[elbl] at (804.8,650.0) {Order hợp lệ /\\dòng tặng 0đ};
+  \draw[flow] (935.0,677.0) -- (828.0,677.0) -- (828.0,716.0) -- (770.0,715.5);
+  \node[elbl] at (843.5,677.0) {Giảm giá\\hợp lệ};
+  \draw[flow] (935.0,581.5) -- (872.0,581.5) -- (872.0,581.0) -- (872.0,727.0) -- (770.0,727.0);
+  \node[elbl] at (872.0,700.5) {Order, SLA};
+  \draw[flow] (935.0,381.5) -- (900.0,381.5) -- (900.0,381.0) -- (900.0,759.0) -- (770.0,759.0);
+  \node[elbl] at (900.0,674.3) {Phiên, nhóm gộp};
+  \draw[bflow] (156.0,49.6) -- (285.0,49.6) -- (285.0,52.3);
+  \node[elbl] at (221.9,49.6) {Cấu hình KV, bàn};
+  \draw[bflow] (156.0,69.4) -- (242.0,69.0) -- (242.0,240.0) -- (285.0,240.1);
+  \node[elbl] at (242.0,143.4) {Cấp TK, MK,\\khóa TK};
+  \draw[flow] (156.0,78.2) -- (222.0,78.0) -- (222.0,439.0) -- (285.0,438.8);
+  \node[elbl] at (222.0,299.9) {Danh mục,\\món, giá};
+  \draw[flow] (156.0,83.4) -- (192.0,83.0) -- (192.0,639.0) -- (285.0,638.8);
+  \node[elbl] at (192.0,497.4) {Cấu hình KM};
+  \draw[bflow] (88.0,34.0) -- (88.0,12.0) -- (555.0,12.0) -- (555.0,690.0) -- (672.0,690.0) -- (672.5,704.0);
+  \node[elbl] at (478.9,12.0) {Yêu cầu AI /\\Báo cáo AI cuối ngày};
+  \draw[flow] (285.0,74.1) -- (205.0,74.0) -- (205.0,178.0) -- (136.0,178.0) -- (135.6,198.0);
+  \node[elbl] at (205.0,149.8) {Sơ đồ bàn};
+  \draw[bflow] (156.0,211.0) -- (500.0,211.0) -- (500.0,158.0) -- (575.0,158.0);
+  \node[elbl] at (441.6,211.0) {Đặt bàn, xếp bàn};
+  \draw[flow] (156.0,226.6) -- (252.0,227.0) -- (252.0,261.0) -- (285.0,261.2);
+  \node[elbl] at (237.5,226.9) {Gán phân công};
+  \draw[flow] (156.0,242.2) -- (515.0,242.0) -- (515.0,340.0) -- (575.0,340.1);
+  \node[elbl] at (477.8,242.0) {Mở phiên đặt bàn};
+  \draw[flow] (285.0,84.3) -- (172.0,84.0) -- (172.0,348.0) -- (68.0,348.0) -- (67.6,366.0);
+  \node[elbl] at (172.0,273.0) {Sơ đồ bàn};
+  \draw[bflow] (156.0,376.8) -- (495.0,377.0) -- (495.0,368.0) -- (575.0,367.6);
+  \node[elbl] at (385.2,376.9) {Vãng lai,\\chuyển/gộp/tách};
+  \draw[flow] (285.0,461.2) -- (235.0,461.0) -- (235.0,390.0) -- (156.0,390.3);
+  \node[elbl] at (235.0,410.9) {Thực đơn,\\món hết};
+  \draw[bflow] (156.0,404.9) -- (505.0,405.0) -- (505.0,544.0) -- (575.0,543.9);
+  \node[elbl] at (503.4,405.0) {Order / Báo\\SAN\_SANG};
+  \draw[flow] (156.0,415.7) -- (182.0,416.0) -- (182.0,655.0) -- (285.0,654.8);
+  \node[elbl] at (182.0,612.6) {Xét MUA\_TANG};
+  \draw[flow] (156.0,545.9) -- (248.0,546.0) -- (248.0,478.0) -- (285.0,478.5);
+  \node[elbl] at (248.0,539.3) {Báo tạm\\hết món};
+  \draw[bflow] (156.0,563.7) -- (575.0,563.7) -- (575.0,565.7);
+  \node[elbl] at (314.9,563.7) {Order theo quầy /\\Cập nhật PCB};
+  \draw[flow] (575.0,720.0) -- (535.0,720.0) -- (535.0,608.0) -- (108.0,608.0) -- (108.4,588.0);
+  \node[elbl] at (408.3,608.0) {Cảnh báo quá SLA};
+  \draw[flow] (156.0,715.4) -- (228.0,715.0) -- (228.0,676.0) -- (285.0,675.9);
+  \node[elbl] at (228.0,703.2) {Xét\\GIAM\_PHAN\_TRAM};
+  \draw[bflow] (156.0,737.8) -- (575.0,737.8) -- (575.0,747.5);
+  \node[elbl] at (340.3,737.8) {Lập HĐ, THU /\\HOAN / THAT\_BAI};
+\end{tikzpicture}

@@ -1,0 +1,49 @@
+\begin{tikzpicture}[
+  x=1mm, y=-1mm,
+  >=Stealth,
+  every node/.style={font=\sffamily, align=center, text=black},
+  actor/.style={draw=black!85, fill=white, line width=0.85pt, minimum width=38mm, minimum height=20mm, font=\sffamily\bfseries\footnotesize, inner sep=2mm},
+  proc0/.style={circle, draw=black!85, fill=gray!14, line width=0.95pt, text width=35mm, minimum size=44mm, font=\sffamily\bfseries\footnotesize, inner sep=2mm},
+  flow/.style={draw=black!80, line width=0.75pt, ->},
+  lbl/.style={fill=gray!20, font=\sffamily\scriptsize, inner sep=1.6pt, align=center}
+]
+  % Tiến trình trung tâm 0
+  \node[proc0] (P0) at (104, 72) {0. Hệ thống Web App\\Quản lý Phục vụ Bàn\\Nhà hàng Bia hơi\\Bách Khoa};
+
+  % 5 tác nhân ngoài
+  \node[actor] (QL) at (20, 72) {Quản lý\\(\texttt{QUAN\_LY})\\Web PC};
+  \node[actor] (LT) at (216, 18) {Lễ tân\\(\texttt{LE\_TAN})\\Web PC};
+  \node[actor] (PV) at (216, 54) {Nhân viên phục vụ\\(\texttt{PHUC\_VU})\\Mobile PWA / PC};
+  \node[actor] (QB) at (216, 90) {Quầy chế biến\\(\texttt{BEP/BIA/DO\_UONG})\\Web PC KDS};
+  \node[actor] (TN) at (216, 126) {Thu ngân\\(\texttt{THU\_NGAN})\\Web PC};
+
+  % Quản lý <-> P0 (tách hai đường cách nhau 12mm rõ ràng)
+  \draw[flow] (39, 65) -- (83, 65);
+  \node[lbl] at (61, 65) {Cấu hình KV/bàn, cấp TK,\\thực đơn, KM \& yêu cầu AI};
+  \draw[flow] (83, 79) -- (39, 79);
+  \node[lbl] at (61, 79) {Báo cáo doanh thu AI,\\món hết/hủy \& đơn quá lâu};
+
+  % P0 <-> Lễ tân
+  \draw[flow] (100, 50) -- (100, 12) -- (197, 12);
+  \node[lbl] at (154, 12) {Sơ đồ bàn, lịch đặt \&\\trạng thái phiên};
+  \draw[flow] (197, 25) -- (112, 25) -- (112, 51);
+  \node[lbl] at (154, 25) {Đặt bàn, xếp bàn,\\mở phiên \& phân công};
+
+  % P0 <-> Phục vụ
+  \draw[flow] (121, 58) -- (130, 58) -- (130, 48) -- (197, 48);
+  \node[lbl] at (164, 48) {Sơ đồ bàn, thông báo\\\texttt{SAN\_SANG} \& cảnh báo hết};
+  \draw[flow] (197, 61) -- (134, 61) -- (134, 67) -- (126, 67);
+  \node[lbl] at (164, 61) {Mở/gộp/tách phiên, gọi món,\\hủy/đổi \& xác nhận giao};
+
+  % P0 <-> Quầy chế biến
+  \draw[flow] (126, 77) -- (134, 77) -- (134, 83) -- (197, 83);
+  \node[lbl] at (164, 83) {Chi tiết order \& phiếu\\chế biến theo quầy};
+  \draw[flow] (197, 96) -- (130, 96) -- (130, 86) -- (121, 86);
+  \node[lbl] at (164, 96) {Cập nhật tiến độ,\\hủy/đổi \& báo tạm hết};
+
+  % P0 <-> Thu ngân
+  \draw[flow] (112, 93) -- (112, 119) -- (197, 119);
+  \node[lbl] at (154, 119) {Chi tiết hóa đơn, giảm giá\\\& biên nhận thanh toán};
+  \draw[flow] (197, 132) -- (100, 132) -- (100, 94);
+  \node[lbl] at (154, 132) {Yêu cầu HĐ gộp/tách,\\áp KM \% \& giao dịch};
+\end{tikzpicture}

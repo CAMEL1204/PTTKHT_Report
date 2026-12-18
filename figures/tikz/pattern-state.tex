@@ -1,0 +1,49 @@
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  >=Stealth,
+  umlbox/.style={
+    rectangle split, rectangle split parts=2,
+    draw=black!80, line width=0.8pt, rounded corners=2pt,
+    fill=white, align=center, inner sep=5pt, minimum width=56mm
+  },
+  ifbox/.style={
+    umlbox,
+    rectangle split part fill={gray!16, white}
+  },
+  statebox/.style={
+    draw=black!80, line width=0.8pt, rounded corners=2pt,
+    fill=gray!8, align=center, inner sep=5pt, minimum height=9.5mm, minimum width=28.5mm,
+    font=\sffamily\bfseries\footnotesize
+  },
+  assoc/.style={draw=black!80, line width=0.8pt, ->},
+  impl/.style={draw=black!80, line width=0.75pt, dashed},
+  lbl/.style={fill=gray!20, font=\sffamily\footnotesize, inner sep=1.5pt}
+]
+  \node[umlbox] (ctx) at (0, 3.6) {
+    \textbf{PhieuCheBienContext}
+    \nodepart{second}
+    \texttt{+xu\_ly(thao\_tac, thoi\_diem)}
+  };
+
+  \node[ifbox] (iface) at (0, 1.0) {
+    {\footnotesize «interface»}\\\textbf{IKitchenTicketState}
+    \nodepart{second}
+    \texttt{+xu\_ly(phieu, thao\_tac, thoi\_diem)}
+  };
+
+  \node[statebox] (s1) at (-6.4, -1.7) {DangChoState};
+  \node[statebox] (s2) at (-3.2, -1.7) {DangCheBienState};
+  \node[statebox] (s3) at (0.0,  -1.7) {SanSangState};
+  \node[statebox] (s4) at (3.2,  -1.7) {DaPhucVuState};
+  \node[statebox] (s5) at (6.4,  -1.7) {DaHuyState};
+
+  \draw[assoc] (ctx.south) -- node[lbl, right=3pt] {trạng thái hiện tại} (iface.north);
+
+  \coordinate (bus) at (0, -0.55);
+  \draw[impl, -{Triangle[open, length=3mm, width=2.6mm]}] (bus) -- (iface.south);
+  \draw[impl] (s1.north) |- (bus);
+  \draw[impl] (s2.north) |- (bus);
+  \draw[impl] (s3.north) -- (bus);
+  \draw[impl] (s4.north) |- (bus);
+  \draw[impl] (s5.north) |- (bus);
+\end{tikzpicture}

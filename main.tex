@@ -1,5 +1,5 @@
 % !TeX program = pdflatex
-\documentclass[a4paper,12pt,twoside,openany]{report}
+\documentclass[a4paper,12pt,oneside,openany]{report}
 
 % ===================== TIẾNG VIỆT & FONT =====================
 \usepackage[T5]{fontenc}
@@ -9,7 +9,7 @@
 
 % ===================== KHỔ GIẤY & LAYOUT =====================
 \usepackage[
-  inner=2.5cm,outer=1.5cm,top=0.8cm,bottom=2cm,
+  left=2.5cm,right=1.5cm,top=0.8cm,bottom=2cm,
   includeheadfoot,headheight=17pt,headsep=13pt,footskip=23pt
 ]{geometry}
 \usepackage{emptypage}
@@ -21,12 +21,13 @@
 \raggedbottom
 \setlength{\emergencystretch}{2em}
 
+\PassOptionsToPackage{obeyspaces,spaces}{url}
 % ===================== HÌNH, BẢNG, CÔNG THỨC, MÃ =====================
-\usepackage{graphicx,float,rotating}
+\usepackage{graphicx,float,rotating,placeins}
 \usepackage{array,tabularx,xltabular,booktabs,multirow}
 \usepackage{amsmath,amssymb}
 \usepackage{tikz}
-\usetikzlibrary{calc,shapes.geometric,arrows.meta,positioning}
+\usetikzlibrary{calc,shapes.geometric,shapes.multipart,arrows.meta,positioning,fit}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{algorithm,algpseudocode}
@@ -48,13 +49,49 @@
 \renewcommand{\arraystretch}{1.25}
 
 \lstset{
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\footnotesize,
+  extendedchars=false,
   breaklines=true,
   frame=single,
+  rulecolor=\color{black!45},
+  backgroundcolor=\color{gray!5},
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60},
+  stringstyle=\color{black!80},
   columns=fullflexible,
   showstringspaces=false,
   numbers=left,
-  numberstyle=\tiny,
+  numberstyle=\tiny\color{black!55},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  framexleftmargin=10pt,
+  framesep=4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  tabsize=4
+}
+\lstdefinestyle{reportcode}{
+  basicstyle=\ttfamily\footnotesize,
+  extendedchars=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!45},
+  backgroundcolor=\color{gray!5},
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60},
+  stringstyle=\color{black!80},
+  columns=fullflexible,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{black!55},
+  numbersep=6pt,
+  xleftmargin=14pt,
+  xrightmargin=4pt,
+  framexleftmargin=10pt,
+  framesep=4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
   tabsize=4
 }
 
@@ -99,24 +136,18 @@
 
 % ===================== HEADER / FOOTER =====================
 \usepackage{fancyhdr}
-% Sau \clearpage, số mặt đã in xác định bên trái/phải của mặt kế tiếp.
-\newif\ifbodyReversed
-\newcommand{\outwardAngle}{\ifodd\ReadonlyShipoutCounter -90\else 90\fi}
-% Các hình ngang đứng riêng trên một mặt giấy. Chân hình nằm xa gáy.
+% Đồng bộ chế độ một mặt: lề trái/phải và hướng xoay hình ngang đồng nhất mọi trang.
+\newcommand{\outwardAngle}{-90}
 \makeatletter
 \AddToHook{env/sidewaysfigure/before}{\clearpage}
 \AddToHook{env/sidewaysfigure/begin}{%
   \@rot@twosidefalse
-  \edef\rot@LR{\ifodd\ReadonlyShipoutCounter 0\else 1\fi}}
+  \def\rot@LR{0}}
 \makeatother
 \newcommand{\reportHeading}{\small\itshape\leftmark}
 \fancypagestyle{reportbody}{%
   \fancyhf{}%
-  \ifbodyReversed
-    \fancyhead[LO,RE]{\reportHeading}%
-  \else
-    \fancyhead[LE,RO]{\reportHeading}%
-  \fi
+  \fancyhead[R]{\reportHeading}%
   \fancyfoot[C]{\thepage}%
   \renewcommand{\headrulewidth}{0.5pt}%
   \renewcommand{\footrulewidth}{0pt}%
@@ -208,7 +239,6 @@
 \hypersetup{pageanchor=false}
 \subfile{frontmatter/cover}
 \clearpage
-\thispagestyle{empty}\null\clearpage
 
 \pagestyle{plain}
 \assignpagestyle{\chapter}{plain}
@@ -238,14 +268,6 @@
   \clearpage
 \endgroup
 
-% Khi phần đầu có số trang lẻ, trang 1 của nội dung nằm bên trái.
-\ifodd\ReadonlyShipoutCounter
-  \bodyReversedtrue
-  \newdimen\savedOddMargin
-  \savedOddMargin=\oddsidemargin
-  \oddsidemargin=\evensidemargin
-  \evensidemargin=\savedOddMargin
-\fi
 \pagenumbering{arabic}
 \subfile{frontmatter/loi_gioi_thieu}
 \clearpage

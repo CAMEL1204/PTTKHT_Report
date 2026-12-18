@@ -1,0 +1,41 @@
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  >=Stealth,
+  topbox/.style={
+    draw=black!80, line width=0.8pt, rounded corners=2pt,
+    fill=white, align=center, inner sep=6pt, minimum width=56mm, minimum height=10mm,
+    font=\sffamily\bfseries\small
+  },
+  ifbox/.style={
+    rectangle split, rectangle split parts=2,
+    draw=black!80, line width=0.8pt, rounded corners=2pt,
+    rectangle split part fill={gray!16, white},
+    align=center, inner sep=5pt, minimum width=56mm
+  },
+  stratbox/.style={
+    draw=black!80, line width=0.8pt, rounded corners=2pt,
+    fill=gray!8, align=center, inner sep=6pt, minimum height=10mm, minimum width=52mm,
+    font=\sffamily\bfseries\footnotesize
+  },
+  assoc/.style={draw=black!80, line width=0.8pt, ->},
+  impl/.style={draw=black!80, line width=0.75pt, dashed},
+  lbl/.style={fill=gray!20, font=\sffamily\footnotesize, inner sep=1.5pt}
+]
+  \node[topbox] (svc) at (0, 3.4) {BillingPaymentService};
+
+  \node[ifbox] (iface) at (0, 1.0) {
+    {\footnotesize «interface»}\\\textbf{IAllocationStrategy}
+    \nodepart{second}
+    \texttt{+phan\_bo(dong\_mon, yeu\_cau)}
+  };
+
+  \node[stratbox] (st1) at (-3.5, -1.6) {PhanBoTheoSoLuongStrategy};
+  \node[stratbox] (st2) at (3.5,  -1.6) {PhanBoTheoGiaTriStrategy};
+
+  \draw[assoc] (svc.south) -- node[lbl, right=3pt] {chọn theo \texttt{KieuPhanBo}} (iface.north);
+
+  \coordinate (bus) at (0, -0.5);
+  \draw[impl, -{Triangle[open, length=3mm, width=2.6mm]}] (bus) -- (iface.south);
+  \draw[impl] (st1.north) |- (bus);
+  \draw[impl] (st2.north) |- (bus);
+\end{tikzpicture}

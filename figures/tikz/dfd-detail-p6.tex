@@ -1,0 +1,61 @@
+\begin{tikzpicture}[
+  x=0.220mm, y=-0.220mm,
+  >=Stealth,
+  every node/.style={font=\sffamily, align=center, text=black},
+  actor/.style={rectangle, draw=black!85, fill=white, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.6pt},
+  proc/.style={rectangle, rounded corners=3.5pt, draw=black!85, fill=gray!14, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.8pt},
+  store/.style={cylinder, shape border rotate=90, aspect=0.18, draw=black!85, fill=gray!14, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.8pt},
+  flow/.style={draw=black!80, line width=0.7pt, ->},
+  bflow/.style={draw=black!80, line width=0.7pt, <->},
+  elbl/.style={fill=gray!20, font=\sffamily\fontsize{5.8}{6.8}\selectfont, inner sep=1.1pt, align=center}
+]
+  \node[actor, minimum width=33.00mm, minimum height=12.76mm, text width=30.40mm] (PV) at (100.0, 184.0) {Nhân viên phục vụ\\(PHUC\_VU)};
+  \node[actor, minimum width=33.00mm, minimum height=12.76mm, text width=30.40mm] (QB) at (100.0, 554.0) {Quầy chế biến\\(BEP / BIA / DO\_UONG)};
+  \node[proc, minimum width=49.50mm, minimum height=14.96mm, text width=46.90mm] (P61) at (407.5, 79.0) {P6.1. Lập và xác nhận\\DON\_GOI\_MON / CHI\_TIET\_ORDER (BR08)};
+  \node[proc, minimum width=49.50mm, minimum height=14.96mm, text width=46.90mm] (P64) at (407.5, 299.0) {P6.4. Thông báo WebSocket \&\\xác nhận DA\_PHUC\_VU (BR10, BR11)};
+  \node[proc, minimum width=49.50mm, minimum height=14.96mm, text width=46.90mm] (P65) at (407.5, 554.0) {P6.5. Hủy món / Đổi món\\đồng bộ (DA\_HUY)};
+  \node[proc, minimum width=49.50mm, minimum height=14.96mm, text width=46.90mm] (P62) at (742.5, 184.0) {P6.2. Phân dòng theo MaQuayMacDinh\\và tạo PHIEU\_CHE\_BIEN DANG\_CHO};
+  \node[proc, minimum width=49.50mm, minimum height=14.96mm, text width=46.90mm] (P63) at (742.5, 424.0) {P6.3. Quầy chế biến \& cập nhật\\DANG\_CHE\_BIEN / SAN\_SANG};
+  \node[store, minimum width=42.90mm, minimum height=12.76mm, text width=40.30mm] (D3) at (1047.5, 77.0) {D3. Phiên phục vụ};
+  \node[store, minimum width=42.90mm, minimum height=12.76mm, text width=40.30mm] (D5) at (1047.5, 184.0) {D5. Thực đơn và Quầy};
+  \node[store, minimum width=42.90mm, minimum height=12.76mm, text width=40.30mm] (D4) at (1047.5, 299.0) {D4. Nhân viên \& Phân công};
+  \node[store, minimum width=42.90mm, minimum height=12.76mm, text width=40.30mm] (D6) at (1047.5, 484.0) {D6. Order \& Phiếu chế biến};
+  \draw[flow] (175.0,167.8) -- (220.0,168.0) -- (220.0,79.0) -- (295.0,79.0);
+  \node[elbl] at (220.0,115.9) {Danh sách món,\\SL, ghi chú};
+  \draw[flow] (295.0,285.4) -- (242.0,285.0) -- (242.0,184.0) -- (175.0,184.0);
+  \node[elbl] at (242.0,239.3) {Thông báo SAN\_SANG\\(ThoiGianThongBao)};
+  \draw[flow] (175.0,196.8) -- (212.0,197.0) -- (212.0,314.0) -- (295.0,314.0);
+  \node[elbl] at (212.0,299.2) {Xác nhận\\DA\_PHUC\_VU};
+  \draw[flow] (175.0,208.4) -- (190.0,208.0) -- (190.0,537.0) -- (295.0,537.0);
+  \node[elbl] at (190.0,472.4) {Yêu cầu hủy /\\đổi món};
+  \draw[flow] (175.0,535.4) -- (220.0,535.0) -- (220.0,424.0) -- (630.0,424.0);
+  \node[elbl] at (376.5,424.0) {Cập nhật DANG\_CHE\_BIEN /\\SAN\_SANG};
+  \draw[flow] (630.0,203.0) -- (588.0,203.0) -- (588.0,492.0) -- (244.0,492.0) -- (244.0,553.0) -- (175.0,552.8);
+  \node[elbl] at (516.4,492.0) {Đơn CHI\_TIET\_ORDER\\theo quầy};
+  \draw[flow] (175.0,572.6) -- (295.0,573.0);
+  \node[elbl] at (235.0,572.8) {Xác nhận hủy /\\báo hết món};
+  \draw[flow] (950.0,74.1) -- (520.0,74.1) -- (520.0,73.6);
+  \node[elbl] at (734.7,74.1) {Phiên đang phục vụ};
+  \draw[flow] (1018.2,155.0) -- (1018.0,126.0) -- (565.0,126.0) -- (565.0,98.0) -- (520.0,98.0);
+  \node[elbl] at (789.0,126.0) {Tên, ĐVT,\\Đơn giá snapshot};
+  \draw[flow] (493.0,113.0) -- (493.0,355.0) -- (918.0,355.0) -- (918.0,467.0) -- (950.0,466.6);
+  \node[elbl] at (585.7,355.0) {Lưu DON\_GOI\_MON,\\CHI\_TIET\_ORDER (ThoiGianGoi)};
+  \draw[flow] (950.0,479.4) -- (898.0,479.0) -- (898.0,203.0) -- (855.0,203.0);
+  \node[elbl] at (898.0,365.2) {CHI\_TIET\_ORDER\\mới};
+  \draw[flow] (950.0,184.0) -- (855.0,184.0);
+  \node[elbl] at (902.5,184.0) {MaQuayMacDinh\\(BEP/BIA/DO\_UONG)};
+  \draw[flow] (792.0,218.0) -- (792.0,245.0) -- (878.0,245.0) -- (878.0,491.0) -- (950.0,491.0);
+  \node[elbl] at (878.0,324.9) {Tạo PHIEU\_CHE\_BIEN\\DANG\_CHO (ThoiGianTao)};
+  \draw[flow] (855.0,427.4) -- (866.0,427.0) -- (866.0,500.0) -- (950.0,500.2);
+  \node[elbl] at (877.7,500.0) {ThoiGianBatDauXuLy,\\ThoiGianHoanThanh};
+  \draw[flow] (630.0,410.4) -- (572.0,410.0) -- (572.0,321.0) -- (520.0,320.8);
+  \node[elbl] at (572.0,361.6) {Sự kiện món\\SAN\_SANG};
+  \draw[flow] (950.0,299.0) -- (520.0,299.0) -- (520.0,297.6);
+  \node[elbl] at (734.3,299.0) {NV phân công\\(MaPhanCong)};
+  \draw[flow] (452.5,333.0) -- (452.0,370.0) -- (932.0,370.0) -- (932.0,507.0) -- (950.0,507.2);
+  \node[elbl] at (774.4,370.0) {Lưu DA\_PHUC\_VU \&\\ThoiGianGiaoMon};
+  \draw[flow] (520.0,557.4) -- (1048.0,557.0) -- (1047.5,513.0);
+  \node[elbl] at (786.2,557.2) {Cập nhật DA\_HUY trên\\CHI\_TIET\_ORDER \& PHIEU\_CHE\_BIEN};
+  \draw[flow] (520.0,533.6) -- (552.0,534.0) -- (552.0,174.0) -- (630.0,173.8);
+  \node[elbl] at (552.0,298.2) {Nếu đổi món:\\sinh CHI\_TIET\_ORDER mới};
+\end{tikzpicture}

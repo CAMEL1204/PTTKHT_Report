@@ -70,7 +70,7 @@ Chức năng được đánh số theo vị trí trên cây: chức năng mức 
 \begingroup
 \begin{sidewaysfigure}
   \centering
-  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/bfd.pdf}}
+  \resizebox{0.96\textheight}{!}{\input{\subfix{../figures/tikz/bfd.tex}}}
   \caption{Sơ đồ phân cấp chức năng (BFD) của hệ thống (8 nhóm chức năng, 31 chức năng lá)}
   \label{fig:bfd}
 \end{sidewaysfigure}
@@ -207,7 +207,7 @@ Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả dòng
 
 Ở mức ngữ cảnh (DFD Mức ngữ cảnh), toàn bộ hệ thống được biểu diễn bằng một tiến trình duy nhất số \textbf{0}: \textit{Hệ thống Web App Quản lý Phục vụ Bàn Nhà hàng Bia hơi Bách Khoa}, giao tiếp trực tiếp với \textbf{5 tác nhân ngoài} tương ứng với 5 vai trò trong bảng \texttt{NHAN\_VIEN} sau khi đăng nhập tối giản tại \texttt{UI-00} bằng tên đăng nhập, mật khẩu và Bearer Token:
 
-\begin{itemize}
+\begin{itemize}[nosep,topsep=2pt]
   \item \textbf{Quản lý (\texttt{QUAN\_LY}):} Thiết lập cấu hình khu vực, bàn, thực đơn theo quy cách bán, quầy xử lý, chương trình khuyến mãi; trực tiếp cấp tài khoản (\texttt{TenDangNhap}, mật khẩu băm \texttt{PBKDF2-HMAC-SHA256}), đặt lại mật khẩu và khóa/mở tài khoản nhân viên; đồng thời gửi yêu cầu tạo báo cáo tổng kết cuối ngày bằng AI ở chế độ chỉ đọc (\texttt{READ-ONLY}). Chiều ngược lại, hệ thống trả về báo cáo doanh thu AI, thống kê món hết/hủy, danh sách đơn phục vụ quá lâu (kèm bàn, khu vực, quầy và nhân viên phụ trách) và nhật ký vận hành.
   \item \textbf{Lễ tân (\texttt{LE\_TAN}):} Gửi thông tin đặt bàn, yêu cầu kiểm tra bàn trống theo khung giờ, yêu cầu nhận bàn (\texttt{1:0..N} phiên phục vụ), mở phiên, chuyển bàn và phân công nhân viên phục vụ. Hệ thống trả về sơ đồ bàn theo 3 khu vực, lịch đặt bàn và trạng thái phiên hiện thời.
   \item \textbf{Nhân viên phục vụ (\texttt{PHUC\_VU}):} Sử dụng điện thoại cầm tay (Mobile PWA qua Wi-Fi LAN) hoặc PC để gửi yêu cầu mở phiên vãng lai, chuyển bàn, gộp nhóm phiên, tách phiên, lập và xác nhận đơn gọi món, yêu cầu áp dụng khuyến mãi \texttt{MUA\_TANG}, xác nhận đã phục vụ (\texttt{DA\_PHUC\_VU}) và xử lý hủy/đổi món đồng bộ. Hệ thống đẩy về sơ đồ bàn, thực đơn hiện hành, thông báo thời gian thực khi món đạt trạng thái \texttt{SAN\_SANG} qua WebSocket và cảnh báo món tạm hết.
@@ -217,9 +217,7 @@ Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả dòng
 
 \begin{figure}[H]
   \centering
-  \makebox[\textwidth][c]{%
-    \includegraphics[width=1.06\linewidth,height=0.8\textheight,keepaspectratio]{\subfix{../figures/dfd-context.pdf}}%
-  }
+  \resizebox{0.84\linewidth}{!}{\input{\subfix{../figures/tikz/dfd-context.tex}}}
   \caption{DFD mức ngữ cảnh của hệ thống Quản lý Phục vụ Bàn Nhà hàng Bia hơi Bách Khoa}
   \label{fig:dfd-context}
 \end{figure}
@@ -228,20 +226,20 @@ Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả dòng
 
 Từ DFD mức ngữ cảnh (Hình~\ref{fig:dfd-context}), hệ thống được phân rã ở DFD mức 0 (Hình~\ref{fig:dfd-level0}) thành \textbf{8 tiến trình chính (\texttt{P1}--\texttt{P8})} và \textbf{8 kho dữ liệu (\texttt{D1}--\texttt{D8})}, bảo đảm mọi phân hệ chức năng:
 
-\begin{enumerate}
+\begin{enumerate}[nosep,topsep=3pt]
   \item \textbf{\texttt{P1}. Khu vực và Bàn:} Cấu hình, bảo trì và đồng bộ sơ đồ bàn theo 3 khu vực trên \texttt{D1}.
-  \item \textbf{\texttt{P2}. Đặt bàn và Phân bổ:} Nhận phiếu đặt, chặn trùng lịch  lẫn phân bổ (\texttt{BR01}) trên \texttt{D2}.
+  \item \textbf{\texttt{P2}. Đặt bàn và Phân bổ:} Nhận phiếu đặt, chặn trùng lịch (\texttt{BR02}) và chống chồng lấn phân bổ (\texttt{BR01}) trên \texttt{D2}.
   \item \textbf{\texttt{P3}. Phiên, Gộp, Tách:} Mở phiên (\texttt{1:0..N} hoặc vãng lai), chuyển bàn, gộp giữ order gốc (\texttt{BR03}--\texttt{BR05}), tách bảo toàn số khách (\texttt{BR06}--\texttt{BR07}) trên \texttt{D3}.
   \item \textbf{\texttt{P4}. Nhân sự, Tài khoản, Phân công:} Quản lý cấp/khóa/đặt lại mật khẩu (băm \texttt{PBKDF2-HMAC-SHA256}); phân công nhân viên theo phiên (\texttt{BR10}) trên \texttt{D4}.
   \item \textbf{\texttt{P5}. Thực đơn và Quầy:} Quản trị danh mục, món theo quy cách bán, giá, quầy mặc định (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}) và trạng thái \texttt{TAM\_HET} trên \texttt{D5}.
-  \item \textbf{\texttt{P6}. Gọi món, Phân quầy, Chế biến:} Lưu order kèm snapshot (\texttt{BR08}), phân dòng về đúng quầy (\texttt{BR09}), cập nhật 4 trạng thái kèm 5 mốc thời gian, báo WebSocket 
-  \item \textbf{\texttt{P7}. Khuyến mãi:} Khai báo chương trình; sinh dòng tặng; giảm \% trên món không tặng .
+  \item \textbf{\texttt{P6}. Gọi món, Phân quầy, Chế biến:} Lưu order kèm snapshot (\texttt{BR08}), phân dòng về đúng quầy (\texttt{BR09}), cập nhật 4 trạng thái kèm 5 mốc thời gian, báo WebSocket.
+  \item \textbf{\texttt{P7}. Khuyến mãi:} Khai báo chương trình; sinh dòng tặng; giảm \% trên món không tặng (\texttt{BR21}).
   \item \textbf{\texttt{P8}. Hóa đơn, Thanh toán, Báo cáo AI:} Lập hóa đơn gộp/tách (\texttt{BR14}), ghi 3 kịch bản giao dịch (\texttt{BR15}), báo cáo cuối ngày bằng AI/\texttt{SQL\_FALLBACK} (\texttt{BR22}) từ \texttt{D3}, \texttt{D5}, \texttt{D6}, \texttt{D7}, \texttt{D8}.
 \end{enumerate}
 
 \begin{sidewaysfigure}
   \centering
-  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/dfd-level0.pdf}}
+  \resizebox{0.96\textheight}{!}{\input{\subfix{../figures/tikz/dfd-level0.tex}}}
   \caption{DFD mức 0 (phân rã 8 tiến trình P1--P8 và 8 kho dữ liệu D1--D8)}
   \label{fig:dfd-level0}
 \end{sidewaysfigure}
@@ -325,36 +323,91 @@ Cụm cuối (Hình~\ref{fig:dfd-p7p8}) gồm 5 tiến trình con:
 
 \end{itemize}
 
-\clearpage
 \begin{sidewaysfigure}
   \centering
-  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/dfd-detail-p2p3.pdf}}
+  \resizebox{0.94\textheight}{!}{\input{\subfix{../figures/tikz/dfd-detail-p2p3.tex}}}
   \caption{DFD mức chi tiết -- Nhóm Đặt bàn, Phân bổ bàn, Phiên, Gộp và Tách phiên (P2, P3)}
   \label{fig:dfd-p2p3}
 \end{sidewaysfigure}
-\clearpage
 
-
-
-\clearpage
 \begin{sidewaysfigure}
   \centering
-  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/dfd-detail-p6.pdf}}
+  \resizebox{0.94\textheight}{!}{\input{\subfix{../figures/tikz/dfd-detail-p6.tex}}}
   \caption{DFD mức chi tiết -- Nhóm Gọi món, Phân quầy và Phiếu chế biến (P6)}
   \label{fig:dfd-p6}
 \end{sidewaysfigure}
-\clearpage
 
-
-
-\clearpage
 \begin{sidewaysfigure}
   \centering
-  \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/dfd-detail-p7p8.pdf}}
+  \resizebox{0.94\textheight}{!}{\input{\subfix{../figures/tikz/dfd-detail-p7p8.tex}}}
   \caption{DFD mức chi tiết -- Nhóm Khuyến mãi, Hóa đơn, Thanh toán và Báo cáo AI cuối ngày (P7, P8)}
   \label{fig:dfd-p7p8}
 \end{sidewaysfigure}
-\clearpage
+
+\noindent\textbf{Đối chiếu mã nguồn luồng \texttt{P2} \& \texttt{P3} (\texttt{backend/services/reservations.py}):} Đoạn mã sau minh họa thao tác nhận bàn mở phiên (\texttt{P2.2} $\rightarrow$ \texttt{P3.1}): từ một bản ghi \texttt{PHIEU\_DAT\_BAN} (kho \texttt{D2}), vòng lặp tạo một hoặc nhiều \texttt{PHIEN\_PHUC\_VU} (kho \texttt{D3}, quan hệ \texttt{1:0..N}), kiểm tra chống chồng lấn \texttt{BR01}, ghi \texttt{PHAN\_BO\_BAN} (\texttt{D2}), chuyển \texttt{BAN} sang \texttt{DANG\_PHUC\_VU} (\texttt{D1}) và chốt phiếu đặt sang \texttt{DA\_NHAN\_BAN} --- khớp hoàn toàn với các luồng vào/ra trên Hình~\ref{fig:dfd-p2p3}.
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/reservations.py - checkin_reservation()
+for idx, spec in enumerate(sessions_spec, start=1):
+    ma_phien = next_id(db, "PHIEN_PHUC_VU", "MaPhien", "PH", 3)
+    db.execute(
+        "INSERT INTO PHIEN_PHUC_VU (MaPhien, MaDatBan, ThoiGianBatDau, "
+        "SoLuongKhach, TrangThai) VALUES (?, ?, ?, ?, 'DANG_PHUC_VU')",
+        (ma_phien, ma_dat_ban, ts, spec["so_luong_khach"]),
+    )
+    for ma_ban in spec["ma_ban_list"]:
+        ensure_no_table_overlap(db, ma_ban, ts)  # BR01 tren PHAN_BO_BAN
+        db.execute(
+            "INSERT INTO PHAN_BO_BAN (MaPhanBo, MaPhien, MaBan, ThoiGianBatDau) "
+            "VALUES (?, ?, ?, ?)", (ma_pb, ma_phien, ma_ban, ts),
+        )
+        db.execute("UPDATE BAN SET TrangThai = 'DANG_PHUC_VU' WHERE MaBan = ?", (ma_ban,))
+db.execute("UPDATE PHIEU_DAT_BAN SET TrangThai = 'DA_NHAN_BAN' WHERE MaDatBan = ?", (ma_dat_ban,))
+\end{lstlisting}
+
+\noindent\textbf{Đối chiếu mã nguồn luồng \texttt{P6} (\texttt{backend/services/orders.py}):} Khi nhân viên phục vụ xác nhận gọi món (\texttt{P6.1}), hệ thống đọc \texttt{MON} từ kho \texttt{D5} để kiểm tra \texttt{DANG\_BAN} (\texttt{BR08}) và chụp đơn giá vào \texttt{CHI\_TIET\_ORDER} (\texttt{D6}), sau đó căn cứ \texttt{MON.MaQuayMacDinh} (\texttt{P6.2}) để sinh đúng một \texttt{PHIEU\_CHE\_BIEN} (\texttt{BR09}) gắn phân công phục vụ chính (\texttt{D4}) ở trạng thái \texttt{DANG\_CHO} --- phản ánh chính xác luồng dữ liệu trên Hình~\ref{fig:dfd-p6}.
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/orders.py - place_order()
+db.execute(
+    "INSERT INTO DON_GOI_MON (MaOrder, MaPhien, ThoiGianTao, ThoiGianXacNhan, TrangThai) "
+    "VALUES (?, ?, ?, ?, 'DA_XAC_NHAN')", (ma_order, ma_phien, ts, ts),
+)
+ma_pc = get_active_primary_assignment(db, ma_phien)  # Doc D4: PHAN_CONG_PHUC_VU
+for it in items:
+    mon = db.fetchone("SELECT * FROM MON WHERE MaMon = ?", (it["ma_mon"],))
+    if mon["TrangThai"] != "DANG_BAN":               # BR08: chan mon TAM_HET
+        raise DomainError("BR08: Mon khong kha dung.")
+    db.execute(
+        "INSERT INTO CHI_TIET_ORDER (MaChiTietOrder, MaOrder, MaMon, TenMonTaiThoiDiemGoi, "
+        "SoLuong, DonGiaNiemYet, DonGiaTinhTien, ThanhTien, LoaiDong, TrangThaiDong) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'MUA', 'HOP_LE')",
+        (ma_cto, ma_order, mon["MaMon"], mon["TenMon"], sl, gia, gia, sl * gia),
+    )
+    db.execute(
+        "INSERT INTO PHIEU_CHE_BIEN (MaPhieuCheBien, MaChiTietOrder, MaQuay, "
+        "MaPhanCong, ThoiGianTao, TrangThaiXuLy) VALUES (?, ?, ?, ?, ?, 'DANG_CHO')",
+        (ma_pcb, ma_cto, mon["MaQuayMacDinh"], ma_pc, ts),  # BR09: 1 dong -> 1 phieu
+    )
+\end{lstlisting}
+
+\noindent\textbf{Đối chiếu mã nguồn luồng \texttt{P7} \& \texttt{P8} (\texttt{backend/services/billing.py}):} Khi Thu ngân lập hóa đơn (\texttt{P8.1}), dịch vụ kiểm tra nghĩa vụ còn lại của từng dòng \texttt{CHI\_TIET\_ORDER} (\texttt{BR14}, kho \texttt{D6}), gọi \texttt{\_calc\_eligible\_non\_gift\_value()} (\texttt{P7.2}, \texttt{BR21}) để loại trừ món tặng trước khi áp \texttt{GIAM\_PHAN\_TRAM} (\texttt{D7}), rồi ghi đồng bộ \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON} (\texttt{D8}) và \texttt{AP\_DUNG\_KHUYEN\_MAI} (\texttt{D7}), khớp với Hình~\ref{fig:dfd-p7p8}.
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/billing.py - create_invoice()
+for alloc in allocations:
+    cto = recompute_order_item_billing_state(db, alloc["ma_chi_tiet_order"])
+    # BR14: kiem tra phan bo theo SO_LUONG hoac GIA_TRI khong vuot phan con lai
+    tien_pb = round(sl_pb * float(cto["DonGiaTinhTien"]), 2) if kieu == "SO_LUONG" else tien_yeu_cau
+    non_gift = _calc_eligible_non_gift_value(db, cto, tien_pb)  # BR21: loai tru mon tang
+    tong_tien_hang += tien_pb
+    tong_gia_tri_khong_tang += non_gift
+if promo and tong_gia_tri_khong_tang >= float(promo["GiaTriHoaDonToiThieu"] or 0):
+    tong_giam_gia = round(tong_gia_tri_khong_tang * float(promo["TyLeGiam"]) / 100.0, 2)
+db.execute(
+    "INSERT INTO HOA_DON (MaHoaDon, ThoiGianLap, TongTienHang, TongGiamGia, TongPhaiThu, TrangThai) "
+    "VALUES (?, ?, ?, ?, ?, 'CHUA_THANH_TOAN')",
+    (ma_hd, ts, tong_tien_hang, tong_giam_gia, tong_tien_hang - tong_giam_gia),
+)
+# Ghi CHI_TIET_HOA_DON (D8) va AP_DUNG_KHUYEN_MAI (D7) trong cung transaction
+\end{lstlisting}
 
 \section{Phân tích dữ liệu}\label{sec:phan-tich-du-lieu}
 
@@ -575,28 +628,41 @@ Trong nghiệp vụ có \textbf{5 cặp thực thể} liên hệ theo kiểu nhi
 \color{black}
 \tikzset{
   erd/.style={every node/.style={align=center,font=\sffamily\small,text=black},
-    line width=.55pt,draw=black!78},
-  entity/.style={rectangle,draw=black,fill=white,line width=.78pt,
+    line width=.58pt,draw=black!80},
+  entity/.style={rectangle,draw=black,fill=white,line width=.82pt,
     font=\sffamily\bfseries\small,minimum width=2.85cm,minimum height=1.16cm,inner sep=3pt},
-  relation/.style={diamond,aspect=1.65,draw=black,fill=white,line width=.65pt,
+  weak entity/.style={entity,double,double distance=1.8pt,fill=gray!10},
+  relation/.style={diamond,aspect=1.65,draw=black,fill=gray!6,line width=.68pt,
     font=\sffamily\footnotesize,inner sep=1pt,minimum width=2cm,minimum height=1.2cm},
+  weak relation/.style={relation,double,double distance=1.4pt,fill=gray!14},
   attribute/.style={ellipse,draw=black,fill=white,line width=.52pt,
-    inner xsep=1pt,inner ysep=.6pt,minimum height=7mm,minimum width=2.45cm},
-  count label/.style={fill=white,font=\sffamily\footnotesize,inner sep=1.1pt}
+    inner xsep=1pt,inner ysep=.6pt,minimum height=7mm,minimum width=2.55cm},
+  key attribute/.style={attribute,fill=gray!14,font=\sffamily\bfseries\small},
+  count label/.style={fill=gray!16,font=\sffamily\footnotesize,inner sep=1.2pt}
 }
 \newcommand{\erdEntity}[4]{\node[entity] (#1) at (#2,#3) {#4};}
+\newcommand{\erdWeakEntity}[4]{\node[weak entity] (#1) at (#2,#3) {#4};}
 % Hai bản số đặt ở hai đầu liên kết, theo thứ tự trong bảng quan hệ.
 \newcommand{\erdLink}[7]{%
   \node[relation] (rel) at (#3,#4) {#5};
   \draw (#1) -- node[count label,midway]{#6} (rel)
              -- node[count label,midway]{#7} (#2);}
-% Mỗi thuộc tính nối riêng với cạnh ngoài của thực thể.
+\newcommand{\erdWeakLink}[7]{%
+  \node[weak relation] (rel) at (#3,#4) {#5};
+  \draw (#1) -- node[count label,midway]{#6} (rel)
+             -- node[count label,midway]{#7} (#2);}
+% Mỗi thuộc tính nối riêng với cạnh ngoài của thực thể; phần tử đầu là khóa chính gạch chân.
 \newcommand{\erdAttrs}[4]{%
   \foreach \att [count=\i] in {#4}{
     \ifdim #2pt<0pt \def\attSide{east}\else \def\attSide{west}\fi
     \pgfmathsetmacro{\erdSpread}{(2*\i-#3-1)/max(1,#3-1)}
-    \node[attribute,anchor=\attSide] (attr) at
-      ([xshift={#2*(1-.22*\erdSpread*\erdSpread)*1cm},yshift={((#3+1)/2-\i)*.81cm}]#1.center) {\att};
+    \ifnum\i=1
+      \node[key attribute,anchor=\attSide] (attr) at
+        ([xshift={#2*(1-.22*\erdSpread*\erdSpread)*1cm},yshift={((#3+1)/2-\i)*.76cm}]#1.center) {\underline{\att}};
+    \else
+      \node[attribute,anchor=\attSide] (attr) at
+        ([xshift={#2*(1-.22*\erdSpread*\erdSpread)*1cm},yshift={((#3+1)/2-\i)*.76cm}]#1.center) {\att};
+    \fi
     % Rải đều điểm nối dọc cạnh thực thể để các nhánh không chồng nét.
     \pgfmathsetlengthmacro{\erdOffset}{((#3+1)/2-\i)*9mm/#3}
     \ifdim #2pt<0pt \def\erdSide{west}\else \def\erdSide{east}\fi
@@ -607,9 +673,7 @@ Trong nghiệp vụ có \textbf{5 cặp thực thể} liên hệ theo kiểu nhi
 \newcommand{\erdPage}[2]{\clearpage\erdHeading{#1}\noindent #2\par\medskip}
 
 \erdHeading{a) Sơ đồ tổng quan}
-\noindent Hình chữ nhật biểu diễn thực thể, hình thoi biểu diễn liên kết và hình
-elip biểu diễn thuộc tính. Bản số ở mỗi đầu cho biết số đối tượng ở đầu đó
-có thể gắn với một đối tượng ở đầu kia.
+\noindent Theo chuẩn ký pháp Chen: \textbf{hình chữ nhật đơn} (nền trắng) biểu diễn thực thể mạnh; \textbf{hình chữ nhật kép} (nền xám nhạt) biểu diễn thực thể yếu hoặc thực thể kết hợp phụ thuộc tồn tại vào thực thể cha; \textbf{hình thoi đơn} và \textbf{hình thoi kép} biểu diễn liên kết thường và liên kết xác định; \textbf{hình elip} biểu diễn thuộc tính (elip nền xám có chữ gạch chân biểu diễn thuộc tính khóa chính). Bản số ở mỗi đầu cho biết số bản ghi ở đầu đó có thể gắn với một bản ghi ở đầu kia.
 
 \begin{figure}[H]
 \centering
@@ -617,52 +681,52 @@ có thể gắn với một đối tượng ở đầu kia.
 \begin{tikzpicture}[erd,x=6.95cm,y=-5.25cm,relation/.append style={aspect=1.85},entity/.append style={font=\sffamily\bfseries\normalsize}]
 \erdEntity{e1}{0}{0}{Khu vực}
 \erdEntity{e2}{1}{0}{Bàn}
-\erdEntity{e4}{2}{0}{Chi tiết\\đặt bàn}
+\erdWeakEntity{e4}{2}{0}{Chi tiết\\đặt bàn}
 \erdEntity{e3}{3}{0}{Phiếu đặt bàn}
 \erdEntity{e7}{4}{0}{Nhóm\\gộp phiên}
 \erdEntity{e11}{0}{1}{Nhân viên}
-\erdEntity{e5}{1}{1}{Phân bổ bàn}
+\erdWeakEntity{e5}{1}{1}{Phân bổ bàn}
 \erdEntity{e6}{2}{1}{Phiên phục vụ}
-\erdEntity{e8}{4}{1}{Chi tiết\\nhóm gộp}
-\erdEntity{e12}{0}{2}{Phân công\\phục vụ}
+\erdWeakEntity{e8}{4}{1}{Chi tiết\\nhóm gộp}
+\erdWeakEntity{e12}{0}{2}{Phân công\\phục vụ}
 \erdEntity{e15}{1}{2}{Đơn gọi món}
 \erdEntity{e9}{3}{2}{Sự kiện\\tách phiên}
-\erdEntity{e10}{4}{2}{Chi tiết\\tách phiên}
-\erdEntity{e18}{0}{3}{Phiếu\\chế biến}
-\erdEntity{e16}{1}{3}{Chi tiết\\order}
-\erdEntity{e23}{2}{3}{Áp dụng\\khuyến mãi}
+\erdWeakEntity{e10}{4}{2}{Chi tiết\\tách phiên}
+\erdWeakEntity{e18}{0}{3}{Phiếu\\chế biến}
+\erdWeakEntity{e16}{1}{3}{Chi tiết\\order}
+\erdWeakEntity{e23}{2}{3}{Áp dụng\\khuyến mãi}
 \erdEntity{e19}{3}{4}{Hóa đơn}
-\erdEntity{e21}{4}{4}{Giao dịch\\thanh toán}
-\erdEntity{e20}{1}{4}{Chi tiết\\hóa đơn}
+\erdWeakEntity{e21}{4}{4}{Giao dịch\\thanh toán}
+\erdWeakEntity{e20}{1}{4}{Chi tiết\\hóa đơn}
 \erdEntity{e17}{0}{5}{Quầy xử lý}
 \erdEntity{e14}{1}{5}{Món}
 \erdEntity{e22}{2}{5}{Khuyến mãi}
 \erdEntity{e13}{1}{6}{Danh mục\\món}
 \erdLink{e1}{e2}{0.5}{0}{Chứa}{1}{0..n}
-\erdLink{e3}{e4}{2.5}{0}{Gồm}{1}{1..n}
-\erdLink{e2}{e4}{1.5}{0}{Giữ chỗ}{1}{0..n}
+\erdWeakLink{e3}{e4}{2.5}{0}{Gồm}{1}{1..n}
+\erdWeakLink{e2}{e4}{1.5}{0}{Giữ chỗ}{1}{0..n}
 \erdLink{e3}{e6}{2.5}{0.5}{Mở}{0..1}{0..n}
-\erdLink{e6}{e5}{1.5}{1}{Sử dụng}{1}{1..n}
-\erdLink{e2}{e5}{1}{0.5}{Được gán}{1}{0..n}
-\erdLink{e7}{e8}{4}{0.5}{Gồm}{1}{1..n}
-\erdLink{e6}{e8}{3}{1}{Tham gia}{1}{0..n}
+\erdWeakLink{e6}{e5}{1.5}{1}{Sử dụng}{1}{1..n}
+\erdWeakLink{e2}{e5}{1}{0.5}{Được gán}{1}{0..n}
+\erdWeakLink{e7}{e8}{4}{0.5}{Gồm}{1}{1..n}
+\erdWeakLink{e6}{e8}{3}{1}{Tham gia}{1}{0..n}
 \erdLink{e6}{e9}{2.5}{1.5}{Phiên gốc}{1}{0..n}
-\erdLink{e9}{e10}{3.5}{2}{Sinh ra}{1}{1..n}
-\erdLink{e6}{e10}{3.35}{1.45}{Phiên mới}{1}{0..1}
-\erdLink{e11}{e12}{0}{1.5}{Đảm nhận}{1}{0..n}
-\erdLink{e6}{e12}{0.68}{1.48}{Bố trí}{1}{0..n}
+\erdWeakLink{e9}{e10}{3.5}{2}{Sinh ra}{1}{1..n}
+\erdWeakLink{e6}{e10}{3.35}{1.45}{Phiên mới}{1}{0..1}
+\erdWeakLink{e11}{e12}{0}{1.5}{Đảm nhận}{1}{0..n}
+\erdWeakLink{e6}{e12}{0.68}{1.48}{Bố trí}{1}{0..n}
 \erdLink{e13}{e14}{1}{5.5}{Xếp nhóm}{1}{0..n}
 \erdLink{e17}{e14}{0.5}{5}{Mặc định}{1}{0..n}
 \erdLink{e6}{e15}{1.5}{1.5}{Phát sinh}{1}{0..n}
-\erdLink{e15}{e16}{1}{2.5}{Gồm}{1}{1..n}
+\erdWeakLink{e15}{e16}{1}{2.5}{Gồm}{1}{1..n}
 \erdLink{e14}{e16}{0.48}{4}{Được gọi}{1}{0..n}
-\erdLink{e16}{e18}{0.5}{3}{Yêu cầu}{1}{0..1}
+\erdWeakLink{e16}{e18}{0.5}{3}{Yêu cầu}{1}{0..1}
 \erdLink{e17}{e18}{0}{4}{Tiếp nhận}{1}{0..n}
 \erdLink{e12}{e18}{0}{2.5}{Giao món}{0..1}{0..n}
-\erdLink{e19}{e20}{2.47}{4}{Gồm}{1}{1..n}
-\erdLink{e16}{e20}{1}{3.5}{Phân bổ}{1}{0..n}
-\erdLink{e19}{e21}{3.5}{4}{Ghi nhận}{1}{0..n}
-\node[relation] (promo) at (2,4.55) {Áp dụng};
+\erdWeakLink{e19}{e20}{2.47}{4}{Gồm}{1}{1..n}
+\erdWeakLink{e16}{e20}{1}{3.5}{Phân bổ}{1}{0..n}
+\erdWeakLink{e19}{e21}{3.5}{4}{Ghi nhận}{1}{0..n}
+\node[weak relation] (promo) at (2,4.55) {Áp dụng};
 \draw[preaction={draw=white,line width=4pt}] (e23) -- node[count label,pos=.32]{0..n} (promo);
 \draw (promo) -- node[count label,midway]{1} (e22);
 \erdLink{e14}{e22}{1.5}{4.72}{Món mua}{0..1}{0..n}
@@ -671,7 +735,7 @@ có thể gắn với một đối tượng ở đầu kia.
 \erdLink{e19}{e23}{2.5}{3.5}{Giảm giá}{0..1}{0..n}
 \erdLink{e16}{e23}{1.5}{3}{Tặng món}{0..1}{0..1}
 \end{tikzpicture}}
-\caption{Tổng quan 23 thực thể và 30 liên kết của hệ thống}\label{fig:erd}
+\caption{Tổng quan 23 thực thể và 30 liên kết của hệ thống theo ký pháp Chen}\label{fig:erd}
 \end{figure}
 
 \erdPage{b) Cụm 1 — Bàn và đặt bàn}{Một phiếu đặt có thể giữ nhiều bàn. Khi khách đến, phiên phục vụ ghi nhận các lần phân bổ bàn, kể cả khi khách chuyển bàn trong phiên.}
@@ -680,23 +744,23 @@ có thể gắn với một đối tượng ở đầu kia.
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[erd,y=-1.23cm]
 \erdEntity{e1}{-3.45}{0}{Khu vực}
-\erdAttrs{e1}{-2.65}{3}{Tên khu vực,Mô tả,Trạng thái}
+\erdAttrs{e1}{-2.65}{4}{Mã khu vực,Tên khu vực,Mô tả,Trạng thái}
 \erdEntity{e2}{3.45}{0}{Bàn}
-\erdAttrs{e2}{2.65}{4}{Tên bàn,Sức chứa,Trạng thái,Ghi chú}
-\erdEntity{e4}{-3.45}{5}{Chi tiết\\đặt bàn}
-\erdAttrs{e4}{-2.65}{1}{Ghi chú}
-\erdEntity{e5}{3.45}{5}{Phân bổ bàn}
-\erdAttrs{e5}{2.65}{3}{Bắt đầu,Kết thúc,Lý do kết thúc}
-\erdEntity{e3}{-3.45}{12}{Phiếu đặt bàn}
-\erdAttrs{e3}{-2.65}{9}{Người đặt,Số điện thoại,Số khách,Giờ đến,Dự kiến kết thúc,Ngày giờ tạo,Trạng thái,Yêu cầu đặc biệt,Ghi chú}
-\erdEntity{e6}{3.45}{12}{Phiên phục vụ}
-\erdAttrs{e6}{2.65}{5}{Bắt đầu,Kết thúc,Số khách,Trạng thái,Ghi chú}
+\erdAttrs{e2}{2.65}{5}{Mã bàn,Tên bàn,Sức chứa,Trạng thái,Ghi chú}
+\erdWeakEntity{e4}{-3.45}{5}{Chi tiết\\đặt bàn}
+\erdAttrs{e4}{-2.65}{2}{Mã chi tiết đặt,Ghi chú}
+\erdWeakEntity{e5}{3.45}{5}{Phân bổ bàn}
+\erdAttrs{e5}{2.65}{4}{Mã phân bổ,Bắt đầu,Kết thúc,Lý do kết thúc}
+\erdEntity{e3}{-3.45}{12.3}{Phiếu đặt bàn}
+\erdAttrs{e3}{-2.65}{10}{Mã đặt bàn,Người đặt,Số điện thoại,Số khách,Giờ đến,Dự kiến kết thúc,Ngày giờ tạo,Trạng thái,Yêu cầu đặc biệt,Ghi chú}
+\erdEntity{e6}{3.45}{12.3}{Phiên phục vụ}
+\erdAttrs{e6}{2.65}{6}{Mã phiên,Bắt đầu,Kết thúc,Số khách,Trạng thái,Ghi chú}
 \erdLink{e1}{e2}{0}{0}{Chứa}{1}{0..n}
-\erdLink{e3}{e4}{-3.45}{8.5}{Gồm}{1}{1..n}
-\erdLink{e2}{e4}{0}{2.5}{Giữ chỗ}{1}{0..n}
-\erdLink{e3}{e6}{0}{12}{Mở}{0..1}{0..n}
-\erdLink{e6}{e5}{3.45}{8.5}{Sử dụng}{1}{1..n}
-\erdLink{e2}{e5}{3.45}{2.5}{Được gán}{1}{0..n}
+\erdWeakLink{e3}{e4}{-3.45}{8.65}{Gồm}{1}{1..n}
+\erdWeakLink{e2}{e4}{0}{2.5}{Giữ chỗ}{1}{0..n}
+\erdLink{e3}{e6}{0}{12.3}{Mở}{0..1}{0..n}
+\erdWeakLink{e6}{e5}{3.45}{8.65}{Sử dụng}{1}{1..n}
+\erdWeakLink{e2}{e5}{3.45}{2.5}{Được gán}{1}{0..n}
 \end{tikzpicture}}
 \caption{Từ phiếu đặt bàn đến phiên phục vụ}\label{fig:erd-cum1}
 \end{figure}
@@ -707,25 +771,25 @@ có thể gắn với một đối tượng ở đầu kia.
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[erd,y=-1.23cm]
 \erdEntity{e11}{-3.45}{0}{Nhân viên}
-\erdAttrs{e11}{-2.65}{6}{Họ tên,Số điện thoại,Vai trò,Trạng thái,Tên đăng nhập,Mật khẩu đã băm}
+\erdAttrs{e11}{-2.65}{7}{Mã nhân viên,Họ tên,Số điện thoại,Vai trò,Trạng thái,Tên đăng nhập,Mật khẩu băm}
 \erdEntity{e7}{3.45}{0}{Nhóm\\gộp phiên}
-\erdAttrs{e7}{2.65}{4}{Ngày giờ tạo,Kết thúc,Trạng thái,Ghi chú}
-\erdEntity{e12}{-3.45}{5}{Phân công\\phục vụ}
-\erdAttrs{e12}{-2.65}{4}{Bắt đầu,Kết thúc,Vai trò phục vụ,Trạng thái}
-\erdEntity{e8}{3.45}{5}{Chi tiết\\nhóm gộp}
-\erdAttrs{e8}{2.65}{3}{Giờ tham gia,Giờ rời nhóm,Vai trò nhóm}
-\erdEntity{e6}{0}{9}{Phiên phục vụ}
-\erdEntity{e9}{-3.45}{14}{Sự kiện\\tách phiên}
-\erdAttrs{e9}{-2.65}{5}{Thời điểm tách,Khách trước tách,Khách còn lại,Lý do tách,Ghi chú}
-\erdEntity{e10}{3.45}{14}{Chi tiết\\tách phiên}
-\erdAttrs{e10}{2.65}{2}{Số khách tách,Ghi chú}
-\erdLink{e7}{e8}{3.45}{2.5}{Gồm}{1}{1..n}
-\erdLink{e6}{e8}{1.5}{7}{Tham gia}{1}{0..n}
-\erdLink{e6}{e9}{-1.5}{11.5}{Phiên gốc}{1}{0..n}
-\erdLink{e9}{e10}{0}{14}{Sinh ra}{1}{1..n}
-\erdLink{e6}{e10}{1.5}{11.5}{Phiên mới}{1}{0..1}
-\erdLink{e11}{e12}{-3.45}{2.5}{Đảm nhận}{1}{0..n}
-\erdLink{e6}{e12}{-1.5}{7}{Bố trí}{1}{0..n}
+\erdAttrs{e7}{2.65}{5}{Mã nhóm gộp,Ngày giờ tạo,Kết thúc,Trạng thái,Ghi chú}
+\erdWeakEntity{e12}{-3.45}{5.4}{Phân công\\phục vụ}
+\erdAttrs{e12}{-2.65}{5}{Mã phân công,Bắt đầu,Kết thúc,Vai trò phục vụ,Trạng thái}
+\erdWeakEntity{e8}{3.45}{5.4}{Chi tiết\\nhóm gộp}
+\erdAttrs{e8}{2.65}{4}{Mã chi tiết nhóm,Giờ tham gia,Giờ rời nhóm,Vai trò nhóm}
+\erdEntity{e6}{0}{9.4}{Phiên phục vụ}
+\erdEntity{e9}{-3.45}{14.4}{Sự kiện\\tách phiên}
+\erdAttrs{e9}{-2.65}{6}{Mã sự kiện,Thời điểm tách,Khách trước tách,Khách còn lại,Lý do tách,Ghi chú}
+\erdWeakEntity{e10}{3.45}{14.4}{Chi tiết\\tách phiên}
+\erdAttrs{e10}{2.65}{3}{Mã chi tiết tách,Số khách tách,Ghi chú}
+\erdWeakLink{e7}{e8}{3.45}{2.7}{Gồm}{1}{1..n}
+\erdWeakLink{e6}{e8}{1.5}{7.4}{Tham gia}{1}{0..n}
+\erdLink{e6}{e9}{-1.5}{11.9}{Phiên gốc}{1}{0..n}
+\erdWeakLink{e9}{e10}{0}{14.4}{Sinh ra}{1}{1..n}
+\erdWeakLink{e6}{e10}{1.5}{11.9}{Phiên mới}{1}{0..1}
+\erdWeakLink{e11}{e12}{-3.45}{2.7}{Đảm nhận}{1}{0..n}
+\erdWeakLink{e6}{e12}{-1.5}{7.4}{Bố trí}{1}{0..n}
 \end{tikzpicture}}
 \caption{Phân công nhân viên và lịch sử gộp, tách phiên}\label{fig:erd-cum1-phien}
 \end{figure}
@@ -736,27 +800,27 @@ có thể gắn với một đối tượng ở đầu kia.
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[erd,y=-1cm]
 \erdEntity{e6}{-3.45}{0}{Phiên phục vụ}
-\erdEntity{e12}{3.45}{0}{Phân công\\phục vụ}
-\erdEntity{e15}{-3.45}{4.6}{Đơn gọi món}
-\erdAttrs{e15}{-2.65}{4}{Ngày giờ tạo,Giờ xác nhận,Trạng thái,Ghi chú}
-\erdEntity{e18}{3.45}{4.6}{Phiếu\\chế biến}
-\erdAttrs{e18}{2.65}{7}{Giờ tạo,Giờ bắt đầu xử lý,Giờ hoàn thành,Giờ thông báo,Giờ giao món,Trạng thái xử lý,Ghi chú}
-\erdEntity{e16}{-3.45}{11}{Chi tiết\\order}
-\erdAttrs{e16}{-2.65}{10}{Tên món khi gọi,Đơn vị khi gọi,Số lượng,Giá niêm yết,Giá tính tiền,Thành tiền,Loại dòng,Trạng thái dòng,Giờ gọi,Ghi chú}
-\erdEntity{e17}{3.45}{11}{Quầy xử lý}
-\erdAttrs{e17}{2.65}{5}{Tên quầy,Loại quầy,Vị trí,Trạng thái,Mô tả}
-\erdEntity{e14}{-3.45}{17.8}{Món}
-\erdAttrs{e14}{-2.65}{5}{Tên món,Đơn vị tính,Đơn giá,Mô tả,Trạng thái}
-\erdEntity{e13}{3.45}{17.8}{Danh mục\\món}
-\erdAttrs{e13}{2.65}{3}{Tên danh mục,Mô tả,Trạng thái}
-\erdLink{e13}{e14}{0}{17.8}{Xếp nhóm}{1}{0..n}
-\erdLink{e17}{e14}{0}{14.4}{Mặc định}{1}{0..n}
-\erdLink{e6}{e15}{-3.45}{2.3}{Phát sinh}{1}{0..n}
-\erdLink{e15}{e16}{-3.45}{7.8}{Gồm}{1}{1..n}
-\erdLink{e14}{e16}{-3.45}{14.4}{Được gọi}{1}{0..n}
-\erdLink{e16}{e18}{0}{7.8}{Yêu cầu}{1}{0..1}
-\erdLink{e17}{e18}{3.45}{7.8}{Tiếp nhận}{1}{0..n}
-\erdLink{e12}{e18}{3.45}{2.3}{Giao món}{0..1}{0..n}
+\erdWeakEntity{e12}{3.45}{0}{Phân công\\phục vụ}
+\erdEntity{e15}{-3.45}{4.8}{Đơn gọi món}
+\erdAttrs{e15}{-2.65}{5}{Mã order,Ngày giờ tạo,Giờ xác nhận,Trạng thái,Ghi chú}
+\erdWeakEntity{e18}{3.45}{4.8}{Phiếu\\chế biến}
+\erdAttrs{e18}{2.65}{8}{Mã phiếu CB,Giờ tạo,Giờ bắt đầu xử lý,Giờ hoàn thành,Giờ thông báo,Giờ giao món,Trạng thái xử lý,Ghi chú}
+\erdWeakEntity{e16}{-3.45}{11.6}{Chi tiết\\order}
+\erdAttrs{e16}{-2.65}{11}{Mã chi tiết order,Tên món khi gọi,Đơn vị khi gọi,Số lượng,Giá niêm yết,Giá tính tiền,Thành tiền,Loại dòng,Trạng thái dòng,Giờ gọi,Ghi chú}
+\erdEntity{e17}{3.45}{11.6}{Quầy xử lý}
+\erdAttrs{e17}{2.65}{6}{Mã quầy,Tên quầy,Loại quầy,Vị trí,Trạng thái,Mô tả}
+\erdEntity{e14}{-3.45}{18.6}{Món}
+\erdAttrs{e14}{-2.65}{6}{Mã món,Tên món,Đơn vị tính,Đơn giá,Mô tả,Trạng thái}
+\erdEntity{e13}{3.45}{18.6}{Danh mục\\món}
+\erdAttrs{e13}{2.65}{4}{Mã danh mục,Tên danh mục,Mô tả,Trạng thái}
+\erdLink{e13}{e14}{0}{18.6}{Xếp nhóm}{1}{0..n}
+\erdLink{e17}{e14}{0}{15.1}{Mặc định}{1}{0..n}
+\erdLink{e6}{e15}{-3.45}{2.4}{Phát sinh}{1}{0..n}
+\erdWeakLink{e15}{e16}{-3.45}{8.2}{Gồm}{1}{1..n}
+\erdLink{e14}{e16}{-3.45}{15.1}{Được gọi}{1}{0..n}
+\erdWeakLink{e16}{e18}{0}{8.2}{Yêu cầu}{1}{0..1}
+\erdLink{e17}{e18}{3.45}{8.2}{Tiếp nhận}{1}{0..n}
+\erdLink{e12}{e18}{3.45}{2.4}{Giao món}{0..1}{0..n}
 \end{tikzpicture}}
 \caption{Từ đơn gọi món đến phiếu chế biến}\label{fig:erd-cum2}
 \end{figure}
@@ -767,29 +831,29 @@ có thể gắn với một đối tượng ở đầu kia.
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[erd,y=-1cm]
 \erdEntity{e6}{-3.45}{0}{Phiên phục vụ}
-\erdEntity{e21}{3.45}{0}{Giao dịch\\thanh toán}
-\erdAttrs{e21}{2.65}{7}{Giờ giao dịch,Loại giao dịch,Phương thức,Số tiền,Trạng thái,Mã tham chiếu,Ghi chú}
-\erdEntity{e23}{-3.45}{6}{Áp dụng\\khuyến mãi}
-\erdAttrs{e23}{-2.65}{4}{Lượng mua đã dùng,Số lượng đã tặng,Số tiền giảm,Giờ áp dụng}
-\erdEntity{e19}{3.45}{6}{Hóa đơn}
-\erdAttrs{e19}{2.65}{6}{Thời điểm lập,Tổng tiền hàng,Tổng giảm giá,Tổng phải thu,Trạng thái,Ghi chú}
-\erdEntity{e22}{-3.45}{12.5}{Khuyến mãi}
-\erdAttrs{e22}{-2.65}{10}{Tên khuyến mãi,Loại khuyến mãi,Bắt đầu,Kết thúc,Số lượng mua,Số lượng tặng,Tỷ lệ giảm,Mức chi tối thiểu,Trạng thái,Mô tả}
-\erdEntity{e20}{3.45}{12.5}{Chi tiết\\hóa đơn}
-\erdAttrs{e20}{2.65}{4}{Kiểu phân bổ,Lượng phân bổ,Tiền phân bổ,Ghi chú}
-\erdEntity{e14}{-3.45}{19}{Món}
-\erdEntity{e16}{3.45}{19}{Chi tiết\\order}
-\erdLink{e19}{e20}{3.45}{9.25}{Gồm}{1}{1..n}
-\erdLink{e16}{e20}{3.45}{15.75}{Phân bổ}{1}{0..n}
-\erdLink{e19}{e21}{3.45}{3}{Ghi nhận}{1}{0..n}
-\erdLink{e22}{e23}{-3.45}{9.25}{Áp dụng}{1}{0..n}
-\erdLink{e14}{e22}{-4.78}{16.3}{Món mua}{0..1}{0..n}
-\erdLink{e14}{e22}{-2.12}{16.3}{Món tặng}{0..1}{0..n}
-\erdLink{e6}{e23}{-3.45}{3}{Theo phiên}{0..1}{0..n}
-\erdLink{e19}{e23}{0}{6}{Giảm giá}{0..1}{0..n}
-\node[relation] (gift) at (0,12.5) {Tặng món};
-\draw (e23.south east) -- (0,8.5) node[count label]{0..1} -- (gift)
-      -- (0,16.5) node[count label]{0..1} -- (e16.north west);
+\erdWeakEntity{e21}{3.45}{0}{Giao dịch\\thanh toán}
+\erdAttrs{e21}{2.65}{8}{Mã giao dịch,Giờ giao dịch,Loại giao dịch,Phương thức,Số tiền,Trạng thái,Mã tham chiếu,Ghi chú}
+\erdWeakEntity{e23}{-3.45}{6.4}{Áp dụng\\khuyến mãi}
+\erdAttrs{e23}{-2.65}{5}{Mã áp dụng,Lượng mua đã dùng,Số lượng đã tặng,Số tiền giảm,Giờ áp dụng}
+\erdEntity{e19}{3.45}{6.4}{Hóa đơn}
+\erdAttrs{e19}{2.65}{7}{Mã hóa đơn,Thời điểm lập,Tổng tiền hàng,Tổng giảm giá,Tổng phải thu,Trạng thái,Ghi chú}
+\erdEntity{e22}{-3.45}{13.2}{Khuyến mãi}
+\erdAttrs{e22}{-2.65}{11}{Mã khuyến mãi,Tên khuyến mãi,Loại khuyến mãi,Bắt đầu,Kết thúc,Số lượng mua,Số lượng tặng,Tỷ lệ giảm,Mức chi tối thiểu,Trạng thái,Mô tả}
+\erdWeakEntity{e20}{3.45}{13.2}{Chi tiết\\hóa đơn}
+\erdAttrs{e20}{2.65}{5}{Mã chi tiết HĐ,Kiểu phân bổ,Lượng phân bổ,Tiền phân bổ,Ghi chú}
+\erdEntity{e14}{-3.45}{19.8}{Món}
+\erdWeakEntity{e16}{3.45}{19.8}{Chi tiết\\order}
+\erdWeakLink{e19}{e20}{3.45}{9.8}{Gồm}{1}{1..n}
+\erdWeakLink{e16}{e20}{3.45}{16.5}{Phân bổ}{1}{0..n}
+\erdWeakLink{e19}{e21}{3.45}{3.2}{Ghi nhận}{1}{0..n}
+\erdWeakLink{e22}{e23}{-3.45}{9.8}{Áp dụng}{1}{0..n}
+\erdLink{e14}{e22}{-4.78}{16.9}{Món mua}{0..1}{0..n}
+\erdLink{e14}{e22}{-2.12}{16.9}{Món tặng}{0..1}{0..n}
+\erdLink{e6}{e23}{-3.45}{3.2}{Theo phiên}{0..1}{0..n}
+\erdLink{e19}{e23}{0}{6.4}{Giảm giá}{0..1}{0..n}
+\node[relation] (gift) at (0,13.2) {Tặng món};
+\draw (e23.south east) -- (0,8.9) node[count label]{0..1} -- (gift)
+      -- (0,17.2) node[count label]{0..1} -- (e16.north west);
 \end{tikzpicture}}
 \caption{Phân bổ tiền món, áp dụng khuyến mãi và thanh toán}\label{fig:erd-cum2-tien}
 \end{figure}

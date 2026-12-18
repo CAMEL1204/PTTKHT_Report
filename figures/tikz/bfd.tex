@@ -1,0 +1,102 @@
+\begin{tikzpicture}[
+  x=1mm, y=-1mm,
+  >=Stealth,
+  every node/.style={font=\sffamily, align=center, text=black},
+  rootbox/.style={draw=black!85, fill=gray!22, line width=0.9pt, minimum width=106mm, minimum height=14mm, font=\sffamily\bfseries\normalsize, inner sep=3mm},
+  l1box/.style={draw=black!80, fill=gray!14, line width=0.8pt, text width=31.5mm, minimum height=17mm, font=\sffamily\bfseries\footnotesize, inner sep=1.8mm},
+  l2box/.style={draw=black!75, fill=white, line width=0.65pt, text width=30.0mm, minimum height=16.5mm, font=\sffamily\scriptsize, inner sep=1.5mm},
+  bus/.style={draw=black!80, line width=0.75pt},
+  leaf/.style={draw=black!75, line width=0.65pt, ->}
+]
+  % Gốc mức 0
+  \node[rootbox] (root) at (154, 9) {0. Hệ thống Web App Quản lý\\Phục vụ Bàn Nhà hàng Bia hơi Bách Khoa};
+  \coordinate (topbus) at (154, 23);
+  \draw[bus] (root.south) -- (topbus);
+  \draw[bus] (21, 23) -- (287, 23);
+  \node[l1box] (g1) at (21.0, 37) {1. Quản lý Khu\\vực và Bàn (FR01)};
+  \draw[bus, ->] (21.0, 23) -- (g1.north);
+  \node[l2box, anchor=west] (l1_1) at (6.4, 60.0) {1.1. Quản lý khu\\vực (KHU\_VUC)};
+  \draw[leaf] (3.4, 60.0) -- (l1_1.west);
+  \node[l2box, anchor=west] (l1_2) at (6.4, 81.5) {1.2. Quản lý danh\\mục bàn và sức\\chứa (BAN)};
+  \draw[leaf] (3.4, 81.5) -- (l1_2.west);
+  \node[l2box, anchor=west] (l1_3) at (6.4, 103.0) {1.3. Theo dõi sơ\\đồ trạng thái\\bàn trực quan};
+  \draw[leaf] (3.4, 103.0) -- (l1_3.west);
+  \draw[bus] (3.4, 45.5) -- (3.4, 103.0);
+  \node[l1box] (g2) at (59.0, 37) {2. Quản lý Đặt bàn và\\Phân bổ bàn (FR02)};
+  \draw[bus, ->] (59.0, 23) -- (g2.north);
+  \node[l2box, anchor=west] (l2_1) at (44.4, 60.0) {2.1. Tiếp nhận và\\xác nhận phiếu\\đặt bàn (BR02)};
+  \draw[leaf] (41.4, 60.0) -- (l2_1.west);
+  \node[l2box, anchor=west] (l2_2) at (44.4, 81.5) {2.2. Tra cứu bàn khả\\dụng theo khung giờ};
+  \draw[leaf] (41.4, 81.5) -- (l2_2.west);
+  \node[l2box, anchor=west] (l2_3) at (44.4, 103.0) {2.3. Phân bổ bàn\\theo thời gian\\cho phiên (BR01)};
+  \draw[leaf] (41.4, 103.0) -- (l2_3.west);
+  \node[l2box, anchor=west] (l2_4) at (44.4, 124.5) {2.4. Hủy phiếu đặt /\\Đánh dấu không đến};
+  \draw[leaf] (41.4, 124.5) -- (l2_4.west);
+  \draw[bus] (41.4, 45.5) -- (41.4, 124.5);
+  \node[l1box] (g3) at (97.0, 37) {3. Quản lý Phiên, Gộp\\và Tách phiên (FR03)};
+  \draw[bus, ->] (97.0, 23) -- (g3.north);
+  \node[l2box, anchor=west] (l3_1) at (82.4, 60.0) {3.1. Mở phiên từ\\đặt bàn (1:0..N)\\hoặc vãng lai};
+  \draw[leaf] (79.4, 60.0) -- (l3_1.west);
+  \node[l2box, anchor=west] (l3_2) at (82.4, 81.5) {3.2. Chuyển bàn\\trong phiên\\(CHUYEN\_BAN)};
+  \draw[leaf] (79.4, 81.5) -- (l3_2.west);
+  \node[l2box, anchor=west] (l3_3) at (82.4, 103.0) {3.3. Gộp nhiều\\phiên vào nhóm\\(BR03, BR04, BR05)};
+  \draw[leaf] (79.4, 103.0) -- (l3_3.west);
+  \node[l2box, anchor=west] (l3_4) at (82.4, 124.5) {3.4. Tách phiên và\\cân bằng số khách\\(BR06, BR07)};
+  \draw[leaf] (79.4, 124.5) -- (l3_4.west);
+  \draw[bus] (79.4, 45.5) -- (79.4, 124.5);
+  \node[l1box] (g4) at (135.0, 37) {4. Quản lý Nhân viên\\và Phân công (FR04)};
+  \draw[bus, ->] (135.0, 23) -- (g4.north);
+  \node[l2box, anchor=west] (l4_1) at (120.4, 60.0) {4.1. Quản lý hồ\\sơ nhân viên\\theo 5 vai trò};
+  \draw[leaf] (117.4, 60.0) -- (l4_1.west);
+  \node[l2box, anchor=west] (l4_2) at (120.4, 81.5) {4.2. Phân công\\phục vụ chính /\\hỗ trợ theo phiên};
+  \draw[leaf] (117.4, 81.5) -- (l4_2.west);
+  \node[l2box, anchor=west] (l4_3) at (120.4, 103.0) {4.3. Kết thúc lượt\\phân công phục vụ};
+  \draw[leaf] (117.4, 103.0) -- (l4_3.west);
+  \node[l2box, anchor=west] (l4_4) at (120.4, 124.5) {4.4. Cấp, khóa, đặt lại\\mật khẩu tài khoản};
+  \draw[leaf] (117.4, 124.5) -- (l4_4.west);
+  \draw[bus] (117.4, 45.5) -- (117.4, 124.5);
+  \node[l1box] (g5) at (173.0, 37) {5. Quản lý Thực đơn\\và Quầy xử lý (FR05)};
+  \draw[bus, ->] (173.0, 23) -- (g5.north);
+  \node[l2box, anchor=west] (l5_1) at (158.4, 60.0) {5.1. Quản lý quầy\\BEP, BIA, DO\_UONG};
+  \draw[leaf] (155.4, 60.0) -- (l5_1.west);
+  \node[l2box, anchor=west] (l5_2) at (158.4, 81.5) {5.2. Quản lý\\danh mục món};
+  \draw[leaf] (155.4, 81.5) -- (l5_2.west);
+  \node[l2box, anchor=west] (l5_3) at (158.4, 103.0) {5.3. Quản lý món,\\quy cách bán, giá\\và quầy mặc định};
+  \draw[leaf] (155.4, 103.0) -- (l5_3.west);
+  \node[l2box, anchor=west] (l5_4) at (158.4, 124.5) {5.4. Cập nhật\\trạng thái tạm hết\\món (TAM\_HET)};
+  \draw[leaf] (155.4, 124.5) -- (l5_4.west);
+  \draw[bus] (155.4, 45.5) -- (155.4, 124.5);
+  \node[l1box] (g6) at (211.0, 37) {6. Gọi món, Phân\\quầy và Phiếu\\chế biến (FR06)};
+  \draw[bus, ->] (211.0, 23) -- (g6.north);
+  \node[l2box, anchor=west] (l6_1) at (196.4, 60.0) {6.1. Tạo và xác nhận\\DON\_GOI\_MON /\\CHI\_TIET\_ORDER (BR08)};
+  \draw[leaf] (193.4, 60.0) -- (l6_1.west);
+  \node[l2box, anchor=west] (l6_2) at (196.4, 81.5) {6.2. Phân dòng\\CHI\_TIET\_ORDER xuống\\quầy \& sinh PCB (BR09)};
+  \draw[leaf] (193.4, 81.5) -- (l6_2.west);
+  \node[l2box, anchor=west] (l6_3) at (196.4, 103.0) {6.3. Quầy cập nhật\\DANG\_CHE\_BIEN /\\SAN\_SANG (BR10, BR11)};
+  \draw[leaf] (193.4, 103.0) -- (l6_3.west);
+  \node[l2box, anchor=west] (l6_4) at (196.4, 124.5) {6.4. Phục vụ xác\\nhận đã phục vụ\\(DA\_PHUC\_VU)};
+  \draw[leaf] (193.4, 124.5) -- (l6_4.west);
+  \node[l2box, anchor=west] (l6_5) at (196.4, 146.0) {6.5. Hủy món / Đổi\\món đồng bộ giữa\\Quầy và Phục vụ};
+  \draw[leaf] (193.4, 146.0) -- (l6_5.west);
+  \draw[bus] (193.4, 45.5) -- (193.4, 146.0);
+  \node[l1box] (g7) at (249.0, 37) {7. Quản lý và Áp dụng\\Khuyến mãi (FR07)};
+  \draw[bus, ->] (249.0, 23) -- (g7.north);
+  \node[l2box, anchor=west] (l7_1) at (234.4, 60.0) {7.1. Khai báo khuyến\\mãi MUA\_TANG /\\GIAM\_PHAN\_TRAM};
+  \draw[leaf] (231.4, 60.0) -- (l7_1.west);
+  \node[l2box, anchor=west] (l7_2) at (234.4, 81.5) {7.2. Áp dụng MUA\_TANG\\mức phiên, tạo dòng\\tặng 0đ (BR12, BR13, BR17)};
+  \draw[leaf] (231.4, 81.5) -- (l7_2.west);
+  \node[l2box, anchor=west] (l7_3) at (234.4, 103.0) {7.3. Áp dụng\\GIAM\_PHAN\_TRAM trên\\món không tặng (BR16, BR21)};
+  \draw[leaf] (231.4, 103.0) -- (l7_3.west);
+  \draw[bus] (231.4, 45.5) -- (231.4, 103.0);
+  \node[l1box] (g8) at (287.0, 37) {8. Hóa đơn, Thanh\\toán, Giám sát\\và AI (FR08)};
+  \draw[bus, ->] (287.0, 23) -- (g8.north);
+  \node[l2box, anchor=west] (l8_1) at (272.4, 60.0) {8.1. Lập hóa đơn\\gộp / tách qua\\CHI\_TIET\_HOA\_DON (BR14)};
+  \draw[leaf] (269.4, 60.0) -- (l8_1.west);
+  \node[l2box, anchor=west] (l8_2) at (272.4, 81.5) {8.2. Ghi nhận giao\\dịch THU / HOAN /\\THAT\_BAI (BR15)};
+  \draw[leaf] (269.4, 81.5) -- (l8_2.west);
+  \node[l2box, anchor=west] (l8_3) at (272.4, 103.0) {8.3. Báo cáo doanh\\thu cuối ngày\\bằng AI (BR22)};
+  \draw[leaf] (269.4, 103.0) -- (l8_3.west);
+  \node[l2box, anchor=west] (l8_4) at (272.4, 124.5) {8.4. Giám sát món\\đã hết và thống kê\\đơn phục vụ quá lâu};
+  \draw[leaf] (269.4, 124.5) -- (l8_4.west);
+  \draw[bus] (269.4, 45.5) -- (269.4, 124.5);
+\end{tikzpicture}

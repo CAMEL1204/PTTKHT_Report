@@ -1,21 +1,21 @@
-\begin{tikzpicture}[x=1pt,y=-1pt,>=Stealth,every node/.style={font=\sffamily\fontsize{9}{10}\selectfont,inner sep=1pt},draw=blue!35!black]
+\begin{tikzpicture}[x=1pt,y=-1pt,>=Stealth,every node/.style={font=\sffamily\fontsize{9}{10}\selectfont,inner sep=1pt},draw=black!75]
 \draw[densely dashed,black!45] (34.29,23)--(34.29,449);
-\node[align=center,rounded corners=2pt,draw,fill=blue!9,minimum width=65.57pt,minimum height=24pt] at (34.29,11) {\fitLabel{61.6pt}{\bfseries Quay che bien}\\\fitLabel{61.6pt}{\bfseries (POS PC KDS)}};
+\node[align=center,rounded corners=2pt,draw,fill=gray!14,minimum width=65.57pt,minimum height=24pt] at (34.29,11) {\fitLabel{61.6pt}{\bfseries Quay che bien}\\\fitLabel{61.6pt}{\bfseries (POS PC KDS)}};
 \draw[densely dashed,black!45] (102.86,23)--(102.86,449);
-\node[align=center,rounded corners=2pt,draw,fill=blue!9,minimum width=65.57pt,minimum height=24pt] at (102.86,11) {\fitLabel{61.6pt}{\bfseries QuayKDSWindow}\\\fitLabel{61.6pt}{\bfseries (PyQt6)}};
+\node[align=center,rounded corners=2pt,draw,fill=gray!14,minimum width=65.57pt,minimum height=24pt] at (102.86,11) {\fitLabel{61.6pt}{\bfseries KDSKitchenView}\\\fitLabel{61.6pt}{\bfseries (Web PWA)}};
 \draw[densely dashed,black!45] (171.43,23)--(171.43,449);
-\node[align=center,rounded corners=2pt,draw,fill=blue!9,minimum width=65.57pt,minimum height=24pt] at (171.43,11) {\fitLabel{61.6pt}{\bfseries OrderKitchenService}};
+\node[align=center,rounded corners=2pt,draw,fill=gray!14,minimum width=65.57pt,minimum height=24pt] at (171.43,11) {\fitLabel{61.6pt}{\bfseries OrderKitchenService}};
 \draw[densely dashed,black!45] (240.0,23)--(240.0,449);
-\node[align=center,rounded corners=2pt,draw,fill=blue!9,minimum width=65.57pt,minimum height=24pt] at (240.0,11) {\fitLabel{61.6pt}{\bfseries KitchenTicketSubject}\\\fitLabel{61.6pt}{\bfseries (pyqtSignal)}};
+\node[align=center,rounded corners=2pt,draw,fill=gray!14,minimum width=65.57pt,minimum height=24pt] at (240.0,11) {\fitLabel{61.6pt}{\bfseries RealtimeEventBus}\\\fitLabel{61.6pt}{\bfseries (WebSocket /ws)}};
 \draw[densely dashed,black!45] (308.57,23)--(308.57,449);
-\node[align=center,rounded corners=2pt,draw,fill=blue!9,minimum width=65.57pt,minimum height=24pt] at (308.57,11) {\fitLabel{61.6pt}{\bfseries Order \&}\\\fitLabel{61.6pt}{\bfseries Kitchen Repo}};
+\node[align=center,rounded corners=2pt,draw,fill=gray!14,minimum width=65.57pt,minimum height=24pt] at (308.57,11) {\fitLabel{61.6pt}{\bfseries Order \&}\\\fitLabel{61.6pt}{\bfseries Kitchen Repo}};
 \draw[densely dashed,black!45] (377.14,23)--(377.14,449);
-\node[align=center,rounded corners=2pt,draw,fill=blue!9,minimum width=65.57pt,minimum height=24pt] at (377.14,11) {\fitLabel{61.6pt}{\bfseries GoiMonPOSWidget}\\\fitLabel{61.6pt}{\bfseries (POS Phuc vu)}};
+\node[align=center,rounded corners=2pt,draw,fill=gray!14,minimum width=65.57pt,minimum height=24pt] at (377.14,11) {\fitLabel{61.6pt}{\bfseries OrdersView}\\\fitLabel{61.6pt}{\bfseries (POS Phuc vu)}};
 \draw[densely dashed,black!45] (445.71,23)--(445.71,449);
-\node[align=center,rounded corners=2pt,draw,fill=blue!9,minimum width=65.57pt,minimum height=24pt] at (445.71,11) {\fitLabel{61.6pt}{\bfseries Nhan vien}\\\fitLabel{61.6pt}{\bfseries phuc vu}};
+\node[align=center,rounded corners=2pt,draw,fill=gray!14,minimum width=65.57pt,minimum height=24pt] at (445.71,11) {\fitLabel{61.6pt}{\bfseries Nhan vien}\\\fitLabel{61.6pt}{\bfseries phuc vu}};
 \draw[->] (34.29,39)--(102.86,39);
 \node[fill=white] at (148.2,31) {\fitLabel{390pt}{Xem don CHI\_TIET\_ORDER phan theo quay (DANG\_CHO)}};
-\node[anchor=west,fill=blue!6,inner sep=1pt] at (4,48) {\fitLabel{445pt}{\bfseries alt\quad\normalfont\sffamily\fontsize{9}{10}\selectfont Quy trinh che bien binh thuong}};
+\node[anchor=west,fill=gray!10,inner sep=1pt] at (4,48) {\fitLabel{445pt}{\bfseries alt\quad\normalfont\sffamily\fontsize{9}{10}\selectfont Quy trinh che bien binh thuong}};
 \draw[->] (34.29,70)--(102.86,70);
 \node[fill=white] at (77.25,62) {\fitLabel{390pt}{Bam Bat dau lam}};
 \draw[->] (102.86,86)--(171.43,86);
@@ -35,7 +35,7 @@
 \draw[->] (171.43,198)--(308.57,198);
 \node[fill=white] at (240.0,190) {\fitLabel{390pt}{cap\_nhat\_thoi\_gian\_thong\_bao(ma\_phieu, ThoiGianThongBao=now)}};
 \draw[dashed,->] (240.0,214)--(377.14,214);
-\node[fill=white] at (308.57,206) {\fitLabel{390pt}{emit ticket\_ready\_signal(ma\_phieu, ten\_ban, ten\_mon)}};
+\node[fill=white] at (308.57,206) {\fitLabel{390pt}{broadcast ticket\_ready(ma\_phieu, ten\_ban, ten\_mon)}};
 \draw[dashed,->] (377.14,230)--(445.71,230);
 \node[fill=white] at (336.1,222) {\fitLabel{390pt}{Hien thi thong bao am thanh/Popup mon SAN\_SANG}};
 \draw[->] (445.71,246)--(377.14,246);
@@ -45,14 +45,14 @@
 \draw[->] (171.43,278)--(308.57,278);
 \node[fill=white] at (240.0,270) {\fitLabel{390pt}{update\_phieu(DA\_PHUC\_VU, ThoiGianGiaoMon=now)}};
 \draw[dashed] (2,280)--(478,280);
-\node[anchor=west,fill=blue!6,inner sep=1pt] at (4,287) {\fitLabel{445pt}{\bfseries else\quad\normalfont\sffamily\fontsize{9}{10}\selectfont Huy mon hoac Doi mon dong bo}};
+\node[anchor=west,fill=gray!10,inner sep=1pt] at (4,287) {\fitLabel{445pt}{\bfseries else\quad\normalfont\sffamily\fontsize{9}{10}\selectfont Huy mon hoac Doi mon dong bo}};
 \draw[->] (445.71,309)--(171.43,309);
 \node[fill=white] at (299.55,301) {\fitLabel{390pt}{yeu\_cau\_huy\_hoac\_doi\_mon(ma\_chi\_tiet\_order, ly\_do, mon\_moi\_opt)}};
 \draw[->] (171.43,325)--(308.57,325);
 \node[fill=white] at (240.0,317) {\fitLabel{390pt}{begin\_transaction()}};
 \draw[->] (171.43,341)--(308.57,341);
 \node[fill=white] at (240.0,333) {\fitLabel{390pt}{cap\_nhat\_da\_huy(ma\_chi\_tiet\_order, ma\_phieu, ly\_do, now)}};
-\node[anchor=west,fill=blue!6,inner sep=1pt] at (9,350) {\fitLabel{445pt}{\bfseries opt\quad\normalfont\sffamily\fontsize{9}{10}\selectfont La truong hop Doi mon (mon\_moi\_opt != None)}};
+\node[anchor=west,fill=gray!10,inner sep=1pt] at (9,350) {\fitLabel{445pt}{\bfseries opt\quad\normalfont\sffamily\fontsize{9}{10}\selectfont La truong hop Doi mon (mon\_moi\_opt != None)}};
 \draw[->] (171.43,372)--(308.57,372);
 \node[fill=white] at (240.0,364) {\fitLabel{390pt}{tao\_chi\_tiet\_order\_moi(mon\_moi\_opt, ThoiGianGoi=now)}};
 \draw[->] (171.43,388)--(308.57,388);

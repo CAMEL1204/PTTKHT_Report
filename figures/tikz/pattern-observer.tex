@@ -1,0 +1,19 @@
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  >=Stealth,
+  box/.style={draw=black!80, fill=white, rounded corners=2pt, line width=0.8pt, align=center, inner sep=6pt, minimum height=11mm, minimum width=30mm},
+  busbox/.style={box, fill=gray!16, font=\sffamily\bfseries\small, minimum width=38mm},
+  flow/.style={draw=black!80, line width=0.8pt, ->},
+  lbl/.style={fill=gray!20, font=\sffamily\footnotesize, inner sep=1.8pt}
+]
+  \node[box, font=\sffamily\bfseries\small] (kds) at (0, 0) {API KDS};
+  \node[busbox] (bus) at (7.8, 0) {RealtimeEventBus};
+  \node[box, minimum width=48mm] (direct) at (16.8, 1.45) {\textbf{Kết nối thuộc tập}\\\textbf{người nhận}};
+  \node[box, minimum width=48mm] (rest) at (16.8, -1.45) {\textbf{Các kết nối còn lại}};
+
+  \draw[flow] (kds.east) -- (bus.west) node[lbl, midway, above=3pt] {sự kiện và mã người nhận};
+  \draw[flow] ([yshift=2.2mm]bus.east) -- ++(0.9, 0) |- (direct.west);
+  \node[lbl] at (12.4, 1.9) {\texttt{ticket\_ready} kèm mã phiếu};
+  \draw[flow] ([yshift=-2.2mm]bus.east) -- ++(0.9, 0) |- (rest.west);
+  \node[lbl] at (12.4, -1.0) {\texttt{ticket\_updated}};
+\end{tikzpicture}

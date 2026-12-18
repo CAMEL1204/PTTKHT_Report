@@ -98,14 +98,28 @@ Chương 6 mô tả giao diện nhận thông báo \texttt{IKitchen\allowbreak N
 
 Trong cách triển khai này, API KDS là bên phát sự kiện. Bộ phân phối đóng vai trò nguồn đăng ký của Observer, còn mỗi kết nối WebSocket đại diện cho một bên nhận. Giao diện \texttt{IKitchenNotificationObserver} mô tả vai trò ở mức thiết kế. Khi triển khai, hệ thống gửi thông điệp qua kết nối đã đăng ký thay cho lời gọi phương thức trên một lớp cài đặt giao diện này.
 
-% Xuất sơ đồ Mermaid dưới đây thành pattern-observer.pdf.
-% flowchart LR
-%     KDS["API KDS"] -->|"sự kiện và mã người nhận"| Bus["RealtimeEventBus"]
-%     Bus -->|"ticket_ready kèm mã phiếu"| Direct["Kết nối thuộc tập người nhận"]
-%     Bus -->|"ticket_updated"| Refresh["Các kết nối còn lại"]
-\reportfigure{pattern-observer.pdf}{Phân phối một sự kiện tới các kết nối đang đăng ký}{fig:pattern-observer}
+\begin{figure}[H]
+\centering
+\resizebox{0.94\linewidth}{!}{\input{\subfix{../figures/tikz/pattern-observer.tex}}}
+\caption{Phân phối một sự kiện tới các kết nối đang đăng ký}\label{fig:pattern-observer}
+\end{figure}
 
 Theo \texttt{BR20}, dịch vụ KDS xác định người nhận dựa trên phân công phục vụ. Như Hình~\ref{fig:pattern-observer}, các thiết bị của nhân viên thuộc danh sách nhận được sự kiện \texttt{ticket\_ready} kèm mã phiếu. Các kết nối còn lại nhận sự kiện \texttt{ticket\_updated} với phần dữ liệu rỗng để cập nhật màn hình. Nếu một nhân viên dùng hai thiết bị, cả hai kết nối đang hoạt động của nhân viên đó đều có thể nhận thông báo (\texttt{backend/services/kds.py}, \texttt{backend/events.py}).
+
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/events.py - RealtimeEventBus.broadcast() (Observer qua WebSocket)
+class RealtimeEventBus:
+    def __init__(self) -> None:
+        self._clients: dict[Any, str] = {}           # anh xa ket noi WS -> MaNhanVien
+
+    async def broadcast(self, event: str, payload: dict | None = None,
+                        recipients: set[str] | None = None) -> None:
+        public_event = "ticket_updated" if event == "ticket_ready" else event
+        msg_public = json.dumps({"event": public_event, "payload": {}})
+        msg_direct = json.dumps({"event": event, "payload": payload or {}})
+        for ws, staff_id in list(self._clients.items()):
+            await ws.send_text(msg_direct if recipients and staff_id in recipients else msg_public)
+\end{lstlisting}
 
 \subsection{Lợi ích}
 
@@ -147,6 +161,21 @@ Chẳng hạn, với điều kiện \texttt{WHERE MaPhieuCheBien = ?}, dịch v�
 \label{fig:pattern-adapter}
 \end{figure}
 
+\begin{lstlisting}[style=reportcode,language=Python]
+# database/connection.py - DBConnection (Adapter thong nhat SQLite & MySQL)
+class DBConnection:
+    def _prepare_sql(self, sql: str) -> str:
+        return sql.replace("?", "%s") if self.backend == "mysql" else sql
+
+    def execute(self, sql: str, params=()) -> Any:
+        prepared = self._prepare_sql(sql)
+        if self.backend == "sqlite":
+            return self.raw_conn.execute(prepared, tuple(params))
+        cursor = self.raw_conn.cursor(dictionary=True, buffered=True)
+        cursor.execute(prepared, tuple(params))
+        return cursor
+\end{lstlisting}
+
 \subsection{Lợi ích}
 
 Các dịch vụ dùng cùng phương thức truy vấn và đọc dữ liệu theo tên cột trên cả hai hệ quản trị. Phần chuyển đổi tham số và định dạng kết quả được xử lý tại \texttt{DBConnection}.
@@ -167,24 +196,28 @@ State là mẫu thiết kế cho phép một đối tượng thay đổi cách x
 
 Ở màn hình quầy chế biến (KDS), hàm \texttt{kds\_transition()} kiểm tra trạng thái phiếu khi nhân viên bắt đầu chế biến hoặc báo món sẵn sàng. Khi nhân viên phục vụ xác nhận đã giao món, hàm \texttt{confirm\_served()} lại kiểm tra trạng thái của cùng phiếu đó. Theo thiết kế State ở Hình~\ref{fig:pattern-state}, \texttt{PhieuCheBienContext} giữ trạng thái hiện tại của phiếu và chuyển yêu cầu xử lý cho lớp tương ứng. Mỗi lớp xác định thao tác được phép, trạng thái tiếp theo và thời điểm cần ghi nhận. Tầng nghiệp vụ xử lý phân công nhân viên và lưu kết quả (\texttt{backend/services/kds.py}, \texttt{backend/services/orders.py}).
 
-% Xuất sơ đồ Mermaid dưới đây thành pattern-state.pdf.
-% classDiagram
-%     class PhieuCheBienContext {
-%         +xu_ly(thao_tac, thoi_diem)
-%     }
-%     class IKitchenTicketState {
-%         <<interface>>
-%         +xu_ly(phieu, thao_tac, thoi_diem)
-%     }
-%     PhieuCheBienContext --> IKitchenTicketState : trạng thái hiện tại
-%     IKitchenTicketState <|.. DangChoState
-%     IKitchenTicketState <|.. DangCheBienState
-%     IKitchenTicketState <|.. SanSangState
-%     IKitchenTicketState <|.. DaPhucVuState
-%     IKitchenTicketState <|.. DaHuyState
-\reportfigure{pattern-state.pdf}{Trách nhiệm của ngữ cảnh và lớp trạng thái đề xuất}{fig:pattern-state}
+\begin{figure}[H]
+\centering
+\resizebox{0.94\linewidth}{!}{\input{\subfix{../figures/tikz/pattern-state.tex}}}
+\caption{Trách nhiệm của ngữ cảnh và lớp trạng thái đề xuất}\label{fig:pattern-state}
+\end{figure}
 
-Chẳng hạn, trong thiết kế đề xuất, \texttt{SanSangState} cho phép xác nhận giao món và ghi thời gian giao khi phiếu chuyển sang \texttt{DA\_PHUC\_VU}.
+Chẳng hạn, trong thiết kế đề xuất, \texttt{SanSangState} cho phép xác nhận giao món và ghi thời gian giao khi phiếu chuyển sang \texttt{DA\_PHUC\_VU}. Đoạn mã thực tế dưới đây cho thấy hiện trạng kiểm tra rẽ nhánh trong \texttt{kds\_transition()} trước khi tách thành 5 lớp trạng thái như Hình~\ref{fig:pattern-state}:
+
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/kds.py - kds_transition() (hien trang chuyen trang thai PCB)
+if action == "start":
+    if pcb["TrangThaiXuLy"] != "DANG_CHO":
+        raise DomainError("Chi chuyen DANG_CHE_BIEN tu DANG_CHO.")
+    db.execute("UPDATE PHIEU_CHE_BIEN SET TrangThaiXuLy='DANG_CHE_BIEN', "
+               "ThoiGianBatDauXuLy=? WHERE MaPhieuCheBien=?", (ts, ma_phieu))
+elif action == "ready":
+    if pcb["TrangThaiXuLy"] not in ("DANG_CHO", "DANG_CHE_BIEN"):
+        raise DomainError("Khong the bao SAN_SANG tu trang thai hien tai.")
+    db.execute("UPDATE PHIEU_CHE_BIEN SET TrangThaiXuLy='SAN_SANG', "
+               "ThoiGianHoanThanh=?, ThoiGianThongBao=? WHERE MaPhieuCheBien=?",
+               (finish_ts, finish_ts, ma_phieu))
+\end{lstlisting}
 
 \subsection{Đánh đổi}
 
@@ -202,18 +235,26 @@ Strategy đóng gói các thuật toán cùng giải quyết một công việc 
 
 Khi khách chia hóa đơn, thu ngân có thể phân bổ một dòng món theo số lượng hoặc theo số tiền. Hàm \texttt{create\_invoice()} hiện xử lý hai lựa chọn bằng hai nhánh \texttt{SO\_LUONG} và \texttt{GIA\_TRI}. Nhóm đề xuất đưa mỗi cách tính vào một lớp có cùng giao diện \texttt{IAllocationStrategy}. Dịch vụ lập hóa đơn chọn lớp theo \texttt{KieuPhanBo}, nhận kết quả phân bổ và kiểm tra giới hạn còn lại của dòng món theo \texttt{BR14}. Nhờ đó, nhóm có thể kiểm thử từng cách tính với cùng một dòng món trước khi kiểm thử toàn bộ chức năng lập hóa đơn (\texttt{backend/services/billing.py}).
 
-% Xuất sơ đồ Mermaid dưới đây thành pattern-strategy.pdf.
-% classDiagram
-%     class IAllocationStrategy {
-%         <<interface>>
-%         +phan_bo(dong_mon, yeu_cau)
-%     }
-%     BillingPaymentService --> IAllocationStrategy : chọn theo KieuPhanBo
-%     IAllocationStrategy <|.. PhanBoTheoSoLuongStrategy
-%     IAllocationStrategy <|.. PhanBoTheoGiaTriStrategy
-\reportfigure{pattern-strategy.pdf}{Sơ đồ lớp đề xuất cho hai cách phân bổ hóa đơn}{fig:pattern-strategy}
+\begin{figure}[H]
+\centering
+\resizebox{0.88\linewidth}{!}{\input{\subfix{../figures/tikz/pattern-strategy.tex}}}
+\caption{Sơ đồ lớp đề xuất cho hai cách phân bổ hóa đơn}\label{fig:pattern-strategy}
+\end{figure}
 
-Ví dụ, với dòng món 180.000 đồng, nếu đã phân bổ 80.000 đồng thì còn 100.000 đồng.
+Ví dụ, với dòng món 180.000 đồng, nếu đã phân bổ 80.000 đồng thì còn 100.000 đồng. Đoạn mã trích từ \texttt{create\_invoice()} dưới đây cho thấy hai nhánh phân bổ hiện hành tương ứng hai lớp Strategy đề xuất trên Hình~\ref{fig:pattern-strategy}:
+
+\begin{lstlisting}[style=reportcode,language=Python]
+# backend/services/billing.py - create_invoice() (2 nhanh phan bo BR14)
+if kieu == "SO_LUONG":                               # -> PhanBoTheoSoLuongStrategy
+    sl_pb = float(alloc["so_luong_phan_bo"])
+    if sl_pb > float(cto["ConLaiSL"]) + 0.001:
+        raise DomainError("BR14: Vuot qua so luong con lai.")
+    tien_pb = round(sl_pb * float(cto["DonGiaTinhTien"]), 2)
+elif kieu == "GIA_TRI":                              # -> PhanBoTheoGiaTriStrategy
+    sl_pb, tien_pb = None, round(float(alloc["so_tien_phan_bo"]), 2)
+    if tien_pb > float(cto["ConLaiTien"]) + 0.01:
+        raise DomainError("BR14: Vuot qua gia tri con lai.")
+\end{lstlisting}
 
 Đối với khuyến mãi, thiết kế \texttt{IPromotionEngine} ở Chương 6 xác định hai phạm vi tính. Chương trình mua tặng xét số lượng món trong phiên phục vụ. Chương trình giảm phần trăm xét giá trị đủ điều kiện trên hóa đơn theo \texttt{BR21}. Mẫu Strategy cho phép điều chỉnh cách tính của từng chương trình trong lớp tương ứng.
 
@@ -233,7 +274,7 @@ Khi đối chiếu chức năng gọi món, thêm món tặng và đổi món, n
 
 Nhóm đề xuất dùng một hàm tạo dữ liệu phiếu dùng chung. Khi quy tắc khởi tạo thay đổi, nhóm có thể cập nhật tại hàm này và áp dụng thống nhất cho cả ba chức năng. Trong đoạn mã minh họa dưới đây, hàm trả về dữ liệu ban đầu của phiếu. Dịch vụ gọi món chịu trách nhiệm cấp mã phiếu và ghi dữ liệu trong cùng giao dịch với dòng chi tiết gọi món.
 
-\begin{lstlisting}[language=Python,basicstyle=\ttfamily\small,breaklines=true,frame=single,framesep=5pt,xleftmargin=6pt,xrightmargin=6pt,columns=fullflexible,showstringspaces=false,numbers=none,rulecolor=\color{black!55}]
+\begin{lstlisting}[style=reportcode,language=Python,aboveskip=4pt,belowskip=4pt]
 def tao_du_lieu_phieu(ma_chi_tiet, mon, ma_phan_cong, thoi_diem):
     return {
         "MaChiTietOrder": ma_chi_tiet,
@@ -258,11 +299,11 @@ Bảng~\ref{tab:support-patterns} phân biệt các đề xuất kiến trúc v�
 
 \begingroup
 \small
-\setstretch{1.03}
-\setlength{\extrarowheight}{1pt}
-\setlength{\LTpre}{4pt}
-\setlength{\LTpost}{3pt}
-\renewcommand{\arraystretch}{1.08}
+\setstretch{1.0}
+\setlength{\extrarowheight}{0pt}
+\setlength{\LTpre}{2pt}
+\setlength{\LTpost}{2pt}
+\renewcommand{\arraystretch}{1.02}
 \begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{0.155\linewidth}|>{\raggedright\arraybackslash}p{0.175\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Mẫu} & \textbf{Mức áp dụng} & \textbf{Cơ sở đối chiếu} & \textbf{Giới hạn và lưu ý} \\ \hline
@@ -281,11 +322,9 @@ Bảng~\ref{tab:support-patterns} phân biệt các đề xuất kiến trúc v�
 
 Các nhận xét trong bảng dựa trên phần quản lý kết nối, thao tác đổi món, phát sự kiện và tạo báo cáo cuối ngày (\texttt{database/connection.py}, \texttt{backend/services/orders.py}, \texttt{backend/events.py}, \texttt{backend/api/reporting.py}, \texttt{backend/services/reporting.py}).
 
-\begin{samepage}
 \section{Tổng kết}
 
 Observer tách việc xử lý phiếu khỏi việc phân phối thông báo. Adapter tập trung các khác biệt giữa hai trình điều khiển cơ sở dữ liệu. Với các đề xuất còn lại, nhóm ưu tiên thống nhất quy tắc chuyển trạng thái theo \texttt{BR19} và quy tắc tạo phiếu theo \texttt{BR09}. Khi bổ sung cách phân bổ hóa đơn, nhóm có thể dùng Strategy để kiểm thử từng thuật toán độc lập với việc lập hóa đơn.
-\par\end{samepage}
 \clearpage
 \endgroup
 \end{document}

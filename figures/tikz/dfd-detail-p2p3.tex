@@ -1,0 +1,59 @@
+\begin{tikzpicture}[
+  x=0.220mm, y=-0.220mm,
+  >=Stealth,
+  every node/.style={font=\sffamily, align=center, text=black},
+  actor/.style={rectangle, draw=black!85, fill=white, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.6pt},
+  proc/.style={rectangle, rounded corners=3.5pt, draw=black!85, fill=gray!14, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.8pt},
+  store/.style={cylinder, shape border rotate=90, aspect=0.18, draw=black!85, fill=gray!14, line width=0.8pt, font=\sffamily\bfseries\scriptsize, inner sep=1.8pt},
+  flow/.style={draw=black!80, line width=0.7pt, ->},
+  bflow/.style={draw=black!80, line width=0.7pt, <->},
+  elbl/.style={fill=gray!20, font=\sffamily\fontsize{5.8}{6.8}\selectfont, inner sep=1.1pt, align=center}
+]
+  \node[actor, minimum width=31.90mm, minimum height=12.32mm, text width=29.30mm] (LT) at (97.5, 86.0) {Lễ tân\\(LE\_TAN)};
+  \node[actor, minimum width=31.90mm, minimum height=12.76mm, text width=29.30mm] (PV) at (97.5, 454.0) {Nhân viên phục vụ\\(PHUC\_VU)};
+  \node[proc, minimum width=48.40mm, minimum height=14.52mm, text width=45.80mm] (P21) at (405.0, 69.0) {P2.1. Kiểm tra trùng lịch\\và lưu đặt bàn (BR02)};
+  \node[proc, minimum width=48.40mm, minimum height=14.52mm, text width=45.80mm] (P31) at (405.0, 199.0) {P3.1. Mở phiên từ đặt bàn\\1:0..N hoặc vãng lai};
+  \node[proc, minimum width=48.40mm, minimum height=14.52mm, text width=45.80mm] (P32) at (405.0, 329.0) {P3.2. Chuyển bàn\\trong phiên (CHUYEN\_BAN)};
+  \node[proc, minimum width=48.40mm, minimum height=14.52mm, text width=45.80mm] (P33) at (405.0, 459.0) {P3.3. Tạo nhóm gộp giữ\\order gốc (BR03–BR05)};
+  \node[proc, minimum width=48.40mm, minimum height=14.52mm, text width=45.80mm] (P34) at (405.0, 599.0) {P3.4. Tách phiên và cân bằng\\số khách (BR06–BR07)};
+  \node[proc, minimum width=47.30mm, minimum height=16.28mm, text width=44.70mm] (P22) at (742.5, 273.0) {P2.2. Kiểm tra chồng lấn\\và phân bổ bàn (BR01)};
+  \node[store, minimum width=44.00mm, minimum height=12.76mm, text width=41.40mm] (D1) at (1045.0, 69.0) {D1. Khu vực và Bàn};
+  \node[store, minimum width=44.00mm, minimum height=12.76mm, text width=41.40mm] (D2) at (1045.0, 273.0) {D2. Đặt bàn và Phân bổ};
+  \node[store, minimum width=44.00mm, minimum height=12.76mm, text width=41.40mm] (D3) at (1045.0, 473.0) {D3. Phiên, Gộp và Tách};
+  \draw[flow] (170.0,72.0) -- (295.0,72.3);
+  \node[elbl] at (232.5,72.2) {Thông tin đặt bàn};
+  \draw[flow] (295.0,90.1) -- (232.0,90.0) -- (170.0,89.9);
+  \node[elbl] at (232.5,90.0) {Mã đặt bàn\\DA\_XAC\_NHAN};
+  \draw[flow] (170.0,105.6) -- (250.0,106.0) -- (250.0,183.0) -- (295.0,182.5);
+  \node[elbl] at (250.0,134.2) {Yêu cầu\\nhận bàn};
+  \draw[flow] (170.0,433.7) -- (205.0,434.0) -- (205.0,214.0) -- (295.0,213.5);
+  \node[elbl] at (205.0,308.5) {Mở phiên\\vãng lai};
+  \draw[flow] (170.0,445.3) -- (235.0,445.0) -- (235.0,329.0) -- (295.0,329.0);
+  \node[elbl] at (235.0,398.1) {Yêu cầu\\chuyển bàn};
+  \draw[flow] (170.0,459.8) -- (295.0,459.8) -- (295.0,460.3);
+  \node[elbl] at (232.8,459.8) {Chọn >= 2 phiên\\để gộp};
+  \draw[flow] (170.0,474.3) -- (225.0,474.0) -- (225.0,599.0) -- (295.0,599.0);
+  \node[elbl] at (225.0,557.0) {Số khách tách \&\\phiên mới};
+  \draw[flow] (945.0,63.2) -- (515.0,63.2) -- (515.0,63.7);
+  \node[elbl] at (729.7,63.2) {Danh sách bàn trống};
+  \draw[bflow] (515.0,88.8) -- (885.0,89.0) -- (885.0,224.0) -- (985.0,224.0) -- (985.0,244.0);
+  \node[elbl] at (729.0,88.9) {Lưu PHIEU\_DAT\_BAN,\\CHI\_TIET\_DAT\_BAN};
+  \draw[flow] (1045.0,244.0) -- (1045.0,184.0) -- (515.0,184.5);
+  \node[elbl] at (758.4,184.3) {Phiếu đặt bàn\\DA\_XAC\_NHAN};
+  \draw[flow] (515.0,220.1) -- (555.0,220.0) -- (555.0,392.0) -- (900.0,392.0) -- (900.0,457.0) -- (945.0,456.8);
+  \node[elbl] at (653.2,392.0) {Ghi PHIEN\_PHUC\_VU};
+  \draw[flow] (515.0,202.3) -- (595.0,202.0) -- (595.0,251.0) -- (635.0,250.8);
+  \node[elbl] at (595.0,215.3) {Yêu cầu cấp bàn};
+  \draw[flow] (515.0,329.0) -- (595.0,329.0) -- (595.0,274.0) -- (635.0,274.5);
+  \node[elbl] at (595.0,327.4) {Chốt CHUYEN\_BAN \&\\mở bàn mới};
+  \draw[flow] (515.0,582.5) -- (615.0,583.0) -- (615.0,297.0) -- (635.0,296.7);
+  \node[elbl] at (615.0,515.7) {Phân bổ lại bàn\\TACH\_PHIEN};
+  \draw[bflow] (850.0,273.0) -- (945.0,273.0);
+  \node[elbl] at (897.5,273.0) {Kiểm tra \& lưu\\PHAN\_BO\_BAN};
+  \draw[flow] (753.2,236.0) -- (753.0,86.0) -- (945.0,86.4);
+  \node[elbl] at (798.0,86.1) {Cập nhật\\TrangThai BAN};
+  \draw[bflow] (515.0,459.0) -- (945.0,459.0) -- (945.0,473.0);
+  \node[elbl] at (737.0,459.0) {Lưu NHOM\_GOP\_PHIEN,\\CHI\_TIET\_NHOM\_GOP (BR03)};
+  \draw[bflow] (515.0,610.9) -- (1045.0,611.0) -- (1045.0,502.0);
+  \node[elbl] at (778.6,610.9) {Lưu SU\_KIEN\_TACH\_PHIEN,\\phiên mới \& CHI\_TIET\_TACH\_PHIEN};
+\end{tikzpicture}
