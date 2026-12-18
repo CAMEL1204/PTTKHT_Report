@@ -7,13 +7,13 @@
 % ---------- Macro cục bộ cho chương ----------
 \NewDocumentEnvironment{ddtable}{m m +b}{%
   \begin{table}[htbp]\centering\footnotesize
-  \caption{#1}\label{#2}
   \setlength{\tabcolsep}{3pt}
   \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.29\linewidth}|>{\raggedright\arraybackslash}X|}
   \hline
   Thuộc tính & Kiểu dữ liệu & Ràng buộc & Ý nghĩa \\ \hline
   \reportGridRows{#3}
   \end{tabularx}
+  \caption{#1}\label{#2}
   \end{table}
 }{}
 
@@ -35,6 +35,7 @@ Mô hình thực thể liên kết ERD V4.2 (mục 4.3) gồm 23 thực thể v�
 Mỗi thực thể thành một quan hệ. Ký hiệu: khóa chính \underline{gạch chân}, khóa ngoại ghi kèm \emph{(FK)}.
 {\footnotesize
 \begin{enumerate}
+  \raggedright\hyphenpenalty=10000
   \item \dbn{KHU_VUC}(\underline{MaKhuVuc}, TenKhuVuc, MoTa, TrangThai)
   \item \dbn{BAN}(\underline{MaBan}, MaKhuVuc\emph{(FK)}, TenBan, SucChua, TrangThai, GhiChu)
   \item \dbn{PHIEU_DAT_BAN}(\underline{MaDatBan}, TenNguoiDat, SoDienThoai, SoLuongKhach, ThoiGianDen, ThoiGianKetThucDuKien, ThoiGianTao, TrangThai, YeuCauDacBiet, GhiChu)
@@ -79,6 +80,7 @@ Mỗi thực thể thành một quan hệ. Ký hiệu: khóa chính \underline{g
 \small
 \begin{xltabular}{\linewidth}{|l|Y|Y|}
 \caption{Tổng hợp khóa chính và khóa ngoại}\label{tab:pk-fk}\\
+\endlastfoot
 \hline Quan hệ & Khóa chính & Khóa ngoại \\ \hline
 \dbn{KHU_VUC} & MaKhuVuc & --- \\ \hline
 \dbn{BAN} & MaBan & MaKhuVuc $\rightarrow$ \dbn{KHU_VUC} \\ \hline
@@ -118,12 +120,12 @@ Mỗi thực thể thành một quan hệ. Ký hiệu: khóa chính \underline{g
 \subsubsection{Kết quả sau chuẩn hóa}
 Sau kiểm tra, cả 23 quan hệ đạt 3NF và BCNF, không cần tách thêm. Mô hình chỉ giữ \textbf{hai vị trí phi chuẩn hóa có kiểm soát} (Bảng~\ref{tab:denorm}), được chấp nhận vì cần bảo toàn dữ liệu lịch sử và tăng tốc báo cáo.
 \begin{table}[htbp]\centering\small
-\caption{Phi chuẩn hóa có kiểm soát}\label{tab:denorm}
 \begin{tabularx}{\linewidth}{|l|Y|Y|}
 \hline Quan hệ & Thuộc tính lặp có chủ đích & Lý do \\ \hline
 \dbn{CHI_TIET_ORDER} & TenMonTaiThoiDiemGoi, DonViTinhTaiThoiDiemGoi, DonGiaNiemYet, DonGiaTinhTien, ThanhTien & Lưu ảnh chụp tại thời điểm gọi để việc đổi giá hoặc đổi tên món trong \dbn{MON} không làm sai hóa đơn và doanh thu cũ. \\ \hline
 \dbn{HOA_DON} & TongTienHang, TongGiamGia, TongPhaiThu & Khóa cứng số liệu tài chính khi chốt hóa đơn; báo cáo không phải cộng dồn lại nhiều dòng chi tiết. \\ \hline
 \end{tabularx}
+\caption{Phi chuẩn hóa có kiểm soát}\label{tab:denorm}
 \end{table}
 
 
@@ -386,8 +388,6 @@ CSDL gồm \textbf{23 bảng}. Trong cột Ràng buộc: \textbf{PK} là khóa c
 \dbn{ThoiGianApDung} & \dbn{DATETIME} & NN, DF \dbn{CURRENT_TIMESTAMP} & Thời điểm áp dụng \\
 \end{ddtable}
 
-\subsection{Lược đồ quan hệ cơ sở dữ liệu}
-\largeReportFigure{database-schema.pdf}{Lược đồ cơ sở dữ liệu}{fig:database}
 
 \section{Toàn vẹn dữ liệu và tối ưu}\label{sec:csdl-integrity}
 Các ràng buộc khóa, tham chiếu và miền giá trị đã nêu ở cột Ràng buộc của mục 7.2.3. Mục này trình bày các cơ chế còn lại. Cơ sở dữ liệu được bảo vệ theo bốn lớp: \dbn{CHECK} cho quy tắc trong một dòng, trigger cho quy tắc giữa nhiều dòng, thủ tục lưu trữ cùng giao dịch cho nghiệp vụ nhiều bước, và chỉ mục để các lớp trên vẫn chạy nhanh khi quán đông khách.
@@ -409,13 +409,13 @@ Quy tắc BR12 (dòng tặng có giá tính tiền bằng 0) chỉ liên quan m�
 \subsection{Hành vi khi xóa và sửa dữ liệu}
 Nguyên tắc: \emph{dữ liệu đã phát sinh nghiệp vụ thì không bị xóa}. Hóa đơn, doanh thu và thời gian chế biến là bằng chứng để đối soát và thống kê, nên hầu hết khóa ngoại dùng \dbn{ON DELETE RESTRICT} và \dbn{ON UPDATE RESTRICT}. Mã nghiệp vụ không thay đổi nên không cần lan truyền khi sửa khóa. Muốn ngừng một đối tượng, hệ thống đổi trạng thái (\dbn{NGUNG_HOAT_DONG}, \dbn{NGHI_VIEC}, \dbn{TAM_NGUNG}, \dbn{DA_HUY}) thay vì xóa.
 \begin{table}[htbp]\centering\small
-\caption{Hành vi khóa ngoại khi xóa bản ghi cha}\label{tab:fk-actions}
 \begin{tabularx}{\linewidth}{|l|l|Y|}
 \hline Khóa ngoại (bảng con) & Khi xóa cha & Lý do \\ \hline
 \dbn{PHIEN_PHUC_VU.MaDatBan} & SET NULL & Phiên đã phục vụ vẫn còn giá trị lịch sử như một phiên vãng lai dù phiếu đặt gốc bị dọn \\ \hline
 \dbn{PHIEU_CHE_BIEN.MaPhanCong} & SET NULL & Mốc thời gian chế biến vẫn phục vụ thống kê khi phân công bị gỡ \\ \hline
 28 khóa ngoại còn lại & RESTRICT & Dữ liệu cha còn được tham chiếu thì không được xóa \\ \hline
 \end{tabularx}
+\caption{Hành vi khóa ngoại khi xóa bản ghi cha}\label{tab:fk-actions}
 \end{table}
 
 MySQL 8.0 từ chối (lỗi 3823) khi một cột nằm trong \dbn{CHECK} lại được dùng cho \dbn{SET NULL} hoặc \dbn{CASCADE}. Hai cột \dbn{SET NULL} ở trên không thuộc ràng buộc \dbn{CHECK} nào nên hợp lệ; đây cũng là lý do mô hình không dùng \dbn{CASCADE} cho các cột như \dbn{MaMonMua}, \dbn{MaMonTang} của \dbn{KHUYEN_MAI}.

@@ -1,5 +1,55 @@
+% Dùng cấu hình báo cáo khi đặt trong chapters/, hoặc xem riêng tại thư mục gốc.
+\IfFileExists{../main.tex}{\def\UseParentReport{}}{}
+\ifdefined\UseParentReport
 \documentclass[../main.tex]{subfiles}
+\else
+\documentclass[a4paper,12pt,oneside]{report}
+\usepackage{iftex}
+\ifdefined\pdftexversion
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[left=3cm,right=2cm,top=2cm,bottom=2cm,includeheadfoot,headheight=16pt,headsep=10pt,footskip=23pt]{geometry}
+\usepackage{indentfirst,setspace,graphicx,float,array,tabularx,xltabular,booktabs,tikz,caption,titlesec,fancyhdr,listings}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setstretch{1.1}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\titleformat{\chapter}[display]{\bfseries\Large\centering}{CHƯƠNG \thechapter:}{1ex}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}\fancyfoot[R]{\thepage}
+\renewcommand{\footrulewidth}{.5pt}
+\renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter. #1}{}}
+\usepackage[unicode,hidelinks]{hyperref}
+\newcommand{\ifSubfilesClassLoaded}[2]{#1}
+\fi
 \begin{document}
+\begingroup
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\arrayrulewidth}{.45pt}
+\setlength{\extrarowheight}{2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\captionsetup[table]{position=bottom}
+\clubpenalty=8000
+\widowpenalty=8000
+
 % Khi biên dịch riêng, giữ đúng số chương.
 \ifSubfilesClassLoaded{\setcounter{chapter}{8}}{}
 \chapter{Thiết kế giao diện}\label{chap:giao-dien}
@@ -9,7 +59,7 @@
 \definecolor{wireText}{HTML}{24231F}
 \definecolor{wirePrimary}{HTML}{915118}
 \definecolor{wireSurface}{HTML}{FFFEFA}
-\definecolor{wireBorder}{HTML}{DEDBD1}
+\definecolor{wireBorder}{HTML}{C8C4B9}
 \definecolor{wireSoft}{HTML}{F1EBE0}
 \definecolor{wireBand}{HTML}{EEECE5}
 \definecolor{wireGreen}{HTML}{32603E}
@@ -91,7 +141,14 @@
   \WFColumn{\WFMetricWidth}{#5}%
   \endgroup
 }
-\newcommand{\WFCell}[2]{\makebox[#1][l]{\strut #2}}
+% Bảng thu gọn trong các thẻ giao diện.
+\newcommand{\WFGrid}[2]{%
+  \par\begingroup\scriptsize
+  \setlength{\tabcolsep}{3pt}\setlength{\arrayrulewidth}{.35pt}%
+  \renewcommand{\arraystretch}{1.18}%
+  \begin{tabularx}{\linewidth}{|Y|#1|}\hline
+  #2
+  \end{tabularx}\par\endgroup}
 \newcommand{\WFTag}[2]{%
   \tikz[baseline=(tag.base)]\node[#1,font=\sffamily\scriptsize] (tag) {\strut #2};%
 }
@@ -142,7 +199,9 @@ Trong một ca phục vụ, nhân viên cần biết bàn nào đang có khách,
   \item \textbf{Trạng thái hiển thị bằng chữ và màu.} Thẻ bàn ghi rõ \emph{Trống}, \emph{Đã đặt}, \emph{Đang phục vụ} hoặc \emph{Bảo trì}. Phiếu chế biến dùng các nhãn như \emph{Đang chờ}, \emph{Đang chế biến} và \emph{Sẵn sàng}. Nhãn chữ giúp người dùng đọc trạng thái trực tiếp trên từng thẻ (\texttt{frontend/static/core/labels.js}).
 \end{itemize}
 
-Giao diện dùng nền sáng \texttt{\#F5F4F0}, chữ tối \texttt{\#24231F} và màu nâu hổ phách \texttt{\#915118} cho thao tác chính. Kiểu chữ mặc định là Segoe UI, cỡ 14 px. Khi di chuyển bằng bàn phím, thành phần đang được chọn có viền nhận biết (\texttt{frontend/static/styles/base.css}).
+Giao diện dùng nền sáng \texttt{\#F5F4F0}, chữ tối \texttt{\#24231F} và màu nâu hổ phách \texttt{\#915118} cho thao tác chính. Kiểu chữ mặc định là Segoe UI, cỡ 14 px. Khi dùng bàn phím, người dùng nhận biết mục đang chọn qua đường viền (\texttt{frontend/static/\allowbreak styles/base.css}).
+
+Khi chọn bàn đích, nhân viên cần biết bàn còn trống hay đã có khách và có đủ chỗ cho cả nhóm hay không. Vì vậy, mỗi lựa chọn trong danh sách hiển thị tên bàn, trạng thái và số chỗ trên cùng một dòng. Giao diện loại các bàn đang bảo trì khỏi danh sách. Sau khi đối chiếu thông tin, nhân viên nhấn \emph{Xác nhận chuyển bàn} để hoàn tất thao tác (\texttt{frontend/static/\allowbreak screens/sessions.js}).
 
 \section{Điều hướng theo vai trò và danh mục màn hình}
 
@@ -150,21 +209,20 @@ Giao diện dùng nền sáng \texttt{\#F5F4F0}, chữ tối \texttt{\#24231F} v
 
 Ở màn hình đăng nhập, nhân viên nhập tên đăng nhập và mật khẩu do Quản lý cấp. Nút \textbf{Hiện} cho phép kiểm tra mật khẩu trước khi gửi và thông báo lỗi xuất hiện ngay trong biểu mẫu. Sau khi đăng nhập thành công, ứng dụng mở màn hình đầu tiên trong danh sách điều hướng của vai trò tương ứng. Bảng dưới đây mô tả các mục hiện trên giao diện trong bản đang triển khai (\texttt{frontend/static/index.html}, \texttt{frontend/static/core/navigation.js}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
-\caption{Điều hướng giao diện theo vai trò người dùng}\label{tab:role-navigation}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\linewidth}{@{}lYY@{}}
-\toprule
-\textbf{Vai trò} & \textbf{Màn hình mở đầu} & \textbf{Các mục còn lại trên thanh điều hướng} \\ \midrule
-Phục vụ & \texttt{UI-01} Sơ đồ bàn & \texttt{UI-03} Phiên phục vụ, \texttt{UI-06} Gọi món \\
-Lễ tân & \texttt{UI-02} Đặt bàn & \texttt{UI-01} Sơ đồ bàn, \texttt{UI-03} Phiên phục vụ \\
-Quầy chế biến & \texttt{UI-07} Quầy chế biến & --- \\
-Thu ngân & \texttt{UI-09} Thu ngân & \texttt{UI-01} Sơ đồ bàn \\
-Quản lý & \texttt{UI-10} Điều hành ca & \texttt{UI-01} Sơ đồ bàn, \texttt{UI-04} Nhân sự, \texttt{UI-05} Thực đơn, \texttt{UI-08} Khuyến mãi \\
-\bottomrule
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{|l|>{\raggedright\arraybackslash}p{.28\linewidth}|Y|}
+\hline
+\textbf{Vai trò} & \textbf{Màn hình mở đầu} & \textbf{Các mục còn lại trên thanh điều hướng} \\ \hline
+Phục vụ & \texttt{UI-01} Sơ đồ bàn & \texttt{UI-03} Phiên phục vụ, \texttt{UI-06} Gọi món \\ \hline
+Lễ tân & \texttt{UI-02} Đặt bàn & \texttt{UI-01} Sơ đồ bàn, \texttt{UI-03} Phiên phục vụ \\ \hline
+Quầy chế biến & \texttt{UI-07} Quầy chế biến & --- \\ \hline
+Thu ngân & \texttt{UI-09} Thu ngân & \texttt{UI-01} Sơ đồ bàn \\ \hline
+Quản lý & \texttt{UI-10} Điều hành ca & \texttt{UI-01} Sơ đồ bàn, \texttt{UI-04} Nhân sự, \texttt{UI-05} Thực đơn, \texttt{UI-08} Khuyến mãi \\ \hline
 \end{tabularx}
+\caption{Điều hướng giao diện theo vai trò người dùng}\label{tab:role-navigation}
 \end{table}
 
 \subsection{Danh mục màn hình}
@@ -173,28 +231,27 @@ Mỗi màn hình được mô tả qua thông tin người dùng cần xem hoặ
 
 \begingroup
 \small
-\renewcommand{\arraystretch}{1.25}
-\begin{xltabular}{\linewidth}{@{}l p{0.18\linewidth} X p{0.22\linewidth}@{}}
-\caption{Danh mục màn hình trong hệ thống}\label{tab:screens}\\
-\toprule
-\textbf{Mã} & \textbf{Màn hình} & \textbf{Nội dung và thao tác chính} & \textbf{Mã đối chiếu} \\ \midrule
+\renewcommand{\arraystretch}{1.16}
+\begin{xltabular}{\linewidth}{|c|>{\raggedright\arraybackslash}p{.18\linewidth}|Y|>{\raggedright\arraybackslash}p{.22\linewidth}|}
+\hline
+\textbf{Mã} & \textbf{Màn hình} & \textbf{Nội dung và thao tác chính} & \textbf{Mã đối chiếu} \\ \hline
 \endfirsthead
-\toprule
-\textbf{Mã} & \textbf{Màn hình} & \textbf{Nội dung và thao tác chính} & \textbf{Mã đối chiếu} \\ \midrule
+\hline
+\textbf{Mã} & \textbf{Màn hình} & \textbf{Nội dung và thao tác chính} & \textbf{Mã đối chiếu} \\ \hline
 \endhead
-\bottomrule
+\caption{Danh mục màn hình trong hệ thống}\label{tab:screens}\\
 \endlastfoot
-\texttt{UI-00} & Đăng nhập & Nhập thông tin tài khoản, hiện hoặc ẩn mật khẩu, đọc lỗi tại biểu mẫu. & \texttt{UC-00}, \texttt{NFR06} \\
-\texttt{UI-01} & Sơ đồ bàn & Lọc bàn theo khu vực và trạng thái, chọn bàn rồi mở thao tác phù hợp với vai trò. & \texttt{UC-01}, \texttt{UC-04} \\
-\texttt{UI-02} & Đặt bàn & Xem danh sách đặt bàn, xử lý yêu cầu đặt và nhận bàn. & \texttt{UC-02}, \texttt{UC-03} \\
-\texttt{UI-03} & Phiên phục vụ & Xem phiên đang mở và thực hiện mở phiên, chuyển bàn, gộp hoặc tách phiên. & \texttt{UC-04}, \texttt{UC-05}, \texttt{UC-06} \\
-\texttt{UI-04} & Nhân sự & Xem danh sách nhân viên và thực hiện các thao tác quản lý tài khoản. & \texttt{UC-07}, \texttt{FR04.1} \\
-\texttt{UI-05} & Thực đơn & Xem và quản lý món, danh mục, giá, trạng thái bán và quầy xử lý. & \texttt{UC-08} \\
-\texttt{UI-06} & Gọi món & Chọn phiên, thêm món, gửi quầy và theo dõi tiến độ món. & \texttt{UC-09}, \texttt{UC-10}, \texttt{FR06.1} \\
-\texttt{UI-07} & Quầy chế biến & Lọc phiếu theo quầy và trạng thái, cập nhật tiến độ hoặc xử lý món hết. & \texttt{UC-10}, \texttt{BR19}, \texttt{NT12} \\
-\texttt{UI-08} & Khuyến mãi & Xem, khai báo và cập nhật trạng thái chương trình khuyến mãi. & \texttt{UC-11} \\
-\texttt{UI-09} & Thu ngân & Lập và xem hóa đơn, ghi nhận thanh toán và xem lịch sử giao dịch. & \texttt{UC-12}, \texttt{FR08.2}, \texttt{NT17} \\
-\texttt{UI-10} & Điều hành ca & Xem chỉ số vận hành và tạo báo cáo cuối ngày. & \texttt{UC-13}, \texttt{FR08.4} \\
+\texttt{UI-00} & Đăng nhập & Nhập thông tin tài khoản, hiện hoặc ẩn mật khẩu, đọc lỗi tại biểu mẫu. & \texttt{UC-00}, \texttt{NFR06} \\ \hline
+\texttt{UI-01} & Sơ đồ bàn & Lọc bàn theo khu vực và trạng thái, chọn bàn rồi mở thao tác phù hợp với vai trò. & \texttt{UC-01}, \texttt{UC-04} \\ \hline
+\texttt{UI-02} & Đặt bàn & Xem danh sách đặt bàn, xử lý yêu cầu đặt và nhận bàn. & \texttt{UC-02}, \texttt{UC-03} \\ \hline
+\texttt{UI-03} & Phiên phục vụ & Xem phiên đang mở và thực hiện mở phiên, chuyển bàn, gộp hoặc tách phiên. & \texttt{UC-04}, \texttt{UC-05}, \texttt{UC-06} \\ \hline
+\texttt{UI-04} & Nhân sự & Xem danh sách nhân viên và thực hiện các thao tác quản lý tài khoản. & \texttt{UC-07}, \texttt{FR04.1} \\ \hline
+\texttt{UI-05} & Thực đơn & Xem và quản lý món, danh mục, giá, trạng thái bán và quầy xử lý. & \texttt{UC-08} \\ \hline
+\texttt{UI-06} & Gọi món & Chọn phiên, thêm món, gửi quầy và theo dõi tiến độ món. & \texttt{UC-09}, \texttt{UC-10}, \texttt{FR06.1} \\ \hline
+\texttt{UI-07} & Quầy chế biến & Lọc phiếu theo quầy và trạng thái, cập nhật tiến độ hoặc xử lý món hết. & \texttt{UC-10}, \texttt{BR19}, \texttt{NT12} \\ \hline
+\texttt{UI-08} & Khuyến mãi & Xem, khai báo và cập nhật trạng thái chương trình khuyến mãi. & \texttt{UC-11} \\ \hline
+\texttt{UI-09} & Thu ngân & Lập và xem hóa đơn, ghi nhận thanh toán và xem lịch sử giao dịch. & \texttt{UC-12}, \texttt{FR08.2}, \texttt{NT17} \\ \hline
+\texttt{UI-10} & Điều hành ca & Xem chỉ số vận hành và tạo báo cáo cuối ngày. & \texttt{UC-13}, \texttt{FR08.4} \\ \hline
 \end{xltabular}
 \endgroup
 
@@ -202,7 +259,7 @@ Mỗi màn hình được mô tả qua thông tin người dùng cần xem hoặ
 
 Hình~\ref{fig:ui-flow} minh họa một lượt phục vụ tại bàn đã có phiên mở. Mũi tên liền biểu thị thao tác của cùng một vai trò. Mũi tên đứt biểu thị việc chuyển thông tin giữa các vai trò, mỗi người vẫn làm việc trên thiết bị của mình.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\small,stepbox/.style={draw=wirePrimary,fill=wireSoft,rounded corners=3pt,text width=3.8cm,align=center,inner sep=5pt},arr/.style={->,>=stealth,thick,wirePrimary}]
 \node[stepbox] (a) at (-5,0) {Phục vụ · UI-01\\Chọn bàn};
@@ -229,7 +286,7 @@ Nhóm chọn bảy trong số mười một màn hình để minh họa. Năm m�
 
 Biểu mẫu đăng nhập có vùng báo lỗi ngay trước nút gửi, giúp nhân viên xác định thao tác cần thực hiện tiếp theo.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
     \WFApp{.72\linewidth}{%
       \centering
@@ -255,7 +312,7 @@ Biểu mẫu đăng nhập có vùng báo lỗi ngay trước nút gửi, giúp 
 
 Nhân viên lọc bàn theo khu vực và trạng thái, sau đó thao tác trực tiếp trên thẻ của bàn cần phục vụ. Với bàn đang có khách, nút \textbf{Gọi món} mở \texttt{UI-06} và mang theo phiên của bàn. Với bàn trống, người có quyền có thể chọn \textbf{Mở phiên}. Việc đặt thao tác ngay trên thẻ giúp nhân viên đối chiếu tên bàn trước khi chọn (\texttt{frontend/static/screens/tables.js}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
     \WFDesktop{Sơ đồ bàn}{\WFStaffNav{\WFOn{Sơ đồ bàn}\par\smallskip
       Phiên phục vụ\par\smallskip Gọi món}}{Phục vụ · Đang đồng bộ}{%
@@ -280,8 +337,22 @@ Nếu mở phiên gặp lỗi, giao diện hiển thị thông báo ngay tại m
 
 Ở thẻ \textbf{Chọn món}, nhân viên điều chỉnh số lượng ngay trên từng dòng. Khu vực xác nhận ở cuối màn hình tập hợp ghi chú và tổng số phần đã chọn để nhân viên kiểm tra lần cuối trước khi bấm \textbf{Gửi quầy}. Nút gửi bị khóa khi danh sách chọn còn trống hoặc yêu cầu đang được xử lý. Sau khi gửi, nhân viên theo dõi các món ở thẻ \textbf{Tiến độ món} và bấm \textbf{Đã phục vụ} khi xác nhận giao món (\texttt{frontend/static/screens/orders.js}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
+  % Giữ hai phiên bản UI-06 trên cùng trang, mỗi hình có chú thích riêng.
+  \setlength{\WFGap}{4pt}
+  \captionsetup{skip=4pt}
+  \renewcommand{\WFCard}[1]{\WFBlock{wf card}{5pt}{#1}}
+  \renewcommand{\WFField}[1]{\WFBlock{wf field}{4pt}{#1}}
+  \newsavebox{\WFOrderView}
+  \newcommand{\WFCompactView}[1]{%
+    \sbox{\WFOrderView}{#1}%
+    \ifdim\dimexpr\ht\WFOrderView+\dp\WFOrderView\relax>.375\textheight
+      \resizebox*{!}{.375\textheight}{\usebox{\WFOrderView}}%
+    \else
+      \usebox{\WFOrderView}%
+    \fi\par}
+  \WFCompactView{%
     \WFDesktop{Gọi món}{\WFStaffNav{Sơ đồ bàn\par\smallskip
       Phiên phục vụ\par\smallskip\WFOn{Gọi món}}}{Phục vụ · Đang đồng bộ}{%
       \WFStack{\WFField{\textbf{Bàn đang phục vụ} \quad Bàn Sân 01 · 6 khách}}{%
@@ -291,12 +362,11 @@ Nếu mở phiên gặp lỗi, giao diện hiển thị thông báo ngay tại m
             \WFStack{\WFOrderLine{Mực chiên bơ tỏi}{195.000 đ/đĩa · Bếp}{0}}{%
               \WFPair{.75\linewidth}{\WFField{Ghi chú gửi quầy}}{%
                 \raggedleft\WFPrimary{Gửi quầy (1)}}}}}}}
+  }
   \caption{Wireframe gọi món trên máy tính (UC-09)}\label{fig:ui06-orders}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-    \WFApp{.58\linewidth}{%
+  \vspace{9pt}
+  \WFCompactView{%
+    \WFApp{.54\linewidth}{%
       \WFStack{\WFCard{\WFTitle{Gọi món}\WFMuted{Menu · Đang đồng bộ}}}{%
         \WFStack{\WFField{Bàn Sân 01 · 6 khách}}{%
           \WFOn{Chọn món (1)}\enspace\WFTab{Tiến độ món (4)}\par\smallskip
@@ -307,6 +377,7 @@ Nếu mở phiên gặp lỗi, giao diện hiển thị thông báo ngay tại m
                 \par\smallskip
                 \WFCard{\centering
                   \WFTab{Sơ đồ bàn}\enspace\WFTab{Phiên phục vụ}\enspace\WFOn{Gọi món}}}}}}}}
+  }
   \caption{Wireframe gọi món trên điện thoại với thanh điều hướng dưới (UC-09, NFR04)}\label{fig:ui06-mobile}
 \end{figure}
 
@@ -318,7 +389,7 @@ Nhân viên quầy lọc danh sách theo quầy và trạng thái. Trên từng 
 
 Wireframe phản ánh bố cục bản demo. Ở trạng thái \emph{Đang chờ}, giao diện còn cho phép chọn \textbf{Báo sẵn sàng ngay}. Thao tác này bỏ qua bước \emph{Đang chế biến} theo \texttt{BR19}. Bảng~\ref{tab:ui-acceptance} đưa trường hợp này vào một phép kiểm tra riêng bên cạnh tình huống \texttt{NT12} (\texttt{backend/services/kds.py}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
     \WFApp{.98\linewidth}{%
       \WFStack{\WFCard{\WFTitle{Quầy chế biến}\WFMuted{Đang đồng bộ · Nhân viên quầy}}}{%
@@ -347,7 +418,7 @@ Sau khi đăng nhập, nhân viên quầy vào thẳng màn hình này. Họ có
 
 Thu ngân xem các hóa đơn ở hai thẻ \textbf{Chờ thanh toán} và \textbf{Đã xử lý}. Khi chọn một hóa đơn, vùng chi tiết cho phép xem số phải thu, mở lịch sử giao dịch và chuyển sang thanh toán nếu hóa đơn còn chờ xử lý. Khi lập hóa đơn, thu ngân có thể tách theo số lượng hoặc theo số tiền. Ở bước thu tiền, người dùng chọn \textbf{Tiền mặt} hoặc \textbf{Chuyển khoản QR}. Với chuyển khoản trong chế độ vận hành, thu ngân đối chiếu tiền thực nhận rồi xác nhận trên giao diện (\texttt{frontend/static/screens/cashier/index.js}, \texttt{frontend/static/screens/cashier/payment.js}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
     \WFApp{.98\linewidth}{%
       \WFStack{\WFCard{\WFTitle{Thu ngân}\WFMuted{Đang đồng bộ · Thu ngân}}}{%
@@ -360,12 +431,11 @@ Thu ngân xem các hóa đơn ở hai thẻ \textbf{Chờ thanh toán} và \text
           \WFCard{\WFMuted{HD001}\par\WFTitle{Bàn Sân 01}%
             \WFTag{wf good}{Đã thanh toán}\enspace\WFTab{Lịch sử giao dịch}%
             \par\smallskip
-            \WFTableHead{\WFCell{.51\linewidth}{Món}%
-              \WFCell{.15\linewidth}{SL}Thành tiền}\par
-            \WFField{\WFCell{.51\linewidth}{Chân gà rang muối}%
-              \WFCell{.15\linewidth}{4}600.000 đ}\par
-            \WFField{\WFCell{.51\linewidth}{Các món khác}%
-              \WFCell{.15\linewidth}{8}140.000 đ}\par\smallskip
+            \WFGrid{c|r}{%
+            \textbf{Món} & \textbf{SL} & \textbf{Thành tiền} \\ \hline
+            Chân gà rang muối & 4 & 600.000 đ \\ \hline
+            Các món khác & 8 & 140.000 đ \\ \hline
+          }\par\smallskip
             Tổng tiền hàng: 740.000 đ\par
             Giảm giá: 64.000 đ\par\smallskip
             \textbf{Tổng hóa đơn: 676.000 đ}}}}}
@@ -376,7 +446,7 @@ Trong Hình~\ref{fig:ui09-cashier}, hóa đơn đang chọn đã được thanh 
 
 Hình~\ref{fig:ui09-cash} minh họa thời điểm trước khi xác nhận thu tiền cho cùng hóa đơn. Thu ngân nhập số tiền khách đưa và đối chiếu tiền thừa trước khi ghi nhận giao dịch. Với hóa đơn 676.000~đ và số tiền nhận 700.000~đ, số tiền cần trả lại là 24.000~đ.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \WFApp{.72\linewidth}{%
   \WFStack{\WFTitle{Thanh toán · HD001}\WFMuted{Bàn Sân 01}}{%
@@ -391,39 +461,51 @@ Hình~\ref{fig:ui09-cash} minh họa thời điểm trước khi xác nhận thu
 \label{fig:ui09-cash}
 \end{figure}
 
+\clearpage
 \subsection{Biểu mẫu thêm món (\texttt{UI-05})}
 
 Quản lý xem danh sách và trạng thái bán ở cột trái. Biểu mẫu ở cột phải ghi nhận tên món, đơn vị tính, đơn giá, danh mục và quầy chế biến mặc định. Thao tác đổi trạng thái bán nằm ngay trên dòng món tương ứng.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
+  \setlength{\WFGap}{10pt}
+  \renewcommand{\WFCard}[1]{\WFBlock{wf card}{10pt}{#1}}
+  \renewcommand{\WFTitle}[1]{{\normalsize\bfseries #1}\par\medskip}
+  \renewcommand{\WFField}[1]{\WFBlock{wf field}{10pt}{#1}}
     \WFDesktop{Thực đơn}{\WFManagerNav{Điều hành ca\par\smallskip
       Sơ đồ bàn\par\smallskip Nhân sự\par\smallskip
       \WFOn{Thực đơn}\par\smallskip Khuyến mãi}}{Quản lý · Đang đồng bộ}{%
       \WFPair{.54\linewidth}{%
         \WFCard{\WFTitle{Món và quy cách bán}%
-          \WFTableHead{\WFCell{.50\linewidth}{Món}%
-            \WFCell{.22\linewidth}{Đơn giá}Trạng thái}\par
-          \WFField{\WFCell{.50\linewidth}{Chân gà rang muối}%
-            \WFCell{.22\linewidth}{150.000}Đang bán}\par
-          \WFField{\WFCell{.50\linewidth}{Đậu phụ tẩm hành}%
-            \WFCell{.22\linewidth}{55.000}Đang bán}\par
-          \WFField{\WFCell{.50\linewidth}{Lòng lợn trần}%
-            \WFCell{.22\linewidth}{160.000}Tạm hết}}}{%
+          \WFGrid{r|c}{%
+            \textbf{Món} & \textbf{Đơn giá} & \textbf{Trạng thái} \\ \hline
+            Chân gà rang muối & 150.000 & Đang bán \\ \hline
+            Đậu phụ tẩm hành & 55.000 & Đang bán \\ \hline
+            Lòng lợn trần & 160.000 & Tạm hết \\ \hline
+          }}}{%
         \WFStack{\WFCard{\WFTitle{Thêm món}\WFField{Tên món}\par\smallskip
-          \WFPair{.46\linewidth}{\WFField{Đơn vị tính}}{\WFField{Đơn giá}}%
+          \WFField{Đơn vị tính}\par\smallskip\WFField{Đơn giá}%
           \par\smallskip
-          \WFPair{.42\linewidth}{\WFField{Danh mục}}{\WFField{Quầy chế biến}}%
+          \WFField{Danh mục}\par\smallskip\WFField{Quầy chế biến}%
           \par\smallskip\WFPrimary{Thêm món}}}{%
-          \WFCard{\WFTitle{Quầy chế biến}\WFTableHead{Mã · Tên quầy · Loại}}}}}
+          \WFCard{\WFTitle{Quầy chế biến}\WFGrid{Y|Y}{\textbf{Mã} & \textbf{Tên quầy} & \textbf{Loại} \\ \hline}}}}}
   \caption{Wireframe danh sách món và biểu mẫu thêm món (UC-08)}\label{fig:ui05-form}
 \end{figure}
 
+Hình~\ref{fig:ui05-form} minh họa hai loại thông tin trên cùng một màn hình. Tên món, đơn vị tính và đơn giá mô tả quy cách bán. Danh mục và quầy chế biến cho biết món được xếp vào nhóm nào và quầy nào phụ trách. Trong khung minh họa, mỗi trường chiếm một dòng để tên trường vẫn dễ đọc khi biểu mẫu nằm cạnh danh sách.
+
+Trong danh sách bên trái, nhãn \emph{Đang bán} và \emph{Tạm hết} nằm cùng hàng với tên món và đơn giá. Người xem có thể đối chiếu trạng thái từng món ngay cả khi bản báo cáo được in đen trắng.
+
+\clearpage
 \subsection{Điều hành ca và báo cáo cuối ngày (\texttt{UI-10})}
 
-Quản lý xem nhanh tình trạng bàn, số tiền thực thu và các phiếu chậm. Khi cần tổng kết, Quản lý chọn ngày báo cáo, nhập ngưỡng chậm và bấm \textbf{Tạo báo cáo cuối ngày}. Hai khung dưới đây thể hiện phần tổng quan và vùng kết quả của cùng một màn hình.
+Hình~\ref{fig:ui10-dashboard} trình bày tổng quan ca. Khi Quản lý chọn ngày, nhập ngưỡng chậm và bấm \textbf{Tạo báo cáo cuối ngày}, kết quả xuất hiện trên cùng màn hình như Hình~\ref{fig:ui10-report}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
+  \setlength{\WFGap}{4pt}
+  \captionsetup{skip=4pt}
+  \renewcommand{\WFCard}[1]{\WFBlock{wf card}{4pt}{#1}}
+  \renewcommand{\WFField}[1]{\WFBlock{wf field}{4pt}{#1}}
   \centering
     \WFDesktop{Điều hành ca}{\WFManagerNav{\WFOn{Điều hành ca}\par\smallskip
       Sơ đồ bàn\par\smallskip Nhân sự\par\smallskip
@@ -439,11 +521,9 @@ Quản lý xem nhanh tình trạng bàn, số tiền thực thu và các phiếu
               \WFPair{.48\linewidth}{\WFField{Ngày báo cáo}}{\WFField{Ngưỡng chậm}}%
               \par\smallskip\WFPrimary{Tạo báo cáo cuối ngày}}}}{%
           \WFCard{\WFTitle{Món hết hoặc đã hủy}%
-            \WFTableHead{Món \quad Quầy \quad Trạng thái \quad Số lần hủy}}}}}
+            \WFGrid{Y|Y|Y}{\textbf{Món} & \textbf{Quầy} & \textbf{Trạng thái} & \textbf{Số lần hủy} \\ \hline}}}}}
   \caption{Wireframe tổng quan điều hành ca trên máy tính (UI-10)}\label{fig:ui10-dashboard}
-\end{figure}
-
-\begin{figure}[htbp]
+\par\medskip
   \centering
     \WFApp{.98\linewidth}{%
       \WFStack{\WFPair{.72\linewidth}{%
@@ -459,35 +539,39 @@ Quản lý xem nhanh tình trạng bàn, số tiền thực thu và các phiếu
               \WFMuted{Tiền mặt · 42,9\%}\par\WFReportBar{.429}%
               \par\smallskip\WFMuted{Chuyển khoản · 57,1\%}\par\WFReportBar{.571}}}{%
             \WFCard{\WFTitle{Món tạm hết và món bị hủy}%
-              \WFTableHead{Món \quad Quầy \quad Trạng thái}\par
-              \WFField{Lòng lợn trần \quad Bếp \quad Tạm hết}}}}{%
+              \WFGrid{c|c}{\textbf{Món} & \textbf{Quầy} & \textbf{Trạng thái} \\ \hline
+              Lòng lợn trần & Bếp & Tạm hết \\ \hline}}}}{%
             \WFStack{\WFCard{\WFTitle{Món phục vụ chậm}Không có món vượt ngưỡng.}}{%
               \WFBlock{wf active}{8pt}{\WFTitle{Đề xuất cho ca tiếp theo}%
                 Đối chiếu giao dịch và cập nhật trạng thái món.}}}}}}
   \caption{Wireframe kết quả báo cáo cuối ngày (UC-13, FR08.4)}\label{fig:ui10-report}
 \end{figure}
 
+\clearpage
+% Dành trang cuối cho tiêu chí nghiệm thu và tổng kết.
+\setlength{\intextsep}{7pt}
 \section{Phản hồi giao diện và tiêu chí nghiệm thu}
 
 Khi gửi món, nút đổi sang \textbf{Đang gửi\ldots{}} để nhân viên biết yêu cầu đang được xử lý. Khi quầy báo món sẵn sàng, trình duyệt nhận sự kiện và cập nhật màn hình liên quan. Nếu mất kết nối, giao diện kết nối lại và làm mới dữ liệu. Khi mở ứng dụng mà máy chủ không truy cập được, service worker có thể hiển thị trang báo ngoại tuyến đã lưu (\texttt{frontend/static/screens/orders.js}, \texttt{frontend/static/core/realtime.js}, \texttt{frontend/static/sw.js}).
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
-\small
-\caption{Các tình huống kiểm tra giao diện phục vụ nghiệm thu}\label{tab:ui-acceptance}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\linewidth}{@{}YY p{0.19\linewidth}@{}}
-\toprule
-\textbf{Tình huống kiểm tra} & \textbf{Kết quả mong đợi} & \textbf{Đối chiếu} \\ \midrule
-Phục vụ đăng nhập trên điện thoại và thu ngân đăng nhập trên PC & Mỗi vai trò vào đúng màn hình đầu tiên. Phục vụ có thể mở ba mục nghiệp vụ từ thanh điều hướng dưới. & \texttt{NFR04} \\
-Phục vụ gọi một món quen thuộc từ phiên đang mở & Từ sơ đồ bàn, chạm Gọi món, tăng số lượng món đang hiển thị lên một rồi chạm Gửi quầy. Tổng số lần chạm không quá ba. & \texttt{NFR04}, \texttt{FR06.1} \\
-Nhân viên quầy cập nhật tiến độ một phiếu & Từ danh sách phiếu, một lần chạm vào nút thao tác trên thẻ đủ để cập nhật tiến độ. & \texttt{NFR04} \\
-Quầy báo món sẵn sàng & Từ lúc bấm \emph{Báo sẵn sàng} đến khi thiết bị của nhân viên được phân công nhận thông báo không quá 3 giây. & \texttt{NFR01}, \texttt{NT12} \\
-Thử xác nhận giao món khi phiếu còn đang chờ & Hệ thống chặn chuyển trực tiếp từ \emph{Đang chờ} sang \emph{Đã phục vụ}. Kiểm tra các mốc thời gian trên luồng hợp lệ. & \texttt{BR19}, \texttt{NT12} \\
-Thử báo sẵn sàng khi phiếu còn ở trạng thái \emph{Đang chờ} & Hệ thống từ chối thao tác, giữ nguyên trạng thái và chưa gửi thông báo món sẵn sàng. & \texttt{BR19} \\
-Thu ngân xem hóa đơn có thu tiền mặt, chuyển khoản, một lần thu lỗi và một lần hoàn tiền & Lịch sử hiển thị loại, phương thức, số tiền và trạng thái từng giao dịch. Đối chiếu số thực thu ròng và trạng thái \emph{Đã thanh toán} sau khi thu đủ. & \texttt{FR08.2}, phần giao diện của \texttt{NT17} \\
-\bottomrule
+\footnotesize
+\setlength{\extrarowheight}{1.5pt}
+\renewcommand{\arraystretch}{1.08}
+\captionsetup{skip=4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{.31\linewidth}|Y|>{\raggedright\arraybackslash}p{.17\linewidth}|}
+\hline
+\textbf{Tình huống kiểm tra} & \textbf{Kết quả mong đợi} & \textbf{Đối chiếu} \\ \hline
+Phục vụ đăng nhập trên điện thoại và thu ngân đăng nhập trên PC & Mỗi vai trò vào đúng màn hình đầu tiên. Phục vụ có thể mở ba mục nghiệp vụ từ thanh điều hướng dưới. & \texttt{NFR04} \\ \hline
+Phục vụ gọi một món quen thuộc từ phiên đang mở & Từ sơ đồ bàn, chạm Gọi món, tăng số lượng món đang hiển thị lên một rồi chạm Gửi quầy. Tổng số lần chạm không quá ba. & \texttt{NFR04}, \texttt{FR06.1} \\ \hline
+Nhân viên quầy cập nhật tiến độ một phiếu & Từ danh sách phiếu, một lần chạm vào nút thao tác trên thẻ đủ để cập nhật tiến độ. & \texttt{NFR04} \\ \hline
+Quầy báo món sẵn sàng & Từ lúc bấm \emph{Báo sẵn sàng} đến khi thiết bị của nhân viên được phân công nhận thông báo không quá 3 giây. & \texttt{NFR01}, \texttt{NT12} \\ \hline
+Thử xác nhận giao món khi phiếu còn đang chờ & Hệ thống chặn chuyển trực tiếp từ \emph{Đang chờ} sang \emph{Đã phục vụ}. Kiểm tra các mốc thời gian trên luồng hợp lệ. & \texttt{BR19}, \texttt{NT12} \\ \hline
+Thử báo sẵn sàng khi phiếu còn ở trạng thái \emph{Đang chờ} & Hệ thống từ chối thao tác, giữ nguyên trạng thái và chưa gửi thông báo món sẵn sàng. & \texttt{BR19} \\ \hline
+Thu ngân xem hóa đơn có thu tiền mặt, chuyển khoản, một lần thu lỗi và một lần hoàn tiền & Lịch sử hiển thị loại, phương thức, số tiền và trạng thái từng giao dịch. Đối chiếu số thực thu ròng và trạng thái \emph{Đã thanh toán} sau khi thu đủ. & \texttt{FR08.2}, phần giao diện của \texttt{NT17} \\ \hline
 \end{tabularx}
+\caption{Các tình huống kiểm tra giao diện phục vụ nghiệm thu}\label{tab:ui-acceptance}
 \end{table}
 
 \textbf{Sai lệch đã ghi nhận.} Bản demo cho phép chuyển từ \emph{Đang chờ} sang \emph{Sẵn sàng}, nên chưa đáp ứng \texttt{BR19}. Phép thử này độc lập với tình huống chuyển thẳng sang \emph{Đã phục vụ} của \texttt{NT12}.
@@ -498,4 +582,6 @@ Các ngưỡng thao tác và độ trễ trong bảng là tiêu chí cần kiể
 
 Các wireframe đối chiếu luồng đăng nhập, chọn bàn, gọi món, chế biến và thanh toán với các vai trò trong Bảng~\ref{tab:role-navigation}. Trên điện thoại, thanh điều hướng và vùng gửi quầy nằm ở cuối màn hình gọi món. Trên máy tính, các khu vực danh sách, biểu mẫu và kết quả nằm cạnh nhau để người dùng đối chiếu trong cùng một màn hình. Các tình huống trong Bảng~\ref{tab:ui-acceptance} là căn cứ để kiểm tra thiết kế khi nghiệm thu.
 
+\clearpage
+\endgroup
 \end{document}

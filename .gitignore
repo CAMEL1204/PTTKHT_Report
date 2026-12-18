@@ -1,30 +1,36 @@
-# File tạm sinh ra khi biên dịch LaTeX
+# Local build output and Prism reference uploads
+/.build/
+/prism-uploads/
+
+# LaTeX auxiliary files
 *.aux
-*.bbl
-*.bcf
-*.blg
-*.fdb_latexmk
 *.fls
+*.fdb_latexmk
+*.log
 *.lof
 *.lot
-*.nav
 *.out
-*.run.xml
-*.snm
+*.toc
+*.synctex
 *.synctex.gz
 *.synctex(busy)
-*.toc
-*.vrb
-*.xdv
+*.bbl
+*.blg
+*.bcf
+*.run.xml
 
-# File log biên dịch và bản PDF xuất ra (mỗi máy tự build hoặc chỉ đẩy bản chốt khi cần)
-*.log
+# PDFs produced by compiling the report or its standalone sections
 /main.pdf
-/chapters/*.pdf
-/frontmatter/*.pdf
+/chapters/chuong[0-9][0-9].pdf
+/chapters/phuluc.pdf
+/frontmatter/cover.pdf
+/frontmatter/loi_gioi_thieu.pdf
+/frontmatter/tai_lieu_tham_khao.pdf
 
-# File cấu hình cá nhân của VS Code / hệ thống
-/.vscode/
-/conversations/
+# Editor and operating system artifacts
+*.tex~
+*.bak
+*.swp
 .DS_Store
 Thumbs.db
+Desktop.ini

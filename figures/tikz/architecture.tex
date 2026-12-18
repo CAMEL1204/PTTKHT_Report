@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=1mm,y=-1mm,>=Stealth,
+ every node/.style={font=\sffamily\small,align=center},
+ panel/.style={draw=blue!40!black,fill=blue!4,rounded corners=2mm},
+ block/.style={draw=blue!40!black,fill=white,rounded corners=1mm,inner sep=1mm,minimum height=14mm},
+ link/.style={->,thick,blue!40!black},
+ labeltext/.style={outer sep=1mm,font=\sffamily\footnotesize,fill=white,inner sep=1mm}]
+
+\foreach \a/\b/\t in {0/30/{1. Giao diện $\cdot$ Web App PWA, HTML/CSS/JS SPA},41/91/{2. API và điều phối nghiệp vụ $\cdot$ FastAPI và Services},102/132/{3. Miền dữ liệu $\cdot$ Domain / Model},143/173/{4. Truy cập dữ liệu $\cdot$ Data Access},184/220/{5. Cơ sở dữ liệu $\cdot$ Database}}{
+ \draw[panel] (0,\a) rectangle (165,\b);
+ \node[anchor=west] at (3,\a+5) {\bfseries\t};}
+\node[block,minimum width=53mm] at (31,19) {POS PC / Cửa sổ App\\Quản lý, Lễ tân, KDS, Thu ngân};
+\node[block,minimum width=47mm] at (84,19) {POS cầm tay (Wi-Fi LAN)\\Nhân viên phục vụ};
+\node[block,minimum width=49mm] at (135,19) {WebSocket (/ws)\\Fetch REST API (Bearer Token)};
+\node[block,minimum width=74mm] (a) at (42,60) {FastAPI REST + WebSocket (/ws)\\Auth / RBAC Guard};
+\node[block,minimum width=74mm] (b) at (123,60) {Core Services (Auth, Table, Session,\\OrderKitchen, Promotion, Billing)};
+\node[block,minimum width=74mm] (c) at (42,80) {AIAnalyticsFacade\\READ-ONLY + SQL FALLBACK};
+\node[block,minimum width=74mm] (d) at (123,80) {Design Patterns\\State, Strategy, Observer EventBus, Factory};
+\draw[link] (a)--(b);\draw[link] (a)--(c);\draw[link] (b)--(d);
+\node[block,minimum width=155mm] at (82.5,121) {23 thực thể Domain (Pydantic schemas / @dataclass), ánh xạ 1--1 với 23 bảng ERD V4.2\\Trạng thái chuẩn hóa (TrangThaiPhien, TrangThaiPhieuCheBien, LoaiKhuyenMai, \ldots)};
+\node[block,minimum width=48mm] (e) at (28,162) {DBConnection / IUnitOfWork\\Commit / Rollback};
+\node[block,minimum width=48mm] (f) at (82.5,162) {Truy vấn SQL và\\3 view chỉ đọc cho AI};
+\node[block,minimum width=48mm] (g) at (137,162) {DatabaseConnectionPool\\Driver Wrapper};
+\draw[link] (e)--(f);\draw[link] (f)--(g);
+\node[block,dashed,minimum width=56mm,minimum height=21mm] (ai) at (32,206) {Dịch vụ AI ngoài\\Gemini Flash REST API\\hoặc SQL Fallback};
+\node[block,minimum width=96mm,minimum height=21mm] at (113,206) {MySQL Server 8.0 (InnoDB, utf8mb4) / SQLite (demo)\\23 bảng $\cdot$ 30 khóa ngoại $\cdot$ UNIQUE $\cdot$ CHECK\\Trigger $\cdot$ Stored Procedure};
+\draw[link,<->] (82,30)--node[right,labeltext]{HTTP / WebSocket}(82,41);
+\draw[link] (82,91)--node[right,labeltext]{Sử dụng thực thể, điều khiển Transaction}(82,102);
+\draw[link] (82,132)--node[right,labeltext]{Ánh xạ đối tượng -- bảng}(82,143);
+\draw[link] (110,173)--node[right,labeltext]{SQL qua driver}(110,184);
+\draw[link,dashed] (c.west)--(-7,80)--node[above,sloped,labeltext,fill=none]{HTTPS / Async (chỉ đọc, cuối ngày)}(-7,206)--(ai.west);
+\end{tikzpicture}

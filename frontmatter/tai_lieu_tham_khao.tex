@@ -1,9 +1,94 @@
+% Dùng cấu hình báo cáo khi đặt trong frontmatter/, hoặc xem riêng tại thư mục gốc.
+\IfFileExists{../main.tex}{\def\UseParentReport{}}{}
+\ifdefined\UseParentReport
 \documentclass[../main.tex]{subfiles}
+\else
+\documentclass[a4paper,12pt,oneside]{report}
+\usepackage{iftex}
+\ifdefined\pdftexversion
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[left=3cm,right=2cm,top=2cm,bottom=2cm,includeheadfoot,headheight=16pt,headsep=10pt,footskip=23pt]{geometry}
+\usepackage{indentfirst,setspace,titlesec,fancyhdr}
+\setstretch{1.1}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\titleformat{\chapter}[display]{\bfseries\Large\centering}{CHƯƠNG \thechapter:}{1ex}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}\fancyfoot[R]{\thepage}
+\renewcommand{\footrulewidth}{.5pt}
+\renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter. #1}{}}
+\usepackage[unicode,hidelinks]{hyperref}
+\fi
 \begin{document}
 \cleardoublepage
+\begingroup
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\begin{thebibliography}{9}
 \phantomsection
 \addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
-\begin{thebibliography}{9}
-  \bibitem{sample} \todoText{Tác giả, tên tài liệu, năm xuất bản, nhà xuất bản hoặc URL và ngày truy cập. Thay bằng tài liệu thật.}
+\markboth{Tài liệu tham khảo}{}
+\setlength{\itemsep}{8pt plus 1pt minus 1pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\urlstyle{same}
+\newcommand{\NgayTruyCap}{Truy cập ngày 17/12/2026.}
+
+\bibitem{iso29148}
+ISO/IEC/IEEE (2018).
+\emph{Systems and software engineering --- Life cycle processes --- Requirements engineering}.
+ISO/IEC/IEEE 29148:2018, ấn bản thứ 2. \NgayTruyCap\par
+\url{https://www.iso.org/standard/72089.html}
+
+\bibitem{omg-uml}
+Object Management Group (2017).
+\emph{OMG Unified Modeling Language (OMG UML)}, phiên bản 2.5.1.
+\NgayTruyCap\par
+\url{https://www.omg.org/spec/UML/2.5.1/}
+
+\bibitem{gamma-design-patterns}
+E. Gamma, R. Helm, R. Johnson và J. Vlissides (1994).
+\emph{Design Patterns: Elements of Reusable Object-Oriented Software}.
+Addison-Wesley Professional. ISBN 978-0-201-63361-0.
+
+\bibitem{fowler-repository}
+M. Fowler. \emph{Repository}. Trong \emph{Catalog of Patterns of Enterprise Application Architecture}. \NgayTruyCap\par
+\url{https://martinfowler.com/eaaCatalog/repository.html}
+
+\bibitem{fowler-unit-of-work}
+M. Fowler. \emph{Unit of Work}. Trong \emph{Catalog of Patterns of Enterprise Application Architecture}. \NgayTruyCap\par
+\url{https://martinfowler.com/eaaCatalog/unitOfWork.html}
+
+\bibitem{mysql-innodb}
+Oracle. \emph{MySQL 8.0 Reference Manual}, mục 17.7.2, \emph{InnoDB Transaction Model}. \NgayTruyCap\par
+\url{https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-model.html}
+
+\bibitem{sqlite-transaction}
+SQLite. \emph{Transaction}. Tài liệu ngôn ngữ SQL của SQLite. \NgayTruyCap\par
+\url{https://www.sqlite.org/lang_transaction.html}
+
+\bibitem{rfc6455}
+I. Fette và A. Melnikov (2011). \emph{The WebSocket Protocol}.
+Internet Engineering Task Force, RFC 6455. \NgayTruyCap\par
+\url{https://www.rfc-editor.org/rfc/rfc6455.html}
+
+\bibitem{mdn-pwa}
+MDN Web Docs. \emph{Progressive web apps}. \NgayTruyCap\par
+\url{https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps}
+
 \end{thebibliography}
+\endgroup
 \end{document}

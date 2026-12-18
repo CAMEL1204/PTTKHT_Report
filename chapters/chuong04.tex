@@ -1,89 +1,207 @@
 \documentclass[../main.tex]{subfiles}
 \begin{document}
-% Khi biên dịch riêng, giữ đúng số chương.
 \ifSubfilesClassLoaded{\setcounter{chapter}{3}}{}
 \chapter{Phân tích có cấu trúc}\label{chap:phan-tich-cau-truc}
 
 \section{Phân cấp chức năng}\label{sec:bfd}
 
-Phân cấp chức năng trả lời câu hỏi hệ thống phải làm gì, trước khi xét dữ liệu di chuyển ra sao (mục~4.2) và cần lưu gì (mục~4.3). Mục này xác định các chức năng mức cao, phân rã chúng thành sơ đồ BFD, rồi đối chiếu các chức năng lá với yêu cầu chức năng ở Chương~3.
+Phân cấp chức năng trả lời câu hỏi hệ thống phải làm những gì, trước khi xét tới việc dữ liệu được truyền đi ra sao (mục~4.2) hay cần lưu trữ những gì (mục~4.3). Mục này trình bày theo ba bước nối tiếp: xác định các chức năng mức cao của hệ thống (mục~\ref{subsec:chuc-nang-muc-cao}), phân rã chúng thành sơ đồ phân cấp chức năng BFD (mục~\ref{subsec:so-do-bfd}), rồi từ các chức năng lá của sơ đồ suy ra danh sách yêu cầu chức năng mà hệ thống phải đáp ứng (mục~\ref{subsec:yeu-cau-tu-bfd}).
 
 \subsection{Chức năng mức cao}\label{subsec:chuc-nang-muc-cao}
 
-Ở mức 0, toàn hệ thống là một chức năng gốc: Hệ thống POS Quản lý Phục vụ Bàn Nhà hàng Bia hơi. Các chức năng mức 1 được xác định từ hai căn cứ: mỗi quy trình đã khảo sát ở mục~2.2 cùng công việc chuẩn bị dữ liệu nền của Quản lý phải có một chức năng đảm nhận; và chức năng được gom theo nhóm đối tượng dữ liệu mà nó tạo hoặc cập nhật như bàn, phiếu đặt, phiên, nhân viên, món, order, khuyến mãi, hóa đơn để ít chồng lấn. Kết quả là 8 chức năng mức cao, đánh số theo trình tự vận hành trong ngày (Bảng~\ref{tab:chuc-nang-muc-cao}); các chức năng 1 đến 8 lần lượt trở thành tiến trình \texttt{P1} đến \texttt{P8} của DFD mức 0 ở mục~4.2.
+Ở mức tổng quát nhất (mức 0), toàn bộ hệ thống được xem là một chức năng duy nhất: Hệ thống POS Quản lý Phục vụ Bàn Nhà hàng Bia hơi, vận hành trên POS cầm tay và POS trên PC, kết nối MySQL 8.0. Để xác định các chức năng mức cao (mức 1), nhóm dựa trên hai căn cứ:
 
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.4cm} Y >{\raggedright\arraybackslash}p{3cm}@{}}
-\caption{Các chức năng mức cao của hệ thống}\label{tab:chuc-nang-muc-cao}\\
-\toprule
+\begin{itemize}
+  \item \textbf{Quy trình nghiệp vụ đã khảo sát:} Mỗi quy trình ở mục~2.2 (đặt bàn và xếp bàn, mở bàn và thay đổi bàn, gọi món, chế biến và giao món, khuyến mãi, thanh toán) cùng các công việc chuẩn bị của Quản lý (khu vực, bàn, nhân viên, thực đơn) đều phải được một chức năng mức cao đảm nhận.
+  \item \textbf{Nhóm đối tượng dữ liệu được quản lý:} Các chức năng được gom theo đối tượng chúng tạo ra hoặc cập nhật (bàn, phiếu đặt, phiên phục vụ, nhân viên, món, order...), để mỗi chức năng mức cao có phạm vi rõ ràng, ít chồng lấn với chức năng khác.
+\end{itemize}
+
+Kết quả, hệ thống có 8 chức năng mức cao, được đánh số từ 1 đến 8 theo trình tự vận hành trong ngày: chuẩn bị dữ liệu nền, đón khách, phục vụ, rồi thanh toán và tổng kết (Bảng~\ref{tab:chuc-nang-muc-cao}).
+
+\begin{xltabular}{\linewidth}{|c|>{\raggedright\arraybackslash}p{3.4cm}|Y|>{\raggedright\arraybackslash}p{3cm}|}
+\hline
 \textbf{STT} & \textbf{Chức năng mức cao} & \textbf{Mục đích và phạm vi} & \textbf{Tác nhân chính} \\
-\midrule
+\hline
 \endfirsthead
-\toprule
+\hline
 \textbf{STT} & \textbf{Chức năng mức cao} & \textbf{Mục đích và phạm vi (tiếp)} & \textbf{Tác nhân chính} \\
-\midrule
+\hline
 \endhead
-\bottomrule
-\endfoot
-1 & Quản lý Khu vực và Bàn & Quản lý 3 khu vực, các bàn 4, 6 chỗ; cung cấp sơ đồ trạng thái bàn cho mọi bộ phận. & \texttt{QUAN\_\allowbreak{}LY}; \texttt{LE\_\allowbreak{}TAN}, \texttt{PHUC\_\allowbreak{}VU}, \texttt{THU\_\allowbreak{}NGAN} (xem) \\
-2 & Quản lý Đặt bàn và Phân bổ bàn & Nhận lịch đặt, giữ bàn theo khung giờ, gán bàn thực tế cho lượt khách theo thời gian. & \texttt{LE\_\allowbreak{}TAN}, \texttt{QUAN\_\allowbreak{}LY} \\
-3 & Quản lý Phiên, Gộp và Tách phiên & Quản lý lượt phục vụ của nhóm khách từ lúc vào tới lúc rời, kể cả chuyển bàn, gộp, tách. & \texttt{PHUC\_\allowbreak{}VU}, \texttt{LE\_\allowbreak{}TAN} \\
-4 & Quản lý Nhân viên và Phân công & Hồ sơ, tài khoản theo 5 vai trò và lịch sử phân công phục vụ từng phiên. & \texttt{QUAN\_\allowbreak{}LY}, \texttt{LE\_\allowbreak{}TAN} \\
-5 & Quản lý Thực đơn và Quầy xử lý & Danh mục, món theo quy cách bán, giá, quầy mặc định; theo dõi món tạm hết. & \texttt{QUAN\_\allowbreak{}LY}, \texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN} \\
-6 & Gọi món, Phân quầy và Phiếu chế biến & Ghi order nhiều đợt, chuyển món về đúng quầy, theo dõi tới khi giao, xử lý hủy, đổi món. & \texttt{PHUC\_\allowbreak{}VU}, \texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN} \\
-7 & Quản lý và Áp dụng Khuyến mãi & Khai báo mua tặng, giảm phần trăm; áp dụng đúng điều kiện, không trùng lặp. & \texttt{QUAN\_\allowbreak{}LY}, \texttt{PHUC\_\allowbreak{}VU}, \texttt{THU\_\allowbreak{}NGAN} \\
-8 & Hóa đơn, Thanh toán, Giám sát và AI & Hóa đơn gộp, tách; giao dịch thu, hoàn; giám sát và tổng kết cuối ngày bằng AI. & \texttt{THU\_\allowbreak{}NGAN}, \texttt{QUAN\_\allowbreak{}LY} \\
+\caption{Tám chức năng mức cao của hệ thống}\label{tab:chuc-nang-muc-cao}\\
+\endlastfoot
+1 & Quản lý Khu vực và Bàn & Quản lý không gian phục vụ gồm 3 khu vực và các bàn 4, 6 chỗ; cung cấp sơ đồ trạng thái bàn cho mọi bộ phận. & \texttt{QUAN\_\allowbreak{}LY}; \texttt{LE\_\allowbreak{}TAN}, \texttt{PHUC\_\allowbreak{}VU}, \texttt{THU\_\allowbreak{}NGAN} (xem) \\
+\hline
+2 & Quản lý Đặt bàn và Phân bổ bàn & Nhận lịch đặt trước, giữ bàn theo khung giờ và gán bàn thực tế cho từng lượt khách theo thời gian. & \texttt{LE\_\allowbreak{}TAN}, \texttt{QUAN\_\allowbreak{}LY} \\
+\hline
+3 & Quản lý Phiên, Gộp và Tách phiên & Quản lý mỗi lượt phục vụ của một nhóm khách từ lúc vào bàn tới lúc rời đi, kể cả chuyển bàn, gộp và tách nhóm. & \texttt{PHUC\_\allowbreak{}VU}, \texttt{LE\_\allowbreak{}TAN} \\
+\hline
+4 & Quản lý Nhân viên và Phân công & Quản lý hồ sơ, tài khoản của nhân viên theo 5 vai trò và lịch sử phân công nhân viên phục vụ từng phiên. & \texttt{QUAN\_\allowbreak{}LY}, \texttt{LE\_\allowbreak{}TAN} \\
+\hline
+5 & Quản lý Thực đơn và Quầy xử lý & Quản lý danh mục, món theo quy cách bán, giá và quầy chế biến mặc định của từng món; theo dõi món tạm hết. & \texttt{QUAN\_\allowbreak{}LY}, \texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN} \\
+\hline
+6 & Gọi món, Phân quầy và Phiếu chế biến & Ghi nhận order nhiều đợt, chuyển từng món về đúng quầy, theo dõi tiến độ chế biến tới khi món được giao, xử lý hủy, đổi món. & \texttt{PHUC\_\allowbreak{}VU}, \texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN} \\
+\hline
+7 & Quản lý và Áp dụng Khuyến mãi & Khai báo chương trình mua tặng, giảm phần trăm và áp dụng đúng điều kiện, không trùng lặp. & \texttt{QUAN\_\allowbreak{}LY}, \texttt{PHUC\_\allowbreak{}VU}, \texttt{THU\_\allowbreak{}NGAN} \\
+\hline
+8 & Hóa đơn, Thanh toán, Giám sát và AI & Lập hóa đơn gộp hoặc tách, ghi nhận các giao dịch thu, hoàn; giám sát vận hành và tổng kết cuối ngày bằng AI. & \texttt{THU\_\allowbreak{}NGAN}, \texttt{QUAN\_\allowbreak{}LY} \\
+\hline
 \end{xltabular}
 
+Mỗi chức năng mức cao về sau trở thành một tiến trình \texttt{P1}--\texttt{P8} của DFD mức 0 ở mục~4.2, và được triển khai thành một phân hệ của phần mềm.
+
+\begingroup
+\setstretch{1.06}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{nosep}
 \subsection{Sơ đồ phân rã chức năng}\label{subsec:so-do-bfd}
 
-Sơ đồ phân rã chức năng (\textit{Business Function Diagram -- BFD}) chia mỗi chức năng mức cao tới các chức năng lá ở mức 2 theo ba nguyên tắc: \textbf{phân rã đầy đủ}, tức các chức năng con bao trùm toàn bộ công việc của chức năng cha; \textbf{không trùng lặp}, tức mỗi công việc thuộc đúng một chức năng lá; và \textbf{điểm dừng} là khi chức năng là một công việc trọn vẹn do một vai trò làm trong một lần thao tác và để lại kết quả rõ ràng trong dữ liệu, như một phiếu đặt được xác nhận hay một giao dịch được ghi nhận. Chức năng lá được đánh số dạng nhóm.thứ tự, chẳng hạn 6.2. Kết quả gồm 31 chức năng lá (Hình~\ref{fig:bfd}).
+Sơ đồ phân rã chức năng (\textit{Business Function Diagram -- BFD}) tiếp tục chia nhỏ từng chức năng mức cao cho tới khi đạt các chức năng lá (mức 2). Việc phân rã tuân theo ba nguyên tắc:
 
+\begin{itemize}
+  \item \textbf{Phân rã đầy đủ:} Tập chức năng lá của một nhóm phải bao trùm toàn bộ công việc của nhóm đó; không có công việc nào của nhóm nằm ngoài các chức năng lá.
+  \item \textbf{Không trùng lặp:} Mỗi công việc chỉ thuộc về đúng một chức năng lá.
+  \item \textbf{Điểm dừng phân rã:} Một chức năng là chức năng lá khi nó là một công việc trọn vẹn, do một vai trò thực hiện trong một lần thao tác, và để lại kết quả rõ ràng trong dữ liệu (một phiếu đặt được xác nhận, một phiếu chế biến chuyển trạng thái, một giao dịch được ghi nhận). Chia nhỏ hơn nữa chỉ còn là các bước thao tác trên màn hình, không còn ý nghĩa nghiệp vụ.
+\end{itemize}
+
+Chức năng được đánh số theo vị trí trên cây: chức năng mức cao mang số từ 1 đến 8, chức năng lá mang số dạng nhóm.thứ tự (ví dụ 6.2 là chức năng lá thứ hai của nhóm 6). Tên chức năng lá ghi kèm thực thể hoặc quy tắc nghiệp vụ liên quan trong ngoặc để thuận tiện đối chiếu. Kết quả phân rã gồm 31 chức năng lá, trình bày tại Hình~\ref{fig:bfd}.
+
+\par\endgroup
+\clearpage
+\begingroup
 \begin{sidewaysfigure}
   \centering
   \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/bfd.pdf}}
-  \caption{Sơ đồ phân cấp chức năng (BFD) của hệ thống}
+  \caption{Sơ đồ phân cấp chức năng (BFD) của hệ thống (8 nhóm chức năng, 31 chức năng lá)}
   \label{fig:bfd}
 \end{sidewaysfigure}
+\endgroup
 \clearpage
 
-\subsection{Đối chiếu chức năng lá với yêu cầu chức năng}\label{subsec:yeu-cau-tu-bfd}
 
-Mỗi chức năng lá được phát biểu thành một yêu cầu chức năng \texttt{FRxx.y}, đã đặc tả đầy đủ ở mục~3.1. Một yêu cầu có thể gom nhiều chức năng lá cùng thao tác trên một đối tượng dữ liệu, như 4.1 và 4.4 cùng thuộc \texttt{FR04.1}, nên 31 chức năng lá ứng với 27 yêu cầu. Bảng~\ref{tab:fr-tu-bfd} cho thấy mọi chức năng lá đều có yêu cầu tương ứng và ngược lại, nên giữa BFD và danh sách yêu cầu không có chức năng thừa hay yêu cầu bị bỏ sót.
+\subsection{Yêu cầu chức năng}\label{subsec:yeu-cau-tu-bfd}
+Từ mỗi chức năng lá của BFD, nhóm phát biểu yêu cầu chức năng tương ứng dưới dạng ``hệ thống phải cho phép (hoặc tự động) thực hiện việc gì, với điều kiện gì''. Bảng~\ref{tab:fr-tu-bfd} trình bày kết quả; đặc tả đầy đủ đã nêu ở mục~3.1.
 
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} Y >{\raggedright\arraybackslash}p{2.3cm} c@{}}
-\caption{Đối chiếu chức năng lá BFD, yêu cầu chức năng, quy tắc nghiệp vụ và tiến trình DFD}\label{tab:fr-tu-bfd}\\
-\toprule
-\textbf{Chức năng mức cao} & \textbf{Chức năng lá (yêu cầu chức năng)} & \textbf{Quy tắc} & \textbf{DFD} \\
-\midrule
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.4cm}|}
+\hline
+\textbf{Chức năng lá} & \textbf{Yêu cầu chức năng} & \textbf{Mã} & \textbf{Quy tắc liên quan} \\
+\hline
 \endfirsthead
-\toprule
-\textbf{Chức năng mức cao} & \textbf{Chức năng lá (yêu cầu chức năng) (tiếp)} & \textbf{Quy tắc} & \textbf{DFD} \\
-\midrule
+\hline
+\textbf{Chức năng lá} & \textbf{Yêu cầu chức năng (tiếp)} & \textbf{Mã} & \textbf{Quy tắc liên quan} \\
+\hline
 \endhead
-\bottomrule
-\endfoot
-1. Khu vực và Bàn & 1.1 Quản lý khu vực (\texttt{FR01.1}); 1.2 Quản lý bàn và sức chứa (\texttt{FR01.2}); 1.3 Theo dõi sơ đồ trạng thái bàn (\texttt{FR01.3}). & -- & \texttt{P1} \\
-\midrule
-2. Đặt bàn và Phân bổ bàn & 2.1 Tiếp nhận, xác nhận phiếu đặt (\texttt{FR02.1}); 2.2 Tra cứu bàn khả dụng theo khung giờ (\texttt{FR02.2}); 2.3 Phân bổ bàn theo thời gian cho phiên (\texttt{FR02.3}); 2.4 Hủy phiếu, đánh dấu không đến (\texttt{FR02.1}). & \texttt{BR01}, \texttt{BR02} & \texttt{P2} \\
-\midrule
-3. Phiên, Gộp và Tách phiên & 3.1 Mở phiên từ đặt bàn hoặc vãng lai (\texttt{FR03.1}); 3.2 Chuyển bàn (\texttt{FR03.2}); 3.3 Gộp phiên (\texttt{FR03.3}); 3.4 Tách phiên, cân bằng số khách (\texttt{FR03.4}). & \texttt{BR01}, \texttt{BR03}--\texttt{BR07}, \texttt{BR18} & \texttt{P3} \\
-\midrule
-4. Nhân viên và Phân công & 4.1 Hồ sơ nhân viên theo 5 vai trò (\texttt{FR04.1}); 4.2 Phân công phục vụ chính, hỗ trợ (\texttt{FR04.2}); 4.3 Kết thúc lượt phân công (\texttt{FR04.2}); 4.4 Cấp, khóa, đặt lại mật khẩu (\texttt{FR04.1}). & \texttt{BR10} & \texttt{P4} \\
-\midrule
-5. Thực đơn và Quầy & 5.1 Quản lý quầy (\texttt{FR05.1}); 5.2 Danh mục món (\texttt{FR05.2}); 5.3 Món, quy cách, giá, quầy mặc định (\texttt{FR05.3}); 5.4 Báo tạm hết món (\texttt{FR05.4}). & -- & \texttt{P5} \\
-\midrule
-6. Gọi món và Chế biến & 6.1 Tạo, xác nhận đơn gọi món (\texttt{FR06.1}); 6.2 Phân dòng xuống quầy, sinh phiếu (\texttt{FR06.2}); 6.3 Quầy cập nhật tiến độ, báo Phục vụ (\texttt{FR06.3}); 6.4 Xác nhận đã phục vụ (\texttt{FR06.3}); 6.5 Hủy, đổi món đồng bộ (\texttt{FR06.4}). & \texttt{BR08}--\texttt{BR11}, \texttt{BR19}, \texttt{BR20} & \texttt{P6} \\
-\midrule
-7. Khuyến mãi & 7.1 Khai báo khuyến mãi (\texttt{FR07.1}); 7.2 Áp dụng mua tặng mức phiên (\texttt{FR07.2}); 7.3 Giảm phần trăm trên món không tặng (\texttt{FR07.3}). & \texttt{BR12}, \texttt{BR13}, \texttt{BR16}, \texttt{BR17}, \texttt{BR21} & \texttt{P7} \\
-\midrule
-8. Hóa đơn, Thanh toán, Giám sát và AI & 8.1 Lập hóa đơn gộp, tách (\texttt{FR08.1}); 8.2 Ghi giao dịch thu, hoàn, thất bại (\texttt{FR08.2}); 8.3 Báo cáo doanh thu cuối ngày bằng AI (\texttt{FR08.4}); 8.4 Giám sát món hết, đơn quá lâu (\texttt{FR08.3}, \texttt{FR08.4}). & \texttt{BR14}, \texttt{BR15}, \texttt{BR22} & \texttt{P8} \\
-\midrule
-\textbf{8 nhóm} & \textbf{31 chức năng lá, 27 yêu cầu chức năng} & & \textbf{\texttt{P1}--\texttt{P8}} \\
+\caption{Yêu cầu chức năng suy ra từ các chức năng lá của BFD}\label{tab:fr-tu-bfd}\\
+\endlastfoot
+\multicolumn{4}{|l|}{\textbf{1. Quản lý Khu vực và Bàn}} \\ \hline
+1.1. Quản lý khu vực & Hệ thống phải cho phép Quản lý thêm, sửa và chuyển trạng thái hoạt động của khu vực. & \texttt{FR01.1} & -- \\
+\hline
+1.2. Quản lý danh mục bàn và sức chứa & Hệ thống phải cho phép khai báo bàn theo khu vực, sức chứa, và chuyển bàn sang hoặc ra khỏi trạng thái bảo trì. & \texttt{FR01.2} & -- \\
+\hline
+1.3. Theo dõi sơ đồ trạng thái bàn trực quan & Hệ thống phải hiển thị sơ đồ bàn theo khu vực với 4 màu trạng thái và tự làm mới trên mọi thiết bị khi trạng thái thay đổi. & \texttt{FR01.3} & -- \\
+\hline
+\multicolumn{4}{|l|}{\textbf{2. Quản lý Đặt bàn và Phân bổ bàn}} \\ \hline
+2.1. Tiếp nhận và xác nhận phiếu đặt bàn & Hệ thống phải cho phép Lễ tân tạo phiếu đặt cho một hoặc nhiều bàn và xác nhận phiếu khi không trùng lịch. & \texttt{FR02.1} & \texttt{BR02} \\
+\hline
+2.2. Tra cứu bàn khả dụng theo khung giờ & Hệ thống phải chỉ gợi ý các bàn không bảo trì và chưa có lịch đã xác nhận giao với khung giờ được chọn. & \texttt{FR02.2} & \texttt{BR02} \\
+\hline
+2.3. Phân bổ bàn theo thời gian cho phiên & Hệ thống ghi mỗi lần gán bàn cho phiên kèm thời điểm bắt đầu, kết thúc, lý do kết thúc, và chặn việc gán một bàn hai phiên cùng lúc. & \texttt{FR02.3} & \texttt{BR01} \\
+\hline
+2.4. Hủy phiếu đặt, đánh dấu  & Hệ thống phải cho phép chuyển phiếu sang \texttt{DA\_\allowbreak{}HUY} hoặc \texttt{KHONG\_\allowbreak{}DEN} và giải phóng bàn. & \texttt{FR02.1} & -- \\
+\hline
+\multicolumn{4}{|l|}{\textbf{3. Quản lý Phiên, Gộp và Tách phiên}} \\ \hline
+3.1. Mở phiên từ đặt bàn hoặc vãng lai & Hệ thống phải cho phép mở một hoặc nhiều phiên từ một phiếu đặt đã xác nhận, hoặc mở phiên vãng lai không gắn phiếu đặt. & \texttt{FR03.1} & \texttt{BR18}, \texttt{BR01} \\
+\hline
+3.2. Chuyển bàn trong phiên & Hệ thống phải cho phép chuyển phiên sang bàn trống khác, đóng phân bổ cũ với lý do \texttt{CHUYEN\_\allowbreak{}BAN}, giữ nguyên các order. & \texttt{FR03.2} & \texttt{BR01} \\
+\hline
+3.3. Gộp nhiều phiên vào nhóm & Hệ thống cho phép gộp từ 2 phiên trở lên vào một nhóm mà không đổi phiên sở hữu, và chặn một phiên thuộc hai nhóm hoạt động. & \texttt{FR03.3} & \texttt{BR03}--\texttt{BR05} \\
+\hline
+3.4. Tách phiên và cân bằng số khách & Hệ thống phải cho phép tách một phiên thành một hoặc nhiều phiên mới và chỉ chấp nhận khi tổng số khách được bảo toàn. & \texttt{FR03.4} & \texttt{BR06}, \texttt{BR07} \\
+\hline
+\multicolumn{4}{|l|}{\textbf{4. Quản lý Nhân viên và Phân công}} \\ \hline
+4.1. Quản lý hồ sơ nhân viên theo 5 vai trò & Hệ thống cho phép Quản lý thêm, sửa, tìm kiếm nhân viên, gán một trong 5 vai trò và cập nhật trạng thái làm việc. & \texttt{FR04.1} & -- \\
+\hline
+4.2. Phân công phục vụ chính, hỗ trợ theo phiên & Hệ thống phải cho phép Quản lý hoặc Lễ tân gán nhân viên đang làm việc vào phiên với vai trò \texttt{PHUC\_\allowbreak{}VU\_\allowbreak{}CHINH} hoặc \texttt{HO\_\allowbreak{}TRO}. & \texttt{FR04.2} & \texttt{BR10} \\
+\hline
+4.3. Kết thúc lượt phân công phục vụ & Hệ thống phải cho phép đóng một lượt phân công khi đổi người và tự đóng mọi phân công khi phiên kết thúc. & \texttt{FR04.2} & \texttt{BR10} \\
+\hline
+4.4. Cấp, khóa, đặt lại mật khẩu tài khoản & Hệ thống phải thống nhất chỉ cho Quản lý cấp tài khoản, đặt lại mật khẩu, khóa hoặc mở tài khoản; nhân viên \texttt{NGHI\_\allowbreak{}VIEC} không đăng nhập được. & \texttt{FR04.1} & -- \\
+\hline
+\multicolumn{4}{|l|}{\textbf{5. Quản lý Thực đơn và Quầy xử lý}} \\ \hline
+5.1. Quản lý quầy \texttt{BEP}, \texttt{BIA},  & Hệ thống cho phép Quản lý khai báo quầy thuộc 3 loại, vị trí và trạng thái hoạt động. & \texttt{FR05.1} & -- \\
+\hline
+5.2. Quản lý danh mục món & Hệ thống cho phép Quản lý tổ chức thực đơn thành các danh mục và chỉnh từng danh mục. & \texttt{FR05.2} & -- \\
+\hline
+5.3. Quản lý món, quy cách bán, giá và quầy mặc định & Hệ thống phải cho phép Quản lý tạo, sửa món theo từng quy cách bán với đơn giá, đơn vị tính và quầy mặc định; đổi giá không ảnh hưởng order đã ghi. & \texttt{FR05.3} & -- \\
+\hline
+5.4. Cập nhật trạng thái tạm hết món & Hệ thống phải cho phép nhân viên quầy chuyển món sang \texttt{TAM\_\allowbreak{}HET} và mở bán lại; món tạm hết không gọi được. & \texttt{FR05.4} & -- \\
+\hline
+\multicolumn{4}{|l|}{\textbf{6. Gọi món, Phân quầy và Phiếu chế biến}} \\ \hline
+6.1. Tạo và xác nhận đơn gọi món & Hệ thống phải cho phép Phục vụ lập nhiều đơn trong một phiên và lưu ảnh chụp tên, đơn vị, giá của từng dòng khi xác nhận. & \texttt{FR06.1} & \texttt{BR08} \\
+\hline
+6.2. Phân dòng order xuống quầy và sinh phiếu & Hệ thống phải tự chuyển từng dòng order về quầy mặc định của món và tạo đúng một phiếu chế biến ở \texttt{DANG\_\allowbreak{}CHO}. & \texttt{FR06.2} & \texttt{BR09} \\
+\hline
+6.3. Quầy cập nhật tiến độ và báo Phục vụ & Cho phép quầy chuyển phiếu sang \texttt{DANG\_\allowbreak{}CHE\_\allowbreak{}BIEN}, \texttt{SAN\_\allowbreak{}SANG} theo đúng thứ tự & \texttt{FR06.3} & \texttt{BR11}, \texttt{BR19}, \texttt{BR20} \\
+\hline
+6.4. Phục vụ xác nhận đã phục vụ & Hệ thống phải cho phép nhân viên được phân công của phiên xác nhận \texttt{DA\_\allowbreak{}PHUC\_\allowbreak{}VU} và ghi thời điểm giao món. & \texttt{FR06.3} & \texttt{BR10}, \texttt{BR19} \\
+\hline
+6.5. Hủy món, đổi món đồng bộ & Cho phép Quầy và Phục vụ cùng xác nhận hủy hoặc đổi món, chuyển dòng và phiếu cũ sang \texttt{DA\_\allowbreak{}HUY}, tạo dòng mới khi đổi món. & \texttt{FR06.4} & \texttt{BR19} \\
+\hline
+\multicolumn{4}{|l|}{\textbf{7. Quản lý và Áp dụng Khuyến mãi}} \\ \hline
+7.1. Khai báo khuyến mãi & Hệ thống phải cho phép Quản lý tạo, sửa, tạm ngưng chương trình \texttt{MUA\_\allowbreak{}TANG} hoặc \texttt{GIAM\_\allowbreak{}PHAN\_\allowbreak{}TRAM} với thời gian hiệu lực. & \texttt{FR07.1} & \texttt{BR16} \\
+\hline
+7.2. Áp dụng \texttt{MUA\_\allowbreak{}TANG} mức phiên & Hệ thống phải tự sinh dòng tặng 0 đồng khi số lượng mua khả dụng của phiên đủ điều kiện, không dùng trùng số lượng đã nhận quà. & \texttt{FR07.2} & \texttt{BR12}, \texttt{BR13}, \texttt{BR17} \\
+\hline
+7.3. Áp dụng \texttt{GIAM\_\allowbreak{}PHAN\_\allowbreak{}TRAM} trên món không tặng & Hệ thống phải tính tiền giảm chỉ trên các món không tặng khi hóa đơn đạt ngưỡng, tối đa một chương trình mỗi hóa đơn. & \texttt{FR07.3} & \texttt{BR16}, \texttt{BR21} \\
+\hline
+\multicolumn{4}{|l|}{\textbf{8. Hóa đơn, Thanh toán, Giám sát và AI}} \\ \hline
+8.1. Lập hóa đơn gộp, tách & Cho phép Thu ngân lập hóa đơn cho một phiên, một nhóm gộp, hoặc tách theo số lượng, giá trị mà không vượt dòng order. & \texttt{FR08.1} & \texttt{BR14} \\
+\hline
+8.2. Ghi nhận giao dịch thu, hoàn, thất bại & Hệ thống phải cho phép ghi nhiều giao dịch trên một hóa đơn, tự cập nhật trạng thái hóa đơn, đóng phiên và trả bàn khi thu đủ. & \texttt{FR08.2} & \texttt{BR15} \\
+\hline
+8.3. Báo cáo doanh thu cuối ngày bằng AI & Hệ thống phải cho phép Quản lý tạo báo cáo tổng kết cuối ngày bằng AI ở chế độ chỉ đọc, tự chuyển sang báo cáo SQL. & \texttt{FR08.4} & \texttt{BR22} \\
+\hline
+8.4. Giám sát món đã hết và đơn phục vụ lâu & Hệ thống phải cảnh báo phiếu chờ quá ngưỡng trong ca và thống kê món hết, hủy và đơn lâu kèm bàn, khu vực, quầy, nhân viên. & \texttt{FR08.3}, \texttt{FR08.4} & \texttt{BR22} \\
+\hline
+\end{xltabular}
+
+Bảng~\ref{tab:bfd-mapping} tổng hợp lại sự tương ứng giữa từng chức năng mức cao, các yêu cầu chức năng được suy ra từ chúng và các tiến trình DFD sẽ hiện thực hóa các yêu cầu đó ở mục~4.2. Có thể thấy mọi chức năng lá đều được ánh xạ tới ít nhất một yêu cầu chức năng, và ngược lại, mọi yêu cầu chức năng đều xuất phát từ ít nhất một chức năng lá của BFD. 
+
+Nhờ đó, giữa sơ đồ phân cấp chức năng và danh sách yêu cầu luôn bảo đảm tính đầy đủ và nhất quán: không có chức năng nào bị bỏ sót, không có yêu cầu nào không có nguồn gốc, và cũng không tồn tại chức năng thừa hay yêu cầu dư thừa so với phạm vi hệ thống.
+
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.6cm}|Y|}
+\hline
+\textbf{Chức năng mức cao} & \textbf{Chức năng lá} & \textbf{Yêu cầu chức năng} & \textbf{Tiến trình DFD} & \textbf{Vai trò thực hiện chính} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Chức năng mức cao} & \textbf{Chức năng lá} & \textbf{Yêu cầu chức năng} & \textbf{Tiến trình DFD} & \textbf{Vai trò thực hiện chính (tiếp)} \\
+\hline
+\endhead
+\caption{Tổng hợp chức năng BFD, yêu cầu chức năng và tiến trình DFD}\label{tab:bfd-mapping}\\
+\endlastfoot
+1. Quản lý Khu vực và Bàn & 1.1, 1.2, 1.3 & \texttt{FR01.1}--\texttt{FR01.3} & \texttt{P1} & \texttt{QUAN\_\allowbreak{}LY}, \texttt{LE\_\allowbreak{}TAN}, \texttt{PHUC\_\allowbreak{}VU} \\
+\hline
+2. Quản lý Đặt bàn và Phân bổ bàn & 2.1, 2.2, 2.3, 2.4 & \texttt{FR02.1}--\texttt{FR02.3} & \texttt{P2} (\texttt{P2.1}, \texttt{P2.2}) & \texttt{LE\_\allowbreak{}TAN}, \texttt{QUAN\_\allowbreak{}LY} \\
+\hline
+3. Quản lý Phiên, Gộp và Tách phiên & 3.1, 3.2, 3.3, 3.4 & \texttt{FR03.1}--\texttt{FR03.4} & \texttt{P3} (\texttt{P3.1}--\texttt{P3.4}) & \texttt{PHUC\_\allowbreak{}VU}, \texttt{LE\_\allowbreak{}TAN}, \texttt{QUAN\_\allowbreak{}LY} \\
+\hline
+4. Quản lý Nhân viên và Phân công & 4.1, 4.2, 4.3, 4.4 & \texttt{FR04.1}, \texttt{FR04.2} & \texttt{P4} & \texttt{QUAN\_\allowbreak{}LY}, \texttt{LE\_\allowbreak{}TAN} \\
+\hline
+5. Quản lý Thực đơn và Quầy xử lý & 5.1, 5.2, 5.3, 5.4 & \texttt{FR05.1}--\texttt{FR05.4} & \texttt{P5} & \texttt{QUAN\_\allowbreak{}LY}, \texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN} \\
+\hline
+6. Gọi món, Phân quầy và Phiếu chế biến & 6.1, 6.2, 6.3, 6.4, 6.5 & \texttt{FR06.1}--\texttt{FR06.4} & \texttt{P6} (\texttt{P6.1}--\texttt{P6.5}) & \texttt{PHUC\_\allowbreak{}VU}, \texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN} \\
+\hline
+7. Quản lý và Áp dụng Khuyến mãi & 7.1, 7.2, 7.3 & \texttt{FR07.1}--\texttt{FR07.3} & \texttt{P7} (\texttt{P7.1}, \texttt{P7.2}) & \texttt{QUAN\_\allowbreak{}LY}, \texttt{PHUC\_\allowbreak{}VU}, \texttt{THU\_\allowbreak{}NGAN} \\
+\hline
+8. Hóa đơn, Thanh toán, Giám sát và AI & 8.1, 8.2, 8.3, 8.4 & \texttt{FR08.1}--\texttt{FR08.4} & \texttt{P8} (\texttt{P8.1}--\texttt{P8.3}) & \texttt{THU\_\allowbreak{}NGAN}, \texttt{QUAN\_\allowbreak{}LY} \\
+\hline
+\textbf{Tổng cộng: 8 nhóm} & \textbf{31 chức năng lá} & \textbf{27 yêu cầu} & \multicolumn{2}{l|}{\textbf{8 tiến trình \texttt{P1}--\texttt{P8}}} \\
+\hline
 \end{xltabular}
 
 \section{DFD}
 
-Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả cách thông tin nghiệp vụ tại \textbf{Nhà hàng Bia hơi Bách Khoa} di chuyển giữa các tác nhân ngoài, các tiến trình xử lý của ứng dụng \textbf{Web App chuẩn PWA} (chạy trên mạng LAN nội bộ qua FastAPI và WebSocket) và các kho dữ liệu ánh xạ trực tiếp sang \textbf{23 thực thể} của mô hình \textbf{ERD V4.2}. Trong toàn bộ luồng dữ liệu, không gian phục vụ gồm 3 khu vực (\textit{Ngoài sân}, \textit{Trong nhà -- Tầng 1}, \textit{Trong nhà -- Tầng 2}, không có phòng VIP) với các bàn 4 chỗ và 6 chỗ.
+Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả dòng chảy thông tin nghiệp vụ tại \textbf{Nhà hàng Bia hơi Bách Khoa}: từ các tác nhân ngoài, qua các tiến trình xử lý của ứng dụng \textbf{Web App chuẩn PWA} (vận hành trên mạng LAN nội bộ bằng FastAPI và WebSocket), tới các kho dữ liệu được ánh xạ trực tiếp sang \textbf{23 thực thể} của mô hình \textbf{ERD V4.2}. Toàn bộ luồng dữ liệu phản ánh không gian phục vụ gồm 3 khu vực (\textit{Ngoài sân}, \textit{Trong nhà -- Tầng 1}, \textit{Trong nhà -- Tầng 2}, không có phòng VIP) với các bàn 4 chỗ và 6 chỗ.
 
 \subsection{Sơ đồ luồng dữ liệu mức ngữ cảnh}
 
@@ -100,7 +218,7 @@ Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả cách
 \begin{figure}[H]
   \centering
   \makebox[\textwidth][c]{%
-    \includegraphics[width=1.06\linewidth,height=0.72\textheight,keepaspectratio]{\subfix{../figures/dfd-context.pdf}}%
+    \includegraphics[width=1.06\linewidth,height=0.8\textheight,keepaspectratio]{\subfix{../figures/dfd-context.pdf}}%
   }
   \caption{DFD mức ngữ cảnh của hệ thống Quản lý Phục vụ Bàn Nhà hàng Bia hơi Bách Khoa}
   \label{fig:dfd-context}
@@ -108,22 +226,19 @@ Sơ đồ luồng dữ liệu (\textit{Data Flow Diagram -- DFD}) mô tả cách
 
 \subsection{Sơ đồ luồng dữ liệu mức 0 và mức chi tiết}
 
-\subsubsection{DFD mức 0 (Phân rã 8 tiến trình \texttt{P1--P8} và 8 kho dữ liệu \texttt{D1--D8})}
-
-Từ DFD mức ngữ cảnh (Hình~\ref{fig:dfd-context}), hệ thống được phân rã ở DFD mức 0 (Hình~\ref{fig:dfd-level0}) thành \textbf{8 tiến trình chính (\texttt{P1}--\texttt{P8})} và \textbf{8 kho dữ liệu (\texttt{D1}--\texttt{D8})}, bảo đảm mọi phân hệ chức năng (\texttt{FR01}--\texttt{FR08}) và toàn bộ 23 thực thể ERD V4.2 đều có tiến trình tạo, đọc hoặc cập nhật tương ứng:
+Từ DFD mức ngữ cảnh (Hình~\ref{fig:dfd-context}), hệ thống được phân rã ở DFD mức 0 (Hình~\ref{fig:dfd-level0}) thành \textbf{8 tiến trình chính (\texttt{P1}--\texttt{P8})} và \textbf{8 kho dữ liệu (\texttt{D1}--\texttt{D8})}, bảo đảm mọi phân hệ chức năng:
 
 \begin{enumerate}
-  \item \textbf{\texttt{P1}. Quản lý Khu vực và Bàn:} Tiếp nhận cấu hình và cập nhật trạng thái bảo trì/mở lại bàn từ \texttt{QUAN\_LY}; đồng bộ trạng thái bàn theo 3 khu vực trên kho \texttt{D1} để cung cấp sơ đồ bàn cho Lễ tân, Phục vụ và Thu ngân.
-  \item \textbf{\texttt{P2}. Quản lý Đặt bàn và Phân bổ bàn:} Tiếp nhận phiếu đặt bàn từ Lễ tân, kiểm tra chống trùng lịch trên cùng bàn (\texttt{BR02}), kiểm tra chống chồng lấn thời gian phân bổ bàn (\texttt{BR01}) và lưu vết vào kho \texttt{D2}.
-  \item \textbf{\texttt{P3}. Quản lý Phiên, Gộp và Tách phiên:} Mở phiên từ đặt bàn (\texttt{1:0..N}) hoặc khách vãng lai, xử lý chuyển bàn, tạo nhóm gộp giữ nguyên order gốc (\texttt{BR03}--\texttt{BR05}) và tách phiên bảo toàn tổng số khách (\texttt{BR06}--\texttt{BR07}) trên kho \texttt{D3}.
-  \item \textbf{\texttt{P4}. Quản lý Nhân sự, Tài khoản và Phân công:} Chỉ cho phép \texttt{QUAN\_LY} cấp tài khoản mới (\texttt{TenDangNhap}, mật khẩu băm \texttt{PBKDF2-HMAC-SHA256}), đặt lại mật khẩu và khóa/mở tài khoản; hỗ trợ Quản lý và Lễ tân phân công nhân viên vào từng phiên phục vụ (\texttt{BR10}) trên kho \texttt{D4}.
-  \item \textbf{\texttt{P5}. Quản lý Thực đơn và Quầy xử lý:} Quản trị danh mục, món ăn theo từng quy cách bán (cốc 500ml, ca 3L, bom 5L), đơn giá, quầy mặc định (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}) và tiếp nhận trạng thái \texttt{TAM\_HET} từ quầy chế biến trên kho \texttt{D5}.
-  \item \textbf{\texttt{P6}. Gọi món, Phân quầy và Phiếu chế biến:} Ghi nhận \texttt{DON\_GOI\_MON} cùng snapshot \texttt{CHI\_TIET\_ORDER} (\texttt{BR08}), phân từng dòng về đúng quầy tạo \texttt{PHIEU\_CHE\_BIEN} (\texttt{BR09}), cập nhật 4 trạng thái chuẩn (\texttt{DANG\_CHO} $\rightarrow$ \texttt{DANG\_CHE\_BIEN} $\rightarrow$ \texttt{SAN\_SANG} $\rightarrow$ \texttt{DA\_PHUC\_VU}) kèm 5 mốc thời gian, phát sự kiện WebSocket tới phục vụ (\texttt{BR11}, \texttt{BR20}) và xử lý hủy/đổi món đồng bộ (\texttt{DA\_HUY}) trên kho \texttt{D6}.
-  \item \textbf{\texttt{P7}. Quản lý và Áp dụng Khuyến mãi:} Khai báo chương trình khuyến mãi từ Quản lý (\texttt{BR16}); tính khuyến mãi \texttt{MUA\_TANG} ở mức phiên để sinh dòng tặng giá 0đ (\texttt{BR12}, \texttt{BR13}, \texttt{BR17}) và tính \texttt{GIAM\_PHAN\_TRAM} chỉ trên các món không tặng (\texttt{BR21}) trên kho \texttt{D7}.
-  \item \textbf{\texttt{P8}. Lập hóa đơn, Thanh toán và Báo cáo AI cuối ngày:} Lập hóa đơn gộp nhóm hoặc tách hóa đơn (\texttt{BR14}), ghi nhận 3 kịch bản giao dịch thanh toán (\texttt{BR15}) và tổng hợp báo cáo cuối ngày ở chế độ chỉ đọc bằng AI / \texttt{SQL\_FALLBACK} (\texttt{BR22}, \texttt{NFR08}) gửi Quản lý từ các kho \texttt{D3}, \texttt{D5}, \texttt{D6}, \texttt{D7} và \texttt{D8}.
+  \item \textbf{\texttt{P1}. Khu vực và Bàn:} Cấu hình, bảo trì và đồng bộ sơ đồ bàn theo 3 khu vực trên \texttt{D1}.
+  \item \textbf{\texttt{P2}. Đặt bàn và Phân bổ:} Nhận phiếu đặt, chặn trùng lịch  lẫn phân bổ (\texttt{BR01}) trên \texttt{D2}.
+  \item \textbf{\texttt{P3}. Phiên, Gộp, Tách:} Mở phiên (\texttt{1:0..N} hoặc vãng lai), chuyển bàn, gộp giữ order gốc (\texttt{BR03}--\texttt{BR05}), tách bảo toàn số khách (\texttt{BR06}--\texttt{BR07}) trên \texttt{D3}.
+  \item \textbf{\texttt{P4}. Nhân sự, Tài khoản, Phân công:} Quản lý cấp/khóa/đặt lại mật khẩu (băm \texttt{PBKDF2-HMAC-SHA256}); phân công nhân viên theo phiên (\texttt{BR10}) trên \texttt{D4}.
+  \item \textbf{\texttt{P5}. Thực đơn và Quầy:} Quản trị danh mục, món theo quy cách bán, giá, quầy mặc định (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}) và trạng thái \texttt{TAM\_HET} trên \texttt{D5}.
+  \item \textbf{\texttt{P6}. Gọi món, Phân quầy, Chế biến:} Lưu order kèm snapshot (\texttt{BR08}), phân dòng về đúng quầy (\texttt{BR09}), cập nhật 4 trạng thái kèm 5 mốc thời gian, báo WebSocket 
+  \item \textbf{\texttt{P7}. Khuyến mãi:} Khai báo chương trình; sinh dòng tặng; giảm \% trên món không tặng .
+  \item \textbf{\texttt{P8}. Hóa đơn, Thanh toán, Báo cáo AI:} Lập hóa đơn gộp/tách (\texttt{BR14}), ghi 3 kịch bản giao dịch (\texttt{BR15}), báo cáo cuối ngày bằng AI/\texttt{SQL\_FALLBACK} (\texttt{BR22}) từ \texttt{D3}, \texttt{D5}, \texttt{D6}, \texttt{D7}, \texttt{D8}.
 \end{enumerate}
 
-\clearpage
 \begin{sidewaysfigure}
   \centering
   \includegraphics[width=0.96\textheight,height=0.86\textwidth,keepaspectratio]{\subfix{../figures/dfd-level0.pdf}}
@@ -132,57 +247,83 @@ Từ DFD mức ngữ cảnh (Hình~\ref{fig:dfd-context}), hệ thống được
 \end{sidewaysfigure}
 \clearpage
 
-Bảng~\ref{tab:dfd-datastores} đối chiếu chi tiết 8 kho dữ liệu trong DFD mức 0 sang đúng 23 thực thể của mô hình ERD V4.2, và Bảng~\ref{tab:dfd-balance} xác nhận tính cân bằng luồng dữ liệu vào/ra giữa DFD mức ngữ cảnh và DFD mức 0.
+Bảng~\ref{tab:dfd-datastores} đối chiếu chi tiết 8 kho dữ liệu trong DFD mức 0 (\texttt{D1}--\texttt{D8}) sang đúng 23 thực thể của mô hình ERD V4.2. Việc đối chiếu được thực hiện theo từng kho: mỗi kho dữ liệu tương ứng với một nhóm thực thể có cùng phạm vi nghiệp vụ, chẳng hạn kho \texttt{D1} gồm \texttt{KHU\_VUC} và \texttt{BAN}, kho \texttt{D2} gồm \texttt{PHIEU\_DAT\_BAN}, \texttt{CHI\_TIET\_DAT\_BAN} và \texttt{PHAN\_BO\_BAN}, cho tới kho \texttt{D8} gồm \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON} và \texttt{GIAO\_DICH\_THANH\_TOAN}.
 
-\begin{xltabular}{\linewidth}{@{}c p{3.6cm} Y c@{}}
-\caption{Bảng đối chiếu 8 kho dữ liệu DFD (\texttt{D1--D8}) với 23 thực thể ERD V4.2}\label{tab:dfd-datastores}\\
-\toprule
+Kết quả đối chiếu cho thấy mọi dữ liệu được lưu trữ đều có nguồn gốc từ các tiến trình \texttt{P1}--\texttt{P8}, toàn bộ 23 thực thể đều được bao phủ mà không có thực thể nào bị bỏ sót hay dư thừa so với luồng dữ liệu đã mô tả, và ngược lại mỗi kho dữ liệu đều có tiến trình tạo, đọc hoặc cập nhật tương ứng.
+
+Bảng~\ref{tab:dfd-balance} kiểm tra tính cân bằng luồng dữ liệu vào/ra giữa DFD mức ngữ cảnh và DFD mức 0. Với từng tác nhân ngoài (Quản lý, Lễ tân, Nhân viên phục vụ, Quầy chế biến và Thu ngân), các luồng dữ liệu đi vào và đi ra hệ thống ở mức ngữ cảnh đều được phân rã tương ứng thành các luồng vào/ra tại 8 tiến trình \texttt{P1}--\texttt{P8}. Kết quả đối chiếu xác nhận không phát sinh luồng dữ liệu thừa hay thiếu so với mức ngữ cảnh, đồng thời bảo đảm nguyên tắc cân bằng của DFD: mọi thông tin mà tác nhân gửi vào đều có tiến trình tiếp nhận, và mọi thông tin hệ thống trả ra đều xuất phát từ một tiến trình xử lý cụ thể.
+
+\begin{xltabular}{\linewidth}{|c|>{\raggedright\arraybackslash}p{3.6cm}|Y|c|}
+\hline
 \textbf{Mã kho} & \textbf{Tên kho dữ liệu} & \textbf{Các thực thể ERD V4.2 tương ứng} & \textbf{Số bảng} \\
-\midrule
+\hline
 \endfirsthead
-\toprule
+\hline
 \textbf{Mã kho} & \textbf{Tên kho dữ liệu} & \textbf{Các thực thể ERD V4.2 tương ứng (tiếp)} & \textbf{Số bảng} \\
-\midrule
+\hline
 \endhead
-\bottomrule
-\endfoot
+\caption{Bảng đối chiếu 8 kho dữ liệu DFD (\texttt{D1--D8}) với 23 thực thể ERD V4.2}\label{tab:dfd-datastores}\\
+\endlastfoot
 \texttt{D1} & Khu vực và Bàn & \texttt{KHU\_VUC}, \texttt{BAN} & 2 \\
+\hline
 \texttt{D2} & Đặt bàn và Phân bổ & \texttt{PHIEU\_DAT\_BAN}, \texttt{CHI\_TIET\_DAT\_BAN}, \texttt{PHAN\_BO\_BAN} & 3 \\
+\hline
 \texttt{D3} & Phiên, Gộp và Tách & \texttt{PHIEN\_PHUC\_VU}, \texttt{NHOM\_GOP\_PHIEN}, \texttt{CHI\_TIET\_NHOM\_GOP}, \texttt{SU\_KIEN\_TACH\_PHIEN}, \texttt{CHI\_TIET\_TACH\_PHIEN} & 5 \\
+\hline
 \texttt{D4} & Nhân viên và Phân công & \texttt{NHAN\_VIEN} (gồm \texttt{TenDangNhap}, \texttt{MatKhauHash}), \texttt{PHAN\_CONG\_PHUC\_VU} & 2 \\
+\hline
 \texttt{D5} & Thực đơn và Quầy & \texttt{DANH\_MUC\_MON}, \texttt{MON}, \texttt{QUAY\_XU\_LY} & 3 \\
+\hline
 \texttt{D6} & Order và Phiếu chế biến & \texttt{DON\_GOI\_MON}, \texttt{CHI\_TIET\_ORDER}, \texttt{PHIEU\_CHE\_BIEN} & 3 \\
+\hline
 \texttt{D7} & Khuyến mãi và Áp dụng & \texttt{KHUYEN\_MAI}, \texttt{AP\_DUNG\_KHUYEN\_MAI} & 2 \\
+\hline
 \texttt{D8} & Hóa đơn và Giao dịch & \texttt{HOA\_DON}, \texttt{CHI\_TIET\_HOA\_DON}, \texttt{GIAO\_DICH\_THANH\_TOAN} & 3 \\
-\midrule
-\multicolumn{2}{l}{\textbf{Tổng cộng: 8 kho dữ liệu}} & \textbf{Khớp đủ 23 thực thể ERD V4.2} & \textbf{23} \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Tổng cộng: 8 kho dữ liệu}} & \textbf{Khớp đủ 23 thực thể ERD V4.2} & \textbf{23} \\
+\hline
 \end{xltabular}
 
-\begin{xltabular}{\linewidth}{@{}p{2.9cm} Y Y c@{}}
-\caption{Kiểm tra cân bằng luồng dữ liệu giữa DFD mức ngữ cảnh và DFD mức 0}\label{tab:dfd-balance}\\
-\toprule
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{2.9cm}|Y|Y|c|}
+\hline
 \textbf{Tác nhân ngoài} & \textbf{Luồng vào hệ thống (Ngữ cảnh $\rightarrow$ Mức 0)} & \textbf{Luồng ra từ hệ thống (Mức 0 $\rightarrow$ Ngữ cảnh)} & \textbf{Cân bằng} \\
-\midrule
+\hline
 \endfirsthead
-\toprule
+\hline
 \textbf{Tác nhân ngoài} & \textbf{Luồng vào hệ thống (tiếp)} & \textbf{Luồng ra từ hệ thống (tiếp)} & \textbf{Cân bằng} \\
-\midrule
+\hline
 \endhead
-\bottomrule
-\endfoot
+\caption{Kiểm tra cân bằng luồng dữ liệu giữa DFD mức ngữ cảnh và DFD mức 0}\label{tab:dfd-balance}\\
+\endlastfoot
 \textbf{Quản lý} & Cấu hình khu vực/bàn (\texttt{P1}); cấp/khóa/đặt lại MK tài khoản (\texttt{P4}); thực đơn/quầy (\texttt{P5}); khuyến mãi (\texttt{P7}); yêu cầu báo cáo AI cuối ngày (\texttt{P8}). & Sơ đồ bàn (\texttt{P1}); danh sách nhân sự/phân công (\texttt{P4}); báo cáo doanh thu AI, món hết/hủy, đơn quá lâu (\texttt{P8}). & Khớp 100\% \\
+\hline
 \textbf{Lễ tân} & Thông tin đặt bàn/xếp bàn (\texttt{P2}); yêu cầu mở/chuyển phiên (\texttt{P3}); gán phân công (\texttt{P4}). & Sơ đồ bàn (\texttt{P1}); lịch đặt \& phân bổ bàn (\texttt{P2}); trạng thái phiên (\texttt{P3}). & Khớp 100\% \\
+\hline
 \textbf{Nhân viên phục vụ} & Mở vãng lai, chuyển/gộp/tách phiên (\texttt{P3}); đơn gọi món, hủy/đổi món, xác nhận \texttt{DA\_PHUC\_VU} (\texttt{P6}); xét \texttt{MUA\_TANG} (\texttt{P7}). & Sơ đồ bàn (\texttt{P1}); trạng thái phiên (\texttt{P3}); thực đơn (\texttt{P5}); thông báo \texttt{SAN\_SANG} (\texttt{P6}); cảnh báo món hết/đơn lâu (\texttt{P8}). & Khớp 100\% \\
+\hline
 \textbf{Quầy chế biến} & Báo tạm hết món (\texttt{P5}); cập nhật \texttt{DANG\_CHE\_BIEN}, \texttt{SAN\_SANG}, xác nhận hủy/đổi món (\texttt{P6}). & Dòng \texttt{CHI\_TIET\_ORDER} và phiếu chế biến phân theo quầy (\texttt{P6}); cảnh báo quá SLA (\texttt{P8}). & Khớp 100\% \\
+\hline
 \textbf{Thu ngân} & Xét \texttt{GIAM\_PHAN\_TRAM} (\texttt{P7}); lập hóa đơn gộp/tách và giao dịch \texttt{THU}/\texttt{HOAN}/\texttt{THAT\_BAI} (\texttt{P8}). & Sơ đồ bàn chờ thanh toán (\texttt{P1}); hóa đơn, số tiền giảm và biên nhận giao dịch (\texttt{P8}). & Khớp 100\% \\
+\hline
 \end{xltabular}
 
 \subsubsection{DFD mức chi tiết (Phân rã 3 nhóm tiến trình trọng tâm)}
 
-Để làm rõ logic xử lý của các quy tắc nghiệp vụ phức tạp, 3 cụm tiến trình cốt lõi được phân rã tiếp xuống DFD mức chi tiết:
 
-\paragraph{a) Nhóm Đặt bàn, Phân bổ bàn, Phiên, Gộp và Tách phiên (\texttt{P2} \& \texttt{P3}):}
-Nhóm tiến trình này (Hình~\ref{fig:dfd-p2p3}) được phân rã thành 6 tiến trình con: \texttt{P2.1} Kiểm tra trùng lịch và lưu phiếu đặt bàn (\texttt{BR02}); \texttt{P2.2} Kiểm tra chồng lấn thời gian và phân bổ bàn (\texttt{BR01}); \texttt{P3.1} Mở phiên từ phiếu đặt \texttt{1:0..N} hoặc vãng lai (\texttt{MaDatBan = NULL}); \texttt{P3.2} Chuyển bàn trong phiên (chốt dòng \texttt{PHAN\_BO\_BAN} cũ với \texttt{CHUYEN\_BAN} và tạo dòng mới); \texttt{P3.3} Tạo nhóm gộp nhiều phiên giữ nguyên order gốc (\texttt{BR03}--\texttt{BR05}); và \texttt{P3.4} Tách phiên kiểm tra phương trình bảo toàn số khách $\text{SoKhachTruocTach} = \text{SoKhachConLai} + \sum \text{SoKhachTach}$ (\texttt{BR06}, \texttt{BR07}) trước khi gọi \texttt{P2.2} phân bổ bàn cho các phiên mới.
+\begin{itemize}
+
+\item\textbf{ Nhóm Đặt bàn, Phân bổ bàn, Phiên, Gộp và Tách phiên (\texttt{P2} \& \texttt{P3}):}
+Nhóm tiến trình này (Hình~\ref{fig:dfd-p2p3}) được phân rã thành 6 tiến trình con
+
+
+\item\textbf{ Nhóm Gọi món, Phân quầy từ \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} và Cập nhật \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\texttt{P6}):}
+Tiến trình \texttt{P6} (Hình~\ref{fig:dfd-p6}) gồm 5 tiến trình con:
+
+
+\item\textbf{ Nhóm Khuyến mãi, Lập hóa đơn, Thanh toán và Báo cáo AI cuối ngày (\texttt{P7} \& \texttt{P8}):}
+Cụm cuối (Hình~\ref{fig:dfd-p7p8}) gồm 5 tiến trình con:
+
+\end{itemize}
 
 \clearpage
 \begin{sidewaysfigure}
@@ -193,8 +334,7 @@ Nhóm tiến trình này (Hình~\ref{fig:dfd-p2p3}) được phân rã thành 6 
 \end{sidewaysfigure}
 \clearpage
 
-\paragraph{b) Nhóm Gọi món, Phân quầy từ \texttt{CHI\_TIET\_ORDER} và Cập nhật \texttt{PHIEU\_CHE\_BIEN} (\texttt{P6}):}
-Tiến trình \texttt{P6} (Hình~\ref{fig:dfd-p6}) gồm 5 tiến trình con: \texttt{P6.1} Lập và xác nhận \texttt{DON\_GOI\_MON} kèm \texttt{CHI\_TIET\_ORDER} lưu snapshot tên, đơn vị tính, đơn giá và \texttt{ThoiGianGoi} (\texttt{BR08}); \texttt{P6.2} Đọc \texttt{MON.MaQuayMacDinh} (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_UONG}) để định tuyến từng dòng order về đúng quầy và khởi tạo \texttt{PHIEU\_CHE\_BIEN} ở \texttt{DANG\_CHO} kèm \texttt{ThoiGianTao} (\texttt{BR09}); \texttt{P6.3} Quầy KDS chuyển phiếu sang \texttt{DANG\_CHE\_BIEN} (\texttt{ThoiGianBatDauXuLy}) rồi \texttt{SAN\_SANG} (\texttt{ThoiGianHoanThanh}); \texttt{P6.4} Đẩy thông báo WebSocket tới đúng nhân viên được phân công trong \texttt{D4} (\texttt{ThoiGianThongBao}, \texttt{BR10}, \texttt{BR11}, \texttt{BR20}) và ghi nhận xác nhận \texttt{DA\_PHUC\_VU} (\texttt{ThoiGianGiaoMon}); và \texttt{P6.5} Xử lý hủy món hoặc đổi món đồng bộ (chuyển phiếu và dòng cũ thành \texttt{DA\_HUY}, đồng thời nếu đổi món thì đưa dòng mới quay lại \texttt{P6.2}).
+
 
 \clearpage
 \begin{sidewaysfigure}
@@ -205,8 +345,7 @@ Tiến trình \texttt{P6} (Hình~\ref{fig:dfd-p6}) gồm 5 tiến trình con: \t
 \end{sidewaysfigure}
 \clearpage
 
-\paragraph{c) Nhóm Khuyến mãi, Lập hóa đơn, Thanh toán và Báo cáo AI cuối ngày (\texttt{P7} \& \texttt{P8}):}
-Cụm cuối (Hình~\ref{fig:dfd-p7p8}) gồm 5 tiến trình con: \texttt{P7.1} Xét khuyến mãi \texttt{MUA\_TANG} mức phiên từ số lượng mua chưa dùng (\texttt{BR13}, \texttt{BR17}) để sinh dòng tặng \texttt{LoaiDong = 'TANG'}, \texttt{DonGiaTinhTien = 0} (\texttt{BR12}); \texttt{P8.1} Lập \texttt{HOA\_DON} gộp nhóm hoặc tách hóa đơn qua \texttt{CHI\_TIET\_HOA\_DON} (\texttt{BR14}); \texttt{P7.2} Tính giá trị giảm phần trăm \texttt{GIAM\_PHAN\_TRAM} chỉ trên tổng giá trị \textbf{các món không tặng} (\texttt{BR16}, \texttt{BR21}); \texttt{P8.2} Ghi nhận \texttt{GIAO\_DICH\_THANH\_TOAN} theo 3 kịch bản \texttt{THU}, \texttt{HOAN} và \texttt{THAT\_BAI} (\texttt{BR15}) rồi đóng phiên và giải phóng bàn trống khi thu đủ; và \texttt{P8.3} Trợ lý AI cuối ngày đọc chỉ đọc (\texttt{READ-ONLY}, \texttt{BR22}) từ 3 View tổng hợp để báo cáo doanh thu, món hết/hủy và đơn quá SLA kèm bàn, khu vực, quầy và nhân viên phục vụ (tự động chuyển \texttt{SQL\_FALLBACK} theo \texttt{NFR08} khi mất mạng).
+
 
 \clearpage
 \begin{sidewaysfigure}
@@ -219,186 +358,441 @@ Cụm cuối (Hình~\ref{fig:dfd-p7p8}) gồm 5 tiến trình con: \texttt{P7.1}
 
 \section{Phân tích dữ liệu}\label{sec:phan-tich-du-lieu}
 
-Phân tích dữ liệu trả lời câu hỏi hệ thống \textit{cần ghi nhớ những gì} để các tiến trình ở mục~4.2 vận hành đúng. Từ 8 kho dữ liệu \texttt{D1}--\texttt{D8} của DFD (Bảng~\ref{tab:dfd-datastores}), các nhóm dữ liệu rút ra khi khảo sát (Bảng~\ref{tab:nhom-du-lieu}) và các quy tắc \texttt{BR01}--\texttt{BR22}, nhóm xây dựng mô hình thực thể liên kết ERD gồm \textbf{23 thực thể} thuộc \textbf{8 nhóm nghiệp vụ} A--H và \textbf{30 mối quan hệ}. Ở mức phân tích, mô hình tập trung vào ý nghĩa nghiệp vụ; kiểu dữ liệu, chỉ mục, \texttt{CHECK}, trigger và thủ tục lưu trữ được trình bày ở Chương~7.
+Mục này trình bày ba nội dung: (1) xác định thực thể, thuộc tính và thuộc tính định danh; (2) xác định mối quan hệ và bản số (một -- một, một -- nhiều, nhiều -- nhiều); (3) biểu diễn mô hình bằng một sơ đồ ERD tổng quan và hai sơ đồ chi tiết theo cụm nghiệp vụ. Ở mức phân tích, mô hình tập trung vào ý nghĩa nghiệp vụ của dữ liệu; các quyết định vật lý (độ dài kiểu dữ liệu, chỉ mục, ràng buộc \texttt{CHECK}, trigger, thủ tục lưu trữ) được trình bày ở Chương~7.
 
 \subsection{Xác định thực thể và thuộc tính}\label{subsec:thuc-the}
 
-Thực thể là những đối tượng nghiệp vụ cần theo dõi lâu dài: không gian và bàn, lượt khách, nhân sự, thực đơn, đơn gọi món, quầy chế biến, hóa đơn và khuyến mãi. Mỗi thực thể thuộc đúng một kho dữ liệu của DFD, thể hiện ở cột Kho, nên mọi dữ liệu mà \texttt{P1}--\texttt{P8} đọc, ghi đều có nơi lưu. Thực thể trung tâm là \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU}, đại diện cho một lượt phục vụ thực tế của một nhóm khách, dù đặt trước hay vãng lai. Bảng~\ref{tab:thuc-the} liệt kê thuộc tính của 23 thực thể; khóa chính được \underline{gạch chân}, khóa ngoại \textit{in nghiêng}. Mọi thực thể dùng mã định danh riêng như \texttt{MaBan}, \texttt{MaPhien} thay cho khóa ghép để tham chiếu ổn định khi tên bàn, tên món thay đổi.
+Thực thể được xác định từ các đối tượng nghiệp vụ cần theo dõi lâu dài: không gian, bàn, lượt khách, nhân sự, thực đơn, order, quầy, hóa đơn và khuyến mãi. Mỗi nhóm thực thể ánh xạ vào một kho dữ liệu của DFD mức 0 để các tiến trình \texttt{P1}--\texttt{P8} đọc/ghi có nơi lưu tương ứng:
 
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{3.1cm} Y >{\raggedright\arraybackslash}p{4.3cm} c@{}}
-\caption{Danh sách 23 thực thể và thuộc tính của mô hình ERD}\label{tab:thuc-the}\\
-\toprule
+\begin{itemize}
+  \item \textbf{A. Bàn và đặt bàn (5, kho \texttt{D1}, \texttt{D2}):} \texttt{KHU\_\allowbreak{}VUC}, \texttt{BAN}; \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN} (lịch giữ bàn, \texttt{BR02}); \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} (lịch sử gán bàn, \texttt{BR01}).
+  \item \textbf{B. Phiên, gộp và tách phiên (5, kho \texttt{D3}):} \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} (lượt phục vụ trung tâm); \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} (gộp phiên, \texttt{BR03}--\texttt{BR05}); \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} (tách phiên, \texttt{BR06}, \texttt{BR07}).
+  \item \textbf{C. Nhân viên (2, kho \texttt{D4}):} \texttt{NHAN\_\allowbreak{}VIEN} (hồ sơ, 5 vai trò \texttt{QUAN\_\allowbreak{}LY}, \texttt{LE\_\allowbreak{}TAN}, \texttt{PHUC\_\allowbreak{}VU}, \texttt{QUAY\_\allowbreak{}CHE\_\allowbreak{}BIEN}, \texttt{THU\_\allowbreak{}NGAN}); \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} (lịch sử phân công phục vụ, \texttt{BR10}).
+  \item \textbf{D. Thực đơn (2, kho \texttt{D5}):} \texttt{DANH\_\allowbreak{}MUC\_\allowbreak{}MON} (nhóm món); \texttt{MON} (món theo quy cách bán, giá, quầy mặc định).
+  \item \textbf{E. Gọi món (2, kho \texttt{D6}):} \texttt{DON\_\allowbreak{}GOI\_\allowbreak{}MON} (đợt gọi); \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} (dòng món, snapshot tên/đơn vị/giá, \texttt{FR06.1}).
+  \item \textbf{F. Quầy và chế biến (2, kho \texttt{D5}, \texttt{D6}):} \texttt{QUAY\_\allowbreak{}XU\_\allowbreak{}LY} (\texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG}); \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (tiến độ chế biến, \texttt{BR09}, \texttt{BR11}, \texttt{BR20}).
+  \item \textbf{G. Hóa đơn và thanh toán (3, kho \texttt{D8}):} \texttt{HOA\_\allowbreak{}DON} (tiền hàng, giảm, phải thu); \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON} (phân bổ hóa đơn, \texttt{BR14}); \texttt{GIAO\_\allowbreak{}DICH\_\allowbreak{}THANH\_\allowbreak{}TOAN} (thu/hoàn/thất bại, \texttt{BR15}).
+  \item \textbf{H. Khuyến mãi (2, kho \texttt{D7}):} \texttt{KHUYEN\_\allowbreak{}MAI} (mua tặng/giảm \%, \texttt{BR16}); \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (nhật ký áp dụng, \texttt{BR12}, \texttt{BR13}, \texttt{BR17}, \texttt{BR21}).
+\end{itemize}
+
+Bảng~\ref{tab:thuc-the} trình bày chi tiết thuộc tính của 23 thực thể. Quy ước trình bày: thuộc tính định danh (khóa chính) được \underline{gạch chân}; thuộc tính tham chiếu tới thực thể khác (khóa ngoại) được \textit{in nghiêng}; cột \textbf{Kho} cho biết kho dữ liệu DFD chứa thực thể. Mọi thực thể đều dùng một \textbf{mã định danh riêng} (ví dụ \texttt{MaBan}, \texttt{MaPhien}) thay cho khóa ghép, để các thực thể khác tham chiếu ổn định ngay cả khi dữ liệu nghiệp vụ như tên bàn hay tên món thay đổi.
+
+\begin{xltabular}{\linewidth}{|c|>{\raggedright\arraybackslash}p{3.1cm}|Y|>{\raggedright\arraybackslash}p{4.3cm}|c|}
+\hline
 \textbf{STT} & \textbf{Thực thể} & \textbf{Thuộc tính} & \textbf{Ý nghĩa} & \textbf{Kho} \\
-\midrule
+\hline
 \endfirsthead
-\toprule
+\hline
 \textbf{STT} & \textbf{Thực thể} & \textbf{Thuộc tính} & \textbf{Ý nghĩa (tiếp)} & \textbf{Kho} \\
-\midrule
+\hline
 \endhead
-\bottomrule
-\endfoot
-\multicolumn{5}{@{}l}{\textbf{A. Bàn và đặt bàn}} \\*
+\caption{Danh sách 23 thực thể và thuộc tính của mô hình ERD V4.2}\label{tab:thuc-the}\\
+\endlastfoot
+\multicolumn{5}{|l|}{\textbf{A. Bàn và đặt bàn}} \\ \hline
 1 & \texttt{KHU\_\allowbreak{}VUC} & \underline{MaKhuVuc}, TenKhuVuc, MoTa, TrangThai & Vùng không gian phục vụ (Ngoài sân, Trong nhà -- Tầng 1, Trong nhà -- Tầng 2). & \texttt{D1} \\
+\hline
 2 & \texttt{BAN} & \underline{MaBan}, \textit{MaKhuVuc}, TenBan, SucChua, TrangThai, GhiChu & Bàn vật lý, sức chứa và trạng thái hiện thời (\texttt{TRONG}, \texttt{DA\_\allowbreak{}DAT}, \texttt{DANG\_\allowbreak{}PHUC\_\allowbreak{}VU}, \texttt{BAO\_\allowbreak{}TRI}). & \texttt{D1} \\
+\hline
 3 & \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} & \underline{MaDatBan}, TenNguoiDat, SoDienThoai, SoLuongKhach, ThoiGianDen, ThoiGianKetThucDuKien, ThoiGianTao, TrangThai, YeuCauDacBiet, GhiChu & Thông tin khách đặt trước: người đặt, số khách, khung giờ dự kiến và trạng thái phiếu. & \texttt{D2} \\
+\hline
 4 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN} & \underline{MaChiTietDat}, \textit{MaDatBan}, \textit{MaBan}, GhiChu & Từng bàn được giữ cho một phiếu đặt. & \texttt{D2} \\
+\hline
 5 & \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} & \underline{MaPhanBo}, \textit{MaPhien}, \textit{MaBan}, ThoiGianBatDau, ThoiGianKetThuc, LyDoKetThuc & Lịch sử bàn được gán cho phiên; lý do kết thúc gồm \texttt{KET\_\allowbreak{}THUC\_\allowbreak{}PHIEN}, \texttt{CHUYEN\_\allowbreak{}BAN}, \texttt{TACH\_\allowbreak{}PHIEN}, \texttt{HUY}. & \texttt{D2} \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{B. Phiên, gộp và tách phiên}} \\*
+\hline
+\multicolumn{5}{|l|}{\textbf{B. Phiên, gộp và tách phiên}} \\ \hline
 6 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \underline{MaPhien}, \textit{MaDatBan}, ThoiGianBatDau, ThoiGianKetThuc, SoLuongKhach, TrangThai, GhiChu & Một lượt phục vụ thực tế của một nhóm khách; để trống \textit{MaDatBan} nếu là khách vãng lai. & \texttt{D3} \\
+\hline
 7 & \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN} & \underline{MaNhomGop}, ThoiGianTao, ThoiGianKetThuc, TrangThai, GhiChu & Nhóm liên kết nhiều phiên để thanh toán chung mà không trộn order gốc. & \texttt{D3} \\
+\hline
 8 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} & \underline{MaChiTietNhom}, \textit{MaNhomGop}, \textit{MaPhien}, ThoiGianThamGia, ThoiGianRoi, VaiTroTrongNhom & Phiên thành viên của nhóm gộp (\texttt{PHIEN\_\allowbreak{}CHINH} hoặc \texttt{PHIEN\_\allowbreak{}THANH\_\allowbreak{}VIEN}) và thời điểm tham gia, rời nhóm. & \texttt{D3} \\
+\hline
 9 & \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN} & \underline{MaSuKien}, \textit{MaPhienGoc}, ThoiGianTach, SoKhachTruocTach, SoKhachConLai, LyDoTach, GhiChu & Một lần tách từ phiên gốc, kèm số khách trước khi tách và số khách còn lại. & \texttt{D3} \\
+\hline
 10 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} & \underline{MaChiTietTach}, \textit{MaSuKien}, \textit{MaPhienMoi}, SoKhachTach, GhiChu & Từng phiên mới sinh ra từ một lần tách và số khách chuyển sang phiên đó. & \texttt{D3} \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{C. Nhân viên}} \\*
+\hline
+\multicolumn{5}{|l|}{\textbf{C. Nhân viên}} \\ \hline
 11 & \texttt{NHAN\_\allowbreak{}VIEN} & \underline{MaNhanVien}, HoTen, SoDienThoai, VaiTro, TrangThai, TenDangNhap, MatKhauHash & Hồ sơ và tài khoản đăng nhập của nhân viên theo 5 vai trò; \texttt{TenDangNhap} không trùng. & \texttt{D4} \\
+\hline
 12 & \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} & \underline{MaPhanCong}, \textit{MaNhanVien}, \textit{MaPhien}, ThoiGianBatDau, ThoiGianKetThuc, VaiTroPhucVu, TrangThai & Lịch sử phân công nhân viên cho phiên với vai trò \texttt{PHUC\_\allowbreak{}VU\_\allowbreak{}CHINH} hoặc \texttt{HO\_\allowbreak{}TRO}. & \texttt{D4} \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{D. Thực đơn}} \\*
+\hline
+\multicolumn{5}{|l|}{\textbf{D. Thực đơn}} \\ \hline
 13 & \texttt{DANH\_\allowbreak{}MUC\_\allowbreak{}MON} & \underline{MaDanhMuc}, TenDanhMuc, MoTa, TrangThai & Nhóm thực đơn (bia hơi, đồ nhắm, đồ uống\ldots). & \texttt{D5} \\
+\hline
 14 & \texttt{MON} & \underline{MaMon}, \textit{MaDanhMuc}, \textit{MaQuayMacDinh}, TenMon, DonViTinh, DonGia, MoTa, TrangThai & Món theo từng quy cách bán, đơn giá hiện hành và quầy xử lý mặc định. & \texttt{D5} \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{E. Gọi món}} \\*
+\hline
+\multicolumn{5}{|l|}{\textbf{E. Gọi món}} \\ \hline
 15 & \texttt{DON\_\allowbreak{}GOI\_\allowbreak{}MON} & \underline{MaOrder}, \textit{MaPhien}, ThoiGianTao, ThoiGianXacNhan, TrangThai, GhiChu & Một đợt gọi món trong phiên phục vụ. & \texttt{D6} \\
+\hline
 16 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} & \underline{MaChiTietOrder}, \textit{MaOrder}, \textit{MaMon}, TenMonTaiThoiDiemGoi, DonViTinhTaiThoiDiemGoi, SoLuong, DonGiaNiemYet, DonGiaTinhTien, ThanhTien, LoaiDong, TrangThaiDong, ThoiGianGoi, GhiChu & Dòng món được gọi, lưu tên, đơn vị tính và đơn giá tại thời điểm gọi; phân biệt dòng mua (\texttt{MUA}) và dòng tặng (\texttt{TANG}). & \texttt{D6} \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{F. Quầy và chế biến}} \\*
+\hline
+\multicolumn{5}{|l|}{\textbf{F. Quầy và chế biến}} \\ \hline
 17 & \texttt{QUAY\_\allowbreak{}XU\_\allowbreak{}LY} & \underline{MaQuay}, TenQuay, LoaiQuay, ViTri, TrangThai, MoTa & Quầy chế biến thuộc một trong ba loại \texttt{BEP}, \texttt{BIA}, \texttt{DO\_\allowbreak{}UONG}. & \texttt{D5} \\
+\hline
 18 & \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} & \underline{MaPhieuCheBien}, \textit{MaChiTietOrder}, \textit{MaQuay}, \textit{MaPhanCong}, ThoiGianTao, ThoiGianBatDauXuLy, ThoiGianHoanThanh, ThoiGianThongBao, ThoiGianGiaoMon, TrangThaiXuLy, GhiChu & Phiếu chuyển một dòng order xuống quầy; lưu trạng thái xử lý và 5 mốc thời gian từ lúc tạo đến lúc giao món. & \texttt{D6} \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{G. Hóa đơn và thanh toán}} \\*
+\hline
+\multicolumn{5}{|l|}{\textbf{G. Hóa đơn và thanh toán}} \\ \hline
 19 & \texttt{HOA\_\allowbreak{}DON} & \underline{MaHoaDon}, ThoiGianLap, TongTienHang, TongGiamGia, TongPhaiThu, TrangThai, GhiChu & Hóa đơn tổng hợp tiền hàng, tiền giảm giá và tổng phải thu. & \texttt{D8} \\
+\hline
 20 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON} & \underline{MaChiTietHD}, \textit{MaHoaDon}, \textit{MaChiTietOrder}, KieuPhanBo, SoLuongPhanBo, SoTienPhanBo, GhiChu & Phần nghĩa vụ của một dòng order được đưa vào hóa đơn, theo số lượng (\texttt{SO\_\allowbreak{}LUONG}) hoặc theo giá trị (\texttt{GIA\_\allowbreak{}TRI}). & \texttt{D8} \\
+\hline
 21 & \texttt{GIAO\_\allowbreak{}DICH\_\allowbreak{}THANH\_\allowbreak{}TOAN} & \underline{MaGiaoDich}, \textit{MaHoaDon}, ThoiGianGiaoDich, LoaiGiaoDich, PhuongThuc, SoTien, TrangThai, MaThamChieu, GhiChu & Từng giao dịch thu (\texttt{THU}) hoặc hoàn (\texttt{HOAN}) bằng \texttt{TIEN\_\allowbreak{}MAT} hoặc \texttt{CHUYEN\_\allowbreak{}KHOAN}, kèm trạng thái thành công hay thất bại. & \texttt{D8} \\
-\midrule
-\multicolumn{5}{@{}l}{\textbf{H. Khuyến mãi}} \\*
+\hline
+\multicolumn{5}{|l|}{\textbf{H. Khuyến mãi}} \\ \hline
 22 & \texttt{KHUYEN\_\allowbreak{}MAI} & \underline{MaKhuyenMai}, TenKhuyenMai, LoaiKhuyenMai, ThoiGianBatDau, ThoiGianKetThuc, \textit{MaMonMua}, SoLuongMua, \textit{MaMonTang}, SoLuongTang, TyLeGiam, GiaTriHoaDonToiThieu, TrangThai, MoTa & Chương trình khuyến mãi loại \texttt{MUA\_\allowbreak{}TANG} hoặc \texttt{GIAM\_\allowbreak{}PHAN\_\allowbreak{}TRAM} trong một khoảng thời gian hiệu lực. & \texttt{D7} \\
+\hline
 23 & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} & \underline{MaApDung}, \textit{MaKhuyenMai}, \textit{MaPhien}, \textit{MaHoaDon}, \textit{MaChiTietOrderTang}, SoLuongMuaDaSuDung, SoLuongTangThucTe, SoTienGiam, ThoiGianApDung & Nhật ký từng lần áp dụng khuyến mãi cho một phiên, một hóa đơn hoặc một dòng món tặng. & \texttt{D7} \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Tổng cộng: 8 nhóm}} & \multicolumn{2}{l}{\textbf{23 thực thể, khớp đủ 8 kho dữ liệu \texttt{D1}--\texttt{D8}}} & \textbf{8} \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Tổng cộng: 8 nhóm}} & \multicolumn{2}{l|}{\textbf{23 thực thể, khớp đủ 8 kho dữ liệu \texttt{D1}--\texttt{D8}}} & \textbf{8} \\
+\hline
 \end{xltabular}
 
-Ngoài thuộc tính mô tả, mô hình lưu thêm ba loại thuộc tính để giữ \textbf{lịch sử nghiệp vụ} thay vì chỉ trạng thái hiện thời:
+Ngoài các thuộc tính mô tả thông thường, mô hình chủ động lưu thêm ba loại thuộc tính nhằm giữ đúng \textbf{lịch sử nghiệp vụ}, thay vì chỉ phản ánh trạng thái hiện thời:
 
 \begin{itemize}\sloppy
-  \item \textbf{Ảnh chụp tại thời điểm gọi:} \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} lưu tên món, đơn vị tính, đơn giá niêm yết và đơn giá tính tiền, nên đổi tên, đổi giá trong \texttt{MON} không làm sai order, hóa đơn cũ; dòng tặng luôn có đơn giá tính tiền bằng 0 (\texttt{BR12}).
-  \item \textbf{Cặp mốc hiệu lực:} \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN}, \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} và \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} lưu thời điểm bắt đầu và kết thúc của liên kết; khi chuyển bàn, gộp, tách hay đổi người phục vụ, hệ thống chỉ đóng dòng cũ và tạo dòng mới, nên diễn biến của phiên luôn truy vết được.
-  \item \textbf{Chuỗi mốc xử lý:} \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} có 5 mốc thời gian ứng với vòng đời \texttt{DANG\_\allowbreak{}CHO} $\rightarrow$ \texttt{DANG\_\allowbreak{}CHE\_\allowbreak{}BIEN} $\rightarrow$ \texttt{SAN\_\allowbreak{}SANG} $\rightarrow$ \texttt{DA\_\allowbreak{}PHUC\_\allowbreak{}VU}, là đầu vào để phát hiện đơn phục vụ quá lâu (\texttt{BR19}, \texttt{BR22}).
+  \item \textbf{Thuộc tính ảnh chụp tại thời điểm gọi món:} \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} lưu \texttt{TenMonTaiThoiDiemGoi}, \texttt{DonViTinhTaiThoiDiemGoi}, \texttt{DonGiaNiemYet} và \texttt{DonGiaTinhTien}. Nhờ vậy, khi Quản lý đổi tên hoặc điều chỉnh giá món trong \texttt{MON}, các order và hóa đơn đã lập trước đó vẫn giữ nguyên giá trị (\texttt{FR06.1}). Riêng dòng tặng (\texttt{LoaiDong} = \texttt{TANG}) luôn có đơn giá tính tiền bằng 0 (\texttt{BR12}).
+  \item \textbf{Cặp mốc thời gian hiệu lực:} \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} (\texttt{ThoiGianBatDau}, \texttt{ThoiGianKetThuc}), \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} (\texttt{ThoiGianThamGia}, \texttt{ThoiGianRoi}) và \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} (\texttt{ThoiGianBatDau}, \texttt{ThoiGianKetThuc}) đều ghi nhận khoảng thời gian một liên kết còn hiệu lực. Khi khách chuyển bàn, gộp, tách phiên hay đổi người phục vụ, hệ thống chỉ đóng dòng cũ và tạo dòng mới, nên toàn bộ diễn biến của một phiên luôn truy vết được.
+  \item \textbf{Chuỗi mốc thời gian xử lý:} \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} có 5 mốc \texttt{ThoiGianTao}, \texttt{ThoiGianBatDauXuLy}, \texttt{ThoiGianHoanThanh}, \texttt{ThoiGianThongBao} và \texttt{ThoiGianGiaoMon}, ứng với vòng đời \texttt{DANG\_\allowbreak{}CHO} $\rightarrow$ \texttt{DANG\_\allowbreak{}CHE\_\allowbreak{}BIEN} $\rightarrow$ \texttt{SAN\_\allowbreak{}SANG} $\rightarrow$ \texttt{DA\_\allowbreak{}PHUC\_\allowbreak{}VU} (hoặc \texttt{DA\_\allowbreak{}HUY} khi hủy, đổi món). Đây là dữ liệu đầu vào để báo cáo cuối ngày chỉ ra các đơn phục vụ quá lâu (\texttt{BR19}, \texttt{BR22}).
 \end{itemize}
 
 \subsection{Xác định mối quan hệ và bản số}\label{subsec:quan-he}
 
-Mối quan hệ được xác định bằng cách xét từng cặp thực thể có liên hệ nghiệp vụ và đối chiếu với khóa ngoại ở thực thể con; mỗi quan hệ ứng với đúng một khóa ngoại, tổng cộng 30 quan hệ. Bản số ghi theo dạng \textbf{phía cha : phía con}; giá trị ở mỗi phía là số bản ghi tối thiểu và tối đa của thực thể phía đó ứng với một bản ghi của thực thể phía kia, gồm \textbf{1} là đúng một, \textbf{0..1} là không hoặc một, \textbf{1..n} là ít nhất một và \textbf{0..n} là không hoặc nhiều. Phía cha là \textbf{0..1} khi khóa ngoại được phép để trống, ví dụ phiên vãng lai không gắn phiếu đặt nên quan hệ \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} -- \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} là \mbox{0..1 : 0..n} (Bảng~\ref{tab:quan-he}).
-
-\begin{xltabular}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.5cm} >{\centering\arraybackslash}p{1.9cm} Y@{}}
-\caption{Tổng hợp 30 mối quan hệ giữa các thực thể và bản số}\label{tab:quan-he}\\
-\toprule
-\textbf{STT} & \textbf{Thực thể cha} & \textbf{Thực thể con (khóa ngoại)} & \textbf{Bản số} & \textbf{Diễn giải nghiệp vụ} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{STT} & \textbf{Thực thể cha} & \textbf{Thực thể con (khóa ngoại)} & \textbf{Bản số} & \textbf{Diễn giải nghiệp vụ (tiếp)} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-1 & \texttt{KHU\_\allowbreak{}VUC} & \texttt{BAN} (\textit{MaKhuVuc}) & \mbox{1 : 0..n} & Một khu vực có nhiều bàn; mỗi bàn thuộc đúng một khu vực. \\
-2 & \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN} (\textit{MaDatBan}) & \mbox{1 : 1..n} & Một phiếu đặt giữ ít nhất một bàn. \\
-3 & \texttt{BAN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN} (\textit{MaBan}) & \mbox{1 : 0..n} & Một bàn được đặt trong nhiều phiếu ở các khung giờ không trùng nhau (\texttt{BR02}). \\
-4 & \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} (\textit{MaDatBan}) & \mbox{0..1 : 0..n} & Một phiếu đặt có thể mở không, một hoặc nhiều phiên; phiên của khách vãng lai không gắn phiếu đặt. \\
-5 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} (\textit{MaPhien}) & \mbox{1 : 1..n} & Một phiên dùng ít nhất một bàn và có thể đổi bàn theo thời gian. \\
-6 & \texttt{BAN} & \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} (\textit{MaBan}) & \mbox{1 : 0..n} & Một bàn được phân bổ cho nhiều phiên nhưng không chồng lấn thời gian (\texttt{BR01}). \\
-7 & \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} (\textit{MaNhomGop}) & \mbox{1 : 1..n} & Một nhóm gộp gồm các phiên thành viên; khi đang hoạt động cần ít nhất hai phiên (\texttt{BR04}). \\
-8 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} (\textit{MaPhien}) & \mbox{1 : 0..n} & Một phiên có thể lần lượt tham gia nhiều nhóm, nhưng tại mỗi thời điểm chỉ thuộc tối đa một nhóm đang hoạt động (\texttt{BR05}). \\
-9 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN} (\textit{MaPhienGoc}) & \mbox{1 : 0..n} & Một phiên có thể là phiên gốc của nhiều lần tách. \\
-10 & \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} (\textit{MaSuKien}) & \mbox{1 : 1..n} & Một lần tách sinh ra ít nhất một phiên mới (\texttt{BR06}, \texttt{BR07}). \\
-11 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} (\textit{MaPhienMoi}, UQ) & \mbox{1 : 0..1} & Mỗi phiên là phiên mới của tối đa một dòng chi tiết tách; phiên mở thông thường thì không có. \\
-12 & \texttt{NHAN\_\allowbreak{}VIEN} & \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} (\textit{MaNhanVien}) & \mbox{1 : 0..n} & Một nhân viên được phân công cho nhiều phiên. \\
-13 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} (\textit{MaPhien}) & \mbox{1 : 0..n} & Một phiên có thể chưa được phân công hoặc có nhiều nhân viên (chính, hỗ trợ). \\
-14 & \texttt{DANH\_\allowbreak{}MUC\_\allowbreak{}MON} & \texttt{MON} (\textit{MaDanhMuc}) & \mbox{1 : 0..n} & Một danh mục chứa nhiều món. \\
-15 & \texttt{QUAY\_\allowbreak{}XU\_\allowbreak{}LY} & \texttt{MON} (\textit{MaQuayMacDinh}) & \mbox{1 : 0..n} & Mỗi món có một quầy xử lý mặc định; một quầy xử lý nhiều món. \\
-16 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{DON\_\allowbreak{}GOI\_\allowbreak{}MON} (\textit{MaPhien}) & \mbox{1 : 0..n} & Một phiên có nhiều đợt gọi món; mỗi đơn thuộc đúng một phiên (\texttt{BR08}). \\
-17 & \texttt{DON\_\allowbreak{}GOI\_\allowbreak{}MON} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} (\textit{MaOrder}) & \mbox{1 : 1..n} & Một đơn gọi món gồm ít nhất một dòng món. \\
-18 & \texttt{MON} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} (\textit{MaMon}) & \mbox{1 : 0..n} & Một món xuất hiện trong nhiều dòng order. \\
-19 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} & \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\textit{MaChiTietOrder}, UQ) & \mbox{1 : 0..1} & Mỗi dòng order phát sinh tối đa một phiếu chế biến (\texttt{BR09}). \\
-20 & \texttt{QUAY\_\allowbreak{}XU\_\allowbreak{}LY} & \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\textit{MaQuay}) & \mbox{1 : 0..n} & Một quầy tiếp nhận nhiều phiếu chế biến. \\
-21 & \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\textit{MaPhanCong}) & \mbox{0..1 : 0..n} & Phiếu chế biến có thể chỉ định đích danh lượt phân công đi giao món, hoặc để trống (\texttt{BR10}). \\
-22 & \texttt{HOA\_\allowbreak{}DON} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON} (\textit{MaHoaDon}) & \mbox{1 : 1..n} & Một hóa đơn gồm ít nhất một dòng phân bổ. \\
-23 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON} (\textit{MaChiTietOrder}) & \mbox{1 : 0..n} & Một dòng order có thể được chia vào nhiều hóa đơn khi tách hóa đơn (\texttt{BR14}). \\
-24 & \texttt{HOA\_\allowbreak{}DON} & \texttt{GIAO\_\allowbreak{}DICH\_\allowbreak{}THANH\_\allowbreak{}TOAN} (\textit{MaHoaDon}) & \mbox{1 : 0..n} & Một hóa đơn có thể có nhiều giao dịch thu, hoàn hoặc thất bại (\texttt{BR15}). \\
-25 & \texttt{KHUYEN\_\allowbreak{}MAI} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaKhuyenMai}) & \mbox{1 : 0..n} & Một chương trình được áp dụng nhiều lần (\texttt{BR16}). \\
-26 & \texttt{MON} & \texttt{KHUYEN\_\allowbreak{}MAI} (\textit{MaMonMua}) & \mbox{0..1 : 0..n} & Chương trình mua tặng gắn với một món điều kiện mua; để trống với loại giảm phần trăm. \\
-27 & \texttt{MON} & \texttt{KHUYEN\_\allowbreak{}MAI} (\textit{MaMonTang}) & \mbox{0..1 : 0..n} & Chương trình mua tặng gắn với một món được tặng; để trống với loại giảm phần trăm. \\
-28 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaPhien}) & \mbox{0..1 : 0..n} & Lần áp dụng mua tặng được ghi nhận theo phiên (\texttt{BR13}, \texttt{BR17}). \\
-29 & \texttt{HOA\_\allowbreak{}DON} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaHoaDon}) & \mbox{0..1 : 0..n} & Lần áp dụng giảm phần trăm được ghi nhận theo hóa đơn (\texttt{BR21}). \\
-30 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaChiTiet\-OrderTang}, UQ) & \mbox{0..1 : 0..1} & Mỗi dòng món tặng gắn với tối đa một lần áp dụng khuyến mãi. \\
-\end{xltabular}
-
-Theo bản số tối đa, 30 quan hệ gồm 3 quan hệ một -- một và 27 quan hệ một -- nhiều (Bảng~\ref{tab:loai-quan-he}):
+Mối quan hệ được xác định bằng cách xét từng cặp thực thể có liên hệ trong nghiệp vụ, rồi đối chiếu với thuộc tính tham chiếu ở thực thể con. Kết quả, mô hình có \textbf{30 mối quan hệ}, mỗi mối quan hệ ứng với đúng một khóa ngoại. Bản số được ghi theo dạng \textbf{phía cha : phía con}, trong đó mỗi phía nêu số bản ghi tối thiểu và tối đa có thể tham gia:
 
 \begin{itemize}
-  \item \textbf{Một -- một} gồm quan hệ 11, 19, 30, được cài bằng khóa ngoại duy nhất UQ ở thực thể con: mỗi phiên mới sinh từ tối đa một dòng chi tiết tách, mỗi dòng order có tối đa một phiếu chế biến (\texttt{BR09}), mỗi dòng tặng thuộc tối đa một lần áp dụng khuyến mãi.
-  \item \textbf{Một -- nhiều} chia theo tính bắt buộc: phía con bắt buộc \mbox{1 : 1..n} khi bản ghi cha chỉ có nghĩa nếu có con, như phiếu đặt giữ ít nhất một bàn; phía con tùy chọn \mbox{1 : 0..n} khi cha tồn tại độc lập, như bàn mới chưa được đặt; phía cha tùy chọn \mbox{0..1 : 0..n} khi khóa ngoại được để trống, như phiên vãng lai không có phiếu đặt hay phiếu chế biến chưa chỉ định người giao.
-  \item \textbf{Nhiều -- nhiều:} 5 cặp được tách qua thực thể kết hợp mang thuộc tính riêng của liên hệ: \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} -- \texttt{BAN} qua \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN}; \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} -- \texttt{BAN} qua \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN}; \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN} -- \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} qua \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP}; \texttt{NHAN\_\allowbreak{}VIEN} -- \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} qua \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU}; \texttt{HOA\_\allowbreak{}DON} -- \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} qua \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON}.
+  \item \textbf{1:} đúng một, bắt buộc phải có;
+  \item \textbf{0..1:} không hoặc một;
+  \item \textbf{1..n:} một hoặc nhiều, tức bắt buộc có ít nhất một;
+  \item \textbf{0..n:} không, một hoặc nhiều.
 \end{itemize}
 
-Riêng \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} có hai khóa ngoại tùy chọn \texttt{MaPhien} và \texttt{MaHoaDon} ở quan hệ 28, 29 nhưng phải có ít nhất một; ràng buộc trên hai thuộc tính này không biểu diễn được bằng bản số nên được cài bằng \texttt{CHECK} ở Chương~7.
+Phía cha nhận bản số \textbf{0..1} khi khóa ngoại ở thực thể con được phép để trống. Chẳng hạn, phiên của khách vãng lai không gắn với phiếu đặt nào nên quan hệ \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} -- \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} có bản số \mbox{0..1 : 0..n}: một phiên có thể thuộc không hoặc một phiếu đặt, còn một phiếu đặt có thể chưa mở hoặc đã mở nhiều phiên. Bảng~\ref{tab:quan-he} liệt kê đầy đủ 30 mối quan hệ theo thứ tự các nhóm nghiệp vụ. Phần phân loại nằm ngay sau bảng này.
 
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\centering\arraybackslash}p{2.3cm} Y c@{}}
-\caption{Thống kê các mối quan hệ của mô hình ERD theo loại}\label{tab:loai-quan-he}\\
-\toprule
-\textbf{Loại quan hệ} & \textbf{Bản số} & \textbf{Các quan hệ (theo STT ở Bảng~\ref{tab:quan-he})} & \textbf{Số lượng} \\
-\midrule
+\begin{xltabular}{\linewidth}{|c|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{1.9cm}|Y|}
+\hline
+\textbf{STT} & \textbf{Thực thể cha} & \textbf{Thực thể con (khóa ngoại)} & \textbf{Bản số} & \textbf{Diễn giải nghiệp vụ} \\
+\hline
 \endfirsthead
-\toprule
-\textbf{Loại quan hệ} & \textbf{Bản số} & \textbf{Các quan hệ (tiếp)} & \textbf{Số lượng} \\
-\midrule
+\hline
+\textbf{STT} & \textbf{Thực thể cha} & \textbf{Thực thể con (khóa ngoại)} & \textbf{Bản số} & \textbf{Diễn giải nghiệp vụ (tiếp)} \\
+\hline
 \endhead
-\bottomrule
-\endfoot
-\multirow{2}{*}{Một -- một} & \mbox{1 : 0..1} & 11, 19 & 2 \\
- & \mbox{0..1 : 0..1} & 30 & 1 \\
-\midrule
-\multirow{3}{*}{Một -- nhiều} & \mbox{1 : 1..n} & 2, 5, 7, 10, 17, 22 & 6 \\
- & \mbox{1 : 0..n} & 1, 3, 6, 8, 9, 12, 13, 14, 15, 16, 18, 20, 23, 24, 25 & 15 \\
- & \mbox{0..1 : 0..n} & 4, 21, 26, 27, 28, 29 & 6 \\
-\midrule
-Nhiều -- nhiều (đã tách) & -- & 5 cặp, mỗi cặp tách thành 2 quan hệ một -- nhiều đã tính ở trên & (5) \\
-\midrule
-\multicolumn{2}{@{}l}{\textbf{Tổng cộng}} & \textbf{Ứng với 30 khóa ngoại của 23 thực thể} & \textbf{30} \\
+\caption{Bảng tổng hợp 30 mối quan hệ giữa các thực thể và bản số}\label{tab:quan-he}\\
+\endlastfoot
+1 & \texttt{KHU\_\allowbreak{}VUC} & \texttt{BAN} (\textit{MaKhuVuc}) & \mbox{1 : 0..n} & Một khu vực có nhiều bàn; mỗi bàn thuộc đúng một khu vực. \\
+\hline
+2 & \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN} (\textit{MaDatBan}) & \mbox{1 : 1..n} & Một phiếu đặt giữ ít nhất một bàn. \\
+\hline
+3 & \texttt{BAN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN} (\textit{MaBan}) & \mbox{1 : 0..n} & Một bàn được đặt trong nhiều phiếu ở các khung giờ không trùng nhau (\texttt{BR02}). \\
+\hline
+4 & \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} (\textit{MaDatBan}) & \mbox{0..1 : 0..n} & Một phiếu đặt có thể mở không, một hoặc nhiều phiên; phiên của khách vãng lai không gắn phiếu đặt. \\
+\hline
+5 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} (\textit{MaPhien}) & \mbox{1 : 1..n} & Một phiên dùng ít nhất một bàn và có thể đổi bàn theo thời gian. \\
+\hline
+6 & \texttt{BAN} & \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} (\textit{MaBan}) & \mbox{1 : 0..n} & Một bàn được phân bổ cho nhiều phiên nhưng không chồng lấn thời gian (\texttt{BR01}). \\
+\hline
+7 & \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} (\textit{MaNhomGop}) & \mbox{1 : 1..n} & Một nhóm gộp gồm các phiên thành viên; khi đang hoạt động cần ít nhất hai phiên (\texttt{BR04}). \\
+\hline
+8 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} (\textit{MaPhien}) & \mbox{1 : 0..n} & Một phiên có thể lần lượt tham gia nhiều nhóm, nhưng tại mỗi thời điểm chỉ thuộc tối đa một nhóm đang hoạt động (\texttt{BR05}). \\
+\hline
+9 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN} (\textit{MaPhienGoc}) & \mbox{1 : 0..n} & Một phiên có thể là phiên gốc của nhiều lần tách. \\
+\hline
+10 & \texttt{SU\_\allowbreak{}KIEN\_\allowbreak{}TACH\_\allowbreak{}PHIEN} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} (\textit{MaSuKien}) & \mbox{1 : 1..n} & Một lần tách sinh ra ít nhất một phiên mới (\texttt{BR06}, \texttt{BR07}). \\
+\hline
+11 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}TACH\_\allowbreak{}PHIEN} (\textit{MaPhienMoi}, UQ) & \mbox{1 : 0..1} & Mỗi phiên là phiên mới của tối đa một dòng chi tiết tách; phiên mở thông thường thì không có. \\
+\hline
+12 & \texttt{NHAN\_\allowbreak{}VIEN} & \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} (\textit{MaNhanVien}) & \mbox{1 : 0..n} & Một nhân viên được phân công cho nhiều phiên. \\
+\hline
+13 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} (\textit{MaPhien}) & \mbox{1 : 0..n} & Một phiên có thể chưa được phân công hoặc có nhiều nhân viên (chính, hỗ trợ). \\
+\hline
+14 & \texttt{DANH\_\allowbreak{}MUC\_\allowbreak{}MON} & \texttt{MON} (\textit{MaDanhMuc}) & \mbox{1 : 0..n} & Một danh mục chứa nhiều món. \\
+\hline
+15 & \texttt{QUAY\_\allowbreak{}XU\_\allowbreak{}LY} & \texttt{MON} (\textit{MaQuayMacDinh}) & \mbox{1 : 0..n} & Mỗi món có một quầy xử lý mặc định; một quầy xử lý nhiều món. \\
+\hline
+16 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{DON\_\allowbreak{}GOI\_\allowbreak{}MON} (\textit{MaPhien}) & \mbox{1 : 0..n} & Một phiên có nhiều đợt gọi món; mỗi đơn thuộc đúng một phiên (\texttt{BR08}). \\
+\hline
+17 & \texttt{DON\_\allowbreak{}GOI\_\allowbreak{}MON} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} (\textit{MaOrder}) & \mbox{1 : 1..n} & Một đơn gọi món gồm ít nhất một dòng món. \\
+\hline
+18 & \texttt{MON} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} (\textit{MaMon}) & \mbox{1 : 0..n} & Một món xuất hiện trong nhiều dòng order. \\
+\hline
+19 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} & \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\textit{MaChiTietOrder}, UQ) & \mbox{1 : 0..1} & Mỗi dòng order phát sinh tối đa một phiếu chế biến (\texttt{BR09}). \\
+\hline
+20 & \texttt{QUAY\_\allowbreak{}XU\_\allowbreak{}LY} & \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\textit{MaQuay}) & \mbox{1 : 0..n} & Một quầy tiếp nhận nhiều phiếu chế biến. \\
+\hline
+21 & \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{PHIEU\_\allowbreak{}CHE\_\allowbreak{}BIEN} (\textit{MaPhanCong}) & \mbox{0..1 : 0..n} & Phiếu chế biến có thể chỉ định đích danh lượt phân công đi giao món, hoặc để trống (\texttt{BR10}). \\
+\hline
+22 & \texttt{HOA\_\allowbreak{}DON} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON} (\textit{MaHoaDon}) & \mbox{1 : 1..n} & Một hóa đơn gồm ít nhất một dòng phân bổ. \\
+\hline
+23 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON} (\textit{MaChiTietOrder}) & \mbox{1 : 0..n} & Một dòng order có thể được chia vào nhiều hóa đơn khi tách hóa đơn (\texttt{BR14}). \\
+\hline
+24 & \texttt{HOA\_\allowbreak{}DON} & \texttt{GIAO\_\allowbreak{}DICH\_\allowbreak{}THANH\_\allowbreak{}TOAN} (\textit{MaHoaDon}) & \mbox{1 : 0..n} & Một hóa đơn có thể có nhiều giao dịch thu, hoàn hoặc thất bại (\texttt{BR15}). \\
+\hline
+25 & \texttt{KHUYEN\_\allowbreak{}MAI} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaKhuyenMai}) & \mbox{1 : 0..n} & Một chương trình được áp dụng nhiều lần (\texttt{BR16}). \\
+\hline
+26 & \texttt{MON} & \texttt{KHUYEN\_\allowbreak{}MAI} (\textit{MaMonMua}) & \mbox{0..1 : 0..n} & Chương trình mua tặng gắn với một món điều kiện mua; để trống với loại giảm phần trăm. \\
+\hline
+27 & \texttt{MON} & \texttt{KHUYEN\_\allowbreak{}MAI} (\textit{MaMonTang}) & \mbox{0..1 : 0..n} & Chương trình mua tặng gắn với một món được tặng; để trống với loại giảm phần trăm. \\
+\hline
+28 & \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaPhien}) & \mbox{0..1 : 0..n} & Lần áp dụng mua tặng được ghi nhận theo phiên (\texttt{BR13}, \texttt{BR17}). \\
+\hline
+29 & \texttt{HOA\_\allowbreak{}DON} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaHoaDon}) & \mbox{0..1 : 0..n} & Lần áp dụng giảm phần trăm được ghi nhận theo hóa đơn (\texttt{BR21}). \\
+\hline
+30 & \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} & \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI} (\textit{MaChiTiet\-OrderTang}, UQ) & \mbox{0..1 : 0..1} & Mỗi dòng món tặng gắn với tối đa một lần áp dụng khuyến mãi. \\
+\hline
 \end{xltabular}
 
+Căn cứ vào bản số tối đa ở hai phía, 30 mối quan hệ của mô hình được phân thành ba loại chính: quan hệ một -- một, quan hệ một -- nhiều và quan hệ nhiều -- nhiều. Việc phân loại này  giúp chuyển đổi sang lược đồ quan hệ ở Chương~7, bởi mỗi loại quan hệ sẽ có cách hiện thực khóa ngoại và ràng buộc toàn vẹn khác nhau. Chi tiết từng loại được trình bày như sau.
+
+\noindent\textbf{a) Quan hệ một -- một (1 -- 1):}
+
+Mô hình có \textbf{3 quan hệ một -- một} (quan hệ 11, 19 và 30). Cả ba đều được hiện thực bằng một \textbf{khóa ngoại duy nhất} (ký hiệu UQ) đặt ở thực thể con, để một bản ghi cha chỉ gắn với tối đa một bản ghi con: mỗi phiên mới chỉ sinh ra từ một dòng chi tiết tách (quan hệ 11); mỗi dòng order chỉ có tối đa một phiếu chế biến (quan hệ 19, \texttt{BR09}); và mỗi dòng món tặng chỉ thuộc về một lần áp dụng khuyến mãi, nhờ đó số lượng tặng luôn đối chiếu được với chương trình đã sinh ra nó (quan hệ 30).
+
+\noindent\textbf{b) Quan hệ một -- nhiều (1 -- n):}
+
+với \texttt{AP\_\allowbreak{}DUNG\_\allowbreak{}KHUYEN\_\allowbreak{}MAI}, hai khóa ngoại \texttt{MaPhien} (quan hệ 28) và \texttt{MaHoaDon} (quan hệ 29) đều được phép để trống, nhưng mỗi lần áp dụng phải có \textbf{ít nhất một} trong hai: lần áp dụng mua tặng gắn với phiên, lần áp dụng giảm phần trăm gắn với hóa đơn. 
+\begin{itemize}
+  \item \textbf{Phía con bắt buộc (\mbox{1 : 1..n}) -- 6 quan hệ:} 2, 5, 7, 10, 17, 22; bản ghi cha chỉ có nghĩa khi có ít nhất một bản ghi con, ví dụ phiếu đặt phải giữ ít nhất một bàn, phiên phải có ít nhất một bàn phân bổ, đơn gọi món phải có ít nhất một dòng món, hóa đơn phải có ít nhất một dòng phân bổ.
+  \item \textbf{Phía con tùy chọn (\mbox{1 : 0..n}) -- 15 quan hệ:} bản ghi cha có thể tồn tại độc lập trước khi phát sinh bản ghi con, ví dụ bàn mới chưa được đặt, món mới chưa được gọi, hóa đơn vừa lập chưa có giao dịch.
+  \item \textbf{Phía cha tùy chọn (\mbox{0..1 : 0..n}) -- 6 quan hệ:} 4, 21, 26, 27, 28, 29; khóa ngoại ở thực thể con được phép để trống, gồm phiên khách vãng lai không có phiếu đặt...
+\end{itemize}
+
+
+\noindent\textbf{c) Quan hệ nhiều -- nhiều (n -- n):}
+
+Trong nghiệp vụ có \textbf{5 cặp thực thể} liên hệ theo kiểu nhiều -- nhiều. Mô hình không giữ quan hệ nhiều -- nhiều trực tiếp mà tách mỗi cặp thành hai quan hệ một -- nhiều thông qua một \textbf{thực thể kết hợp}; thực thể kết hợp này đồng thời mang các thuộc tính riêng của chính mối liên hệ:
+\begin{enumerate}
+  \item \texttt{PHIEU\_\allowbreak{}DAT\_\allowbreak{}BAN} -- \texttt{BAN} qua \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}DAT\_\allowbreak{}BAN} (quan hệ 2, 3): một phiếu đặt giữ nhiều bàn, một bàn được đặt trong nhiều phiếu ở các khung giờ khác nhau.
+  \item \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} -- \texttt{BAN} qua \texttt{PHAN\_\allowbreak{}BO\_\allowbreak{}BAN} (quan hệ 5, 6): thực thể kết hợp lưu thêm mốc bắt đầu, kết thúc và lý do kết thúc để phản ánh việc chuyển bàn.
+  \item \texttt{NHOM\_\allowbreak{}GOP\_\allowbreak{}PHIEN} -- \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} qua \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}NHOM\_\allowbreak{}GOP} (quan hệ 7, 8): lưu vai trò của phiên trong nhóm và thời điểm tham gia, rời nhóm.
+  \item \texttt{NHAN\_\allowbreak{}VIEN} -- \texttt{PHIEN\_\allowbreak{}PHUC\_\allowbreak{}VU} qua \texttt{PHAN\_\allowbreak{}CONG\_\allowbreak{}PHUC\_\allowbreak{}VU} (quan hệ 12, 13): lưu vai trò phục vụ chính hoặc hỗ trợ và khoảng thời gian phân công.
+  \item \texttt{HOA\_\allowbreak{}DON} -- \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}ORDER} qua \texttt{CHI\_\allowbreak{}TIET\_\allowbreak{}HOA\_\allowbreak{}DON} (quan hệ 22, 23): lưu kiểu phân bổ cùng số lượng hoặc số tiền phân bổ, cho phép một dòng order được chia vào nhiều hóa đơn.
+\end{enumerate}
+
+
+\clearpage
 \subsection{Sơ đồ thực thể liên kết (ERD)}\label{subsec:erd}
 
-Sơ đồ ERD dùng \textbf{ký hiệu chân quạ}: mỗi thực thể là một khung gồm tên và các thuộc tính kèm kiểu dữ liệu dự kiến và vai trò khóa \texttt{PK}, \texttt{FK}, \texttt{UQ}. Theo lý thuyết, ERD ở mức phân tích chỉ cần thực thể, thuộc tính, khóa và mối quan hệ; nhóm ghi thêm kiểu dữ liệu dự kiến và khóa ngoại để đối chiếu thuận tiện với Chương~7, các giá trị này được chốt khi thiết kế cơ sở dữ liệu. Đầu đường nối có hai vạch đứng là \textbf{1}, vạch và vòng tròn là \textbf{0..1}, vạch và chân quạ là \textbf{1..n}, vòng tròn và chân quạ là \textbf{0..n}. Do 23 thực thể không đọc rõ trên một trang, mô hình được trình bày bằng 1 sơ đồ tổng quan (Hình~\ref{fig:erd}) và 2 sơ đồ chi tiết theo cụm nghiệp vụ (Hình~\ref{fig:erd-cum1} và Hình~\ref{fig:erd-cum2}).
+\begingroup
+\color{black}
+\tikzset{
+  erd/.style={every node/.style={align=center,font=\sffamily\small,text=black},
+    line width=.55pt,draw=black!78},
+  entity/.style={rectangle,draw=black,fill=white,line width=.78pt,
+    font=\sffamily\bfseries\small,minimum width=2.85cm,minimum height=1.16cm,inner sep=3pt},
+  relation/.style={diamond,aspect=1.65,draw=black,fill=white,line width=.65pt,
+    font=\sffamily\footnotesize,inner sep=1pt,minimum width=2cm,minimum height=1.2cm},
+  attribute/.style={ellipse,draw=black,fill=white,line width=.52pt,
+    inner xsep=1pt,inner ysep=.6pt,minimum height=7mm,minimum width=2.45cm},
+  count label/.style={fill=white,font=\sffamily\footnotesize,inner sep=1.1pt}
+}
+\newcommand{\erdEntity}[4]{\node[entity] (#1) at (#2,#3) {#4};}
+% Hai bản số đặt ở hai đầu liên kết, theo thứ tự trong bảng quan hệ.
+\newcommand{\erdLink}[7]{%
+  \node[relation] (rel) at (#3,#4) {#5};
+  \draw (#1) -- node[count label,midway]{#6} (rel)
+             -- node[count label,midway]{#7} (#2);}
+% Mỗi thuộc tính nối riêng với cạnh ngoài của thực thể.
+\newcommand{\erdAttrs}[4]{%
+  \foreach \att [count=\i] in {#4}{
+    \ifdim #2pt<0pt \def\attSide{east}\else \def\attSide{west}\fi
+    \pgfmathsetmacro{\erdSpread}{(2*\i-#3-1)/max(1,#3-1)}
+    \node[attribute,anchor=\attSide] (attr) at
+      ([xshift={#2*(1-.22*\erdSpread*\erdSpread)*1cm},yshift={((#3+1)/2-\i)*.81cm}]#1.center) {\att};
+    % Rải đều điểm nối dọc cạnh thực thể để các nhánh không chồng nét.
+    \pgfmathsetlengthmacro{\erdOffset}{((#3+1)/2-\i)*9mm/#3}
+    \ifdim #2pt<0pt \def\erdSide{west}\else \def\erdSide{east}\fi
+    \draw[black!75,line width=.48pt]
+      ([yshift=\erdOffset]#1.\erdSide) -- (attr.\attSide);
+  }}
+\newcommand{\erdHeading}[1]{\par\noindent{\large\bfseries #1}\par\nobreak\smallskip}
+\newcommand{\erdPage}[2]{\clearpage\erdHeading{#1}\noindent #2\par\medskip}
 
-\paragraph{a) Sơ đồ ERD tổng quan (23 thực thể, 30 quan hệ)}\mbox{}
-
-\begin{sidewaysfigure}
-  \centering
-  \includegraphics[width=0.96\textheight,height=0.80\textwidth,keepaspectratio]{\subfix{../figures/erd-conceptual.pdf}}
-  \caption{Sơ đồ ERD tổng quan của hệ thống}
-  \label{fig:erd}
-\end{sidewaysfigure}
-
-\clearpage
-\paragraph{b) Sơ đồ ERD chi tiết cụm 1 -- Không gian bàn, Đặt bàn, Phiên -- Gộp -- Tách và Nhân sự (12 thực thể)}\mbox{}
+\erdHeading{a) Sơ đồ tổng quan}
+\noindent Hình chữ nhật biểu diễn thực thể, hình thoi biểu diễn liên kết và hình
+elip biểu diễn thuộc tính. Bản số ở mỗi đầu cho biết số đối tượng ở đầu đó
+có thể gắn với một đối tượng ở đầu kia.
 
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{\subfix{../figures/erd-cum1.pdf}}
-  \caption{Sơ đồ ERD chi tiết cụm 1 -- Không gian bàn, Đặt bàn, Phiên -- Gộp -- Tách và Nhân sự}
-  \label{fig:erd-cum1}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[erd,x=6.95cm,y=-5.25cm,relation/.append style={aspect=1.85},entity/.append style={font=\sffamily\bfseries\normalsize}]
+\erdEntity{e1}{0}{0}{Khu vực}
+\erdEntity{e2}{1}{0}{Bàn}
+\erdEntity{e4}{2}{0}{Chi tiết\\đặt bàn}
+\erdEntity{e3}{3}{0}{Phiếu đặt bàn}
+\erdEntity{e7}{4}{0}{Nhóm\\gộp phiên}
+\erdEntity{e11}{0}{1}{Nhân viên}
+\erdEntity{e5}{1}{1}{Phân bổ bàn}
+\erdEntity{e6}{2}{1}{Phiên phục vụ}
+\erdEntity{e8}{4}{1}{Chi tiết\\nhóm gộp}
+\erdEntity{e12}{0}{2}{Phân công\\phục vụ}
+\erdEntity{e15}{1}{2}{Đơn gọi món}
+\erdEntity{e9}{3}{2}{Sự kiện\\tách phiên}
+\erdEntity{e10}{4}{2}{Chi tiết\\tách phiên}
+\erdEntity{e18}{0}{3}{Phiếu\\chế biến}
+\erdEntity{e16}{1}{3}{Chi tiết\\order}
+\erdEntity{e23}{2}{3}{Áp dụng\\khuyến mãi}
+\erdEntity{e19}{3}{4}{Hóa đơn}
+\erdEntity{e21}{4}{4}{Giao dịch\\thanh toán}
+\erdEntity{e20}{1}{4}{Chi tiết\\hóa đơn}
+\erdEntity{e17}{0}{5}{Quầy xử lý}
+\erdEntity{e14}{1}{5}{Món}
+\erdEntity{e22}{2}{5}{Khuyến mãi}
+\erdEntity{e13}{1}{6}{Danh mục\\món}
+\erdLink{e1}{e2}{0.5}{0}{Chứa}{1}{0..n}
+\erdLink{e3}{e4}{2.5}{0}{Gồm}{1}{1..n}
+\erdLink{e2}{e4}{1.5}{0}{Giữ chỗ}{1}{0..n}
+\erdLink{e3}{e6}{2.5}{0.5}{Mở}{0..1}{0..n}
+\erdLink{e6}{e5}{1.5}{1}{Sử dụng}{1}{1..n}
+\erdLink{e2}{e5}{1}{0.5}{Được gán}{1}{0..n}
+\erdLink{e7}{e8}{4}{0.5}{Gồm}{1}{1..n}
+\erdLink{e6}{e8}{3}{1}{Tham gia}{1}{0..n}
+\erdLink{e6}{e9}{2.5}{1.5}{Phiên gốc}{1}{0..n}
+\erdLink{e9}{e10}{3.5}{2}{Sinh ra}{1}{1..n}
+\erdLink{e6}{e10}{3.35}{1.45}{Phiên mới}{1}{0..1}
+\erdLink{e11}{e12}{0}{1.5}{Đảm nhận}{1}{0..n}
+\erdLink{e6}{e12}{0.68}{1.48}{Bố trí}{1}{0..n}
+\erdLink{e13}{e14}{1}{5.5}{Xếp nhóm}{1}{0..n}
+\erdLink{e17}{e14}{0.5}{5}{Mặc định}{1}{0..n}
+\erdLink{e6}{e15}{1.5}{1.5}{Phát sinh}{1}{0..n}
+\erdLink{e15}{e16}{1}{2.5}{Gồm}{1}{1..n}
+\erdLink{e14}{e16}{0.48}{4}{Được gọi}{1}{0..n}
+\erdLink{e16}{e18}{0.5}{3}{Yêu cầu}{1}{0..1}
+\erdLink{e17}{e18}{0}{4}{Tiếp nhận}{1}{0..n}
+\erdLink{e12}{e18}{0}{2.5}{Giao món}{0..1}{0..n}
+\erdLink{e19}{e20}{2.47}{4}{Gồm}{1}{1..n}
+\erdLink{e16}{e20}{1}{3.5}{Phân bổ}{1}{0..n}
+\erdLink{e19}{e21}{3.5}{4}{Ghi nhận}{1}{0..n}
+\node[relation] (promo) at (2,4.55) {Áp dụng};
+\draw[preaction={draw=white,line width=4pt}] (e23) -- node[count label,pos=.32]{0..n} (promo);
+\draw (promo) -- node[count label,midway]{1} (e22);
+\erdLink{e14}{e22}{1.5}{4.72}{Món mua}{0..1}{0..n}
+\erdLink{e14}{e22}{1.5}{5.28}{Món tặng}{0..1}{0..n}
+\erdLink{e6}{e23}{2}{2}{Theo phiên}{0..1}{0..n}
+\erdLink{e19}{e23}{2.5}{3.5}{Giảm giá}{0..1}{0..n}
+\erdLink{e16}{e23}{1.5}{3}{Tặng món}{0..1}{0..1}
+\end{tikzpicture}}
+\caption{Tổng quan 23 thực thể và 30 liên kết của hệ thống}\label{fig:erd}
 \end{figure}
 
-\clearpage
-\paragraph{c) Sơ đồ ERD chi tiết cụm 2 -- Thực đơn, Gọi món, Chế biến, Hóa đơn và Khuyến mãi (11 thực thể và 2 thực thể cầu nối)}\mbox{}
-
+\erdPage{b) Cụm 1 — Bàn và đặt bàn}{Một phiếu đặt có thể giữ nhiều bàn. Khi khách đến, phiên phục vụ ghi nhận các lần phân bổ bàn, kể cả khi khách chuyển bàn trong phiên.}
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{\subfix{../figures/erd-cum2.pdf}}
-  \caption{Sơ đồ ERD chi tiết cụm 2 -- Thực đơn, Gọi món, Chế biến, Hóa đơn và Khuyến mãi}
-  \label{fig:erd-cum2}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[erd,y=-1.23cm]
+\erdEntity{e1}{-3.45}{0}{Khu vực}
+\erdAttrs{e1}{-2.65}{3}{Tên khu vực,Mô tả,Trạng thái}
+\erdEntity{e2}{3.45}{0}{Bàn}
+\erdAttrs{e2}{2.65}{4}{Tên bàn,Sức chứa,Trạng thái,Ghi chú}
+\erdEntity{e4}{-3.45}{5}{Chi tiết\\đặt bàn}
+\erdAttrs{e4}{-2.65}{1}{Ghi chú}
+\erdEntity{e5}{3.45}{5}{Phân bổ bàn}
+\erdAttrs{e5}{2.65}{3}{Bắt đầu,Kết thúc,Lý do kết thúc}
+\erdEntity{e3}{-3.45}{12}{Phiếu đặt bàn}
+\erdAttrs{e3}{-2.65}{9}{Người đặt,Số điện thoại,Số khách,Giờ đến,Dự kiến kết thúc,Ngày giờ tạo,Trạng thái,Yêu cầu đặc biệt,Ghi chú}
+\erdEntity{e6}{3.45}{12}{Phiên phục vụ}
+\erdAttrs{e6}{2.65}{5}{Bắt đầu,Kết thúc,Số khách,Trạng thái,Ghi chú}
+\erdLink{e1}{e2}{0}{0}{Chứa}{1}{0..n}
+\erdLink{e3}{e4}{-3.45}{8.5}{Gồm}{1}{1..n}
+\erdLink{e2}{e4}{0}{2.5}{Giữ chỗ}{1}{0..n}
+\erdLink{e3}{e6}{0}{12}{Mở}{0..1}{0..n}
+\erdLink{e6}{e5}{3.45}{8.5}{Sử dụng}{1}{1..n}
+\erdLink{e2}{e5}{3.45}{2.5}{Được gán}{1}{0..n}
+\end{tikzpicture}}
+\caption{Từ phiếu đặt bàn đến phiên phục vụ}\label{fig:erd-cum1}
 \end{figure}
+
+\erdPage{Cụm 1 (tiếp) — Nhân sự, gộp và tách phiên}{Một phiên có thể tham gia nhóm gộp hoặc được tách thành nhiều phiên mới. Hai liên kết ở phần dưới phân biệt phiên gốc và phiên mới.}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[erd,y=-1.23cm]
+\erdEntity{e11}{-3.45}{0}{Nhân viên}
+\erdAttrs{e11}{-2.65}{6}{Họ tên,Số điện thoại,Vai trò,Trạng thái,Tên đăng nhập,Mật khẩu đã băm}
+\erdEntity{e7}{3.45}{0}{Nhóm\\gộp phiên}
+\erdAttrs{e7}{2.65}{4}{Ngày giờ tạo,Kết thúc,Trạng thái,Ghi chú}
+\erdEntity{e12}{-3.45}{5}{Phân công\\phục vụ}
+\erdAttrs{e12}{-2.65}{4}{Bắt đầu,Kết thúc,Vai trò phục vụ,Trạng thái}
+\erdEntity{e8}{3.45}{5}{Chi tiết\\nhóm gộp}
+\erdAttrs{e8}{2.65}{3}{Giờ tham gia,Giờ rời nhóm,Vai trò nhóm}
+\erdEntity{e6}{0}{9}{Phiên phục vụ}
+\erdEntity{e9}{-3.45}{14}{Sự kiện\\tách phiên}
+\erdAttrs{e9}{-2.65}{5}{Thời điểm tách,Khách trước tách,Khách còn lại,Lý do tách,Ghi chú}
+\erdEntity{e10}{3.45}{14}{Chi tiết\\tách phiên}
+\erdAttrs{e10}{2.65}{2}{Số khách tách,Ghi chú}
+\erdLink{e7}{e8}{3.45}{2.5}{Gồm}{1}{1..n}
+\erdLink{e6}{e8}{1.5}{7}{Tham gia}{1}{0..n}
+\erdLink{e6}{e9}{-1.5}{11.5}{Phiên gốc}{1}{0..n}
+\erdLink{e9}{e10}{0}{14}{Sinh ra}{1}{1..n}
+\erdLink{e6}{e10}{1.5}{11.5}{Phiên mới}{1}{0..1}
+\erdLink{e11}{e12}{-3.45}{2.5}{Đảm nhận}{1}{0..n}
+\erdLink{e6}{e12}{-1.5}{7}{Bố trí}{1}{0..n}
+\end{tikzpicture}}
+\caption{Phân công nhân viên và lịch sử gộp, tách phiên}\label{fig:erd-cum1-phien}
+\end{figure}
+
+\erdPage{c) Cụm 2 — Thực đơn, gọi món và chế biến}{Mỗi dòng order lưu thông tin món tại thời điểm gọi. Quầy mặc định của món và quầy thực tế tiếp nhận phiếu chế biến được thể hiện riêng.}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[erd,y=-1cm]
+\erdEntity{e6}{-3.45}{0}{Phiên phục vụ}
+\erdEntity{e12}{3.45}{0}{Phân công\\phục vụ}
+\erdEntity{e15}{-3.45}{4.6}{Đơn gọi món}
+\erdAttrs{e15}{-2.65}{4}{Ngày giờ tạo,Giờ xác nhận,Trạng thái,Ghi chú}
+\erdEntity{e18}{3.45}{4.6}{Phiếu\\chế biến}
+\erdAttrs{e18}{2.65}{7}{Giờ tạo,Giờ bắt đầu xử lý,Giờ hoàn thành,Giờ thông báo,Giờ giao món,Trạng thái xử lý,Ghi chú}
+\erdEntity{e16}{-3.45}{11}{Chi tiết\\order}
+\erdAttrs{e16}{-2.65}{10}{Tên món khi gọi,Đơn vị khi gọi,Số lượng,Giá niêm yết,Giá tính tiền,Thành tiền,Loại dòng,Trạng thái dòng,Giờ gọi,Ghi chú}
+\erdEntity{e17}{3.45}{11}{Quầy xử lý}
+\erdAttrs{e17}{2.65}{5}{Tên quầy,Loại quầy,Vị trí,Trạng thái,Mô tả}
+\erdEntity{e14}{-3.45}{17.8}{Món}
+\erdAttrs{e14}{-2.65}{5}{Tên món,Đơn vị tính,Đơn giá,Mô tả,Trạng thái}
+\erdEntity{e13}{3.45}{17.8}{Danh mục\\món}
+\erdAttrs{e13}{2.65}{3}{Tên danh mục,Mô tả,Trạng thái}
+\erdLink{e13}{e14}{0}{17.8}{Xếp nhóm}{1}{0..n}
+\erdLink{e17}{e14}{0}{14.4}{Mặc định}{1}{0..n}
+\erdLink{e6}{e15}{-3.45}{2.3}{Phát sinh}{1}{0..n}
+\erdLink{e15}{e16}{-3.45}{7.8}{Gồm}{1}{1..n}
+\erdLink{e14}{e16}{-3.45}{14.4}{Được gọi}{1}{0..n}
+\erdLink{e16}{e18}{0}{7.8}{Yêu cầu}{1}{0..1}
+\erdLink{e17}{e18}{3.45}{7.8}{Tiếp nhận}{1}{0..n}
+\erdLink{e12}{e18}{3.45}{2.3}{Giao món}{0..1}{0..n}
+\end{tikzpicture}}
+\caption{Từ đơn gọi món đến phiếu chế biến}\label{fig:erd-cum2}
+\end{figure}
+
+\erdPage{Cụm 2 (tiếp) — Hóa đơn, thanh toán và khuyến mãi}{Chương trình mua tặng được áp dụng theo phiên và gắn với dòng món tặng. Khoản giảm theo tỷ lệ phần trăm được ghi nhận trên hóa đơn.}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[erd,y=-1cm]
+\erdEntity{e6}{-3.45}{0}{Phiên phục vụ}
+\erdEntity{e21}{3.45}{0}{Giao dịch\\thanh toán}
+\erdAttrs{e21}{2.65}{7}{Giờ giao dịch,Loại giao dịch,Phương thức,Số tiền,Trạng thái,Mã tham chiếu,Ghi chú}
+\erdEntity{e23}{-3.45}{6}{Áp dụng\\khuyến mãi}
+\erdAttrs{e23}{-2.65}{4}{Lượng mua đã dùng,Số lượng đã tặng,Số tiền giảm,Giờ áp dụng}
+\erdEntity{e19}{3.45}{6}{Hóa đơn}
+\erdAttrs{e19}{2.65}{6}{Thời điểm lập,Tổng tiền hàng,Tổng giảm giá,Tổng phải thu,Trạng thái,Ghi chú}
+\erdEntity{e22}{-3.45}{12.5}{Khuyến mãi}
+\erdAttrs{e22}{-2.65}{10}{Tên khuyến mãi,Loại khuyến mãi,Bắt đầu,Kết thúc,Số lượng mua,Số lượng tặng,Tỷ lệ giảm,Mức chi tối thiểu,Trạng thái,Mô tả}
+\erdEntity{e20}{3.45}{12.5}{Chi tiết\\hóa đơn}
+\erdAttrs{e20}{2.65}{4}{Kiểu phân bổ,Lượng phân bổ,Tiền phân bổ,Ghi chú}
+\erdEntity{e14}{-3.45}{19}{Món}
+\erdEntity{e16}{3.45}{19}{Chi tiết\\order}
+\erdLink{e19}{e20}{3.45}{9.25}{Gồm}{1}{1..n}
+\erdLink{e16}{e20}{3.45}{15.75}{Phân bổ}{1}{0..n}
+\erdLink{e19}{e21}{3.45}{3}{Ghi nhận}{1}{0..n}
+\erdLink{e22}{e23}{-3.45}{9.25}{Áp dụng}{1}{0..n}
+\erdLink{e14}{e22}{-4.78}{16.3}{Món mua}{0..1}{0..n}
+\erdLink{e14}{e22}{-2.12}{16.3}{Món tặng}{0..1}{0..n}
+\erdLink{e6}{e23}{-3.45}{3}{Theo phiên}{0..1}{0..n}
+\erdLink{e19}{e23}{0}{6}{Giảm giá}{0..1}{0..n}
+\node[relation] (gift) at (0,12.5) {Tặng món};
+\draw (e23.south east) -- (0,8.5) node[count label]{0..1} -- (gift)
+      -- (0,16.5) node[count label]{0..1} -- (e16.north west);
+\end{tikzpicture}}
+\caption{Phân bổ tiền món, áp dụng khuyến mãi và thanh toán}\label{fig:erd-cum2-tien}
+\end{figure}
+
+\endgroup
 \end{document}

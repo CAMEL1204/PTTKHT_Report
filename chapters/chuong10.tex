@@ -1,37 +1,88 @@
+% Dùng cấu hình báo cáo khi đặt trong chapters/, hoặc xem riêng tại thư mục gốc.
+\IfFileExists{../main.tex}{\def\UseParentReport{}}{}
+\ifdefined\UseParentReport
 \documentclass[../main.tex]{subfiles}
+\else
+\documentclass[a4paper,12pt,oneside]{report}
+\usepackage{iftex}
+\ifdefined\pdftexversion
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[left=3cm,right=2cm,top=2cm,bottom=2cm,includeheadfoot,headheight=16pt,headsep=10pt,footskip=23pt]{geometry}
+\usepackage{indentfirst,setspace,graphicx,float,array,tabularx,xltabular,booktabs,tikz,caption,titlesec,fancyhdr,listings}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setstretch{1.1}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\titleformat{\chapter}[display]{\bfseries\Large\centering}{CHƯƠNG \thechapter:}{1ex}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}\fancyfoot[R]{\thepage}
+\renewcommand{\footrulewidth}{.5pt}
+\renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter. #1}{}}
+\usepackage[unicode,hidelinks]{hyperref}
+\newcommand{\ifSubfilesClassLoaded}[2]{#1}
+\fi
 \begin{document}
-% Khi biên dịch riêng, giữ đúng số chương.
 \ifSubfilesClassLoaded{\setcounter{chapter}{9}}{}
 \chapter{Kết luận}\label{chap:ket-luan}
 
+\begingroup
+\clubpenalty=8000
+\widowpenalty=8000
+
 \section{Kết quả đạt được}
 
-Báo cáo đã hoàn thiện quá trình khảo sát, phân tích yêu cầu, thiết kế kiến trúc, cơ sở dữ liệu, luồng nghiệp vụ và giao diện cho hệ thống quản lý vận hành nhà hàng theo mô hình ứng dụng web đa vai trò. Các kết quả chính đạt được gồm:
+Đề tài xuất phát từ một vấn đề trong phục vụ tại bàn. Cùng một yêu cầu gọi món đi qua nhiều bộ phận, nhưng mỗi bộ phận cần biết những thông tin khác nhau. Nhân viên phục vụ cần biết món nào đã sẵn sàng, nhân viên quầy cần biết phiếu nào đang chờ xử lý, còn thu ngân cần xác định phần giá trị chưa thanh toán. Từ kết quả khảo sát, nhóm đã xây dựng mô hình phân tích, thiết kế hệ thống và bản minh họa trên ứng dụng web với dữ liệu mẫu.
 
 \begin{itemize}
-  \item \textbf{Bao phủ nghiệp vụ và phân quyền theo vai trò.} Hệ thống xác định rõ luồng xử lý cho năm nhóm người dùng gồm Phục vụ, Lễ tân, Quầy chế biến, Thu ngân và Quản lý, phủ các nghiệp vụ từ đặt bàn, mở phiên, gọi món, chế biến, thanh toán đến điều hành ca và báo cáo cuối ngày.
-  \item \textbf{Kiến trúc và mẫu thiết kế có đối chiếu mã nguồn.} Các thành phần cốt lõi được tổ chức tách bạch giữa giao diện, nghiệp vụ và truy xuất dữ liệu; việc áp dụng các mẫu như \emph{Observer} cho cập nhật sự kiện và \emph{Adapter} cho lớp kết nối cơ sở dữ liệu giúp giảm phụ thuộc và dễ mở rộng.
-  \item \textbf{Thiết kế giao diện bám sát ngữ cảnh sử dụng.} Giao diện duy trì hệ thống nhận diện thống nhất, hỗ trợ cả thao tác trên máy tính tại quầy và màn hình hẹp trên điện thoại theo \texttt{NFR04}, đồng thời gắn trực tiếp từng màn hình với các \emph{Use Case} và quy tắc nghiệp vụ liên quan.
+  \item \textbf{Xác định trách nhiệm của từng vai trò.} Nhóm mô tả công việc của năm nhóm người dùng gồm Phục vụ, Lễ tân, Quầy chế biến, Thu ngân và Quản lý. Sơ đồ phân cấp chức năng xác định phạm vi công việc, sơ đồ luồng dữ liệu thể hiện thông tin trao đổi giữa các bộ phận, còn đặc tả ca sử dụng làm rõ người thực hiện, điều kiện bắt đầu và kết quả của từng nghiệp vụ.
+
+  \item \textbf{Liên kết mô hình nghiệp vụ với thiết kế dữ liệu.} Phiên phục vụ là căn cứ để tập hợp các lần gọi món của khách. Mỗi dòng món được liên kết với phiếu chế biến để theo dõi tiến độ và với thông tin phân bổ trên hóa đơn khi tính tiền. Cách biểu diễn này giúp phân biệt hai câu hỏi thường gặp khi đối chiếu dữ liệu là món đã được giao hay chưa và món đã được tính vào hóa đơn nào.
+
+  \item \textbf{Đối chiếu kiến trúc với bản triển khai.} Chương~8 phân tích hai mẫu đã áp dụng. \emph{Observer} tách việc phân phối thông báo khỏi phần xử lý phiếu, còn \emph{Adapter} thống nhất cách truyền tham số và đọc kết quả truy vấn trên SQLite và MySQL. Nhóm cũng làm rõ phạm vi đề xuất của \emph{State} và \emph{Strategy} đối với việc quản lý trạng thái phiếu và phân bổ hóa đơn.
+
+  \item \textbf{Thiết kế giao diện theo ngữ cảnh sử dụng.} Chương~9 đối chiếu 11 màn hình với các ca sử dụng và yêu cầu liên quan. Hai bản phác thảo của màn hình gọi món minh họa cách đáp ứng \texttt{NFR04}. Trên điện thoại, vùng gửi món nằm gần thanh điều hướng phía dưới. Trên máy tính, danh mục điều hướng và vùng thao tác được bố trí cạnh nhau.
 \end{itemize}
 
 \section{Hạn chế và đánh giá}
 
-Bên cạnh các hạng mục đã hoàn thiện trên bản thiết kế và bản triển khai hiện tại, quá trình rà soát và đối chiếu cho thấy một số hạn chế cần lưu ý:
+Nhóm đã hoàn thành các mô hình và đặc tả trong phạm vi đề tài. Khi đánh giá bản minh họa, nhóm phân biệt những điểm đã quan sát được với những tiêu chí còn thiếu số liệu kiểm chứng.
 
 \begin{itemize}
-  \item \textbf{Còn tồn tại sai lệch quy tắc nghiệp vụ ở quầy chế biến.} Luồng chuyển trạng thái phiếu chế biến trên bản hiện tại vẫn còn trường hợp cho phép đi tắt sang \emph{Sẵn sàng} từ \emph{Đang chờ}, chưa tuân thủ trọn vẹn thứ tự trạng thái bắt buộc theo \texttt{BR19} và cần được tách bạch rõ với các ca kiểm thử như \texttt{NT12}.
-  \item \textbf{Mức độ kiểm chứng thực tế chưa toàn diện.} Một số tiêu chí về độ trễ phản hồi, số bước thao tác, xử lý giao dịch phức tạp (như thanh toán kết hợp, lỗi, hoàn tiền, đóng phiên trong \texttt{NT17}) và độ ổn định khi mất kết nối mới dừng ở mức xác định tiêu chí hoặc kiểm thử trên dữ liệu mẫu, chưa đo đạc đầy đủ trên hạ tầng và thiết bị vận hành thực tế.
-  \item \textbf{Phạm vi triển khai ở mức đồ án.} Hệ thống mới đáp ứng bộ nghiệp vụ cốt lõi của bài toán đặt ra, chưa tích hợp sâu các hệ thống bên ngoài như kế toán, hóa đơn điện tử hay quản lý chuỗi nhiều cơ sở quy mô lớn.
+  \item \textbf{Sai lệch về trạng thái phiếu.} Theo \texttt{BR19}, phiếu phải qua bước \emph{Đang chế biến} trước khi chuyển sang \emph{Sẵn sàng}. Bản minh họa vẫn cho phép báo sẵn sàng ngay khi phiếu còn \emph{Đang chờ}. Tình huống này khác với phép thử chuyển trực tiếp từ \emph{Đang chờ} sang \emph{Đã phục vụ} trong \texttt{NT12}. Kết quả của phép thử thứ hai chưa đủ để kết luận mọi bước chuyển đều hợp lệ.
+
+  \item \textbf{Giới hạn của dữ liệu đánh giá.} Mục tiêu gọi món quen thuộc trong tối đa ba lần chạm và nhận thông báo trong vòng ba giây là các tiêu chí nghiệm thu. Báo cáo chưa có đủ số liệu trên thiết bị và mạng tại nơi khảo sát để kết luận mức độ đáp ứng. Với \texttt{NT17}, hình minh họa một hóa đơn đã thanh toán cũng chưa thể hiện đầy đủ diễn biến của các lần thu tiền, giao dịch lỗi, hoàn tiền và đóng phiên.
+
+  \item \textbf{Phạm vi áp dụng.} Bản minh họa sử dụng dữ liệu mẫu. Việc tích hợp với hệ thống kế toán, hóa đơn điện tử và quản lý nhiều cơ sở nằm ngoài phạm vi đánh giá của đề tài.
 \end{itemize}
 
 \section{Hướng phát triển}
 
-Để nâng cao độ tin cậy và khả năng áp dụng thực tế của hệ thống, nhóm đề xuất các hướng phát triển tiếp theo:
+Nhóm đề xuất ưu tiên những vấn đề đã có bằng chứng cụ thể trong quá trình đối chiếu, sau đó mới xem xét mở rộng phạm vi ứng dụng.
 
-\begin{itemize}
-  \item \textbf{Khắc phục triệt để các điểm chưa khớp quy tắc nghiệp vụ.} Rà soát và đồng bộ kiểm soát trạng thái phiếu chế biến ở cả giao diện và tầng dịch vụ theo \texttt{BR19}, bổ sung bộ kiểm thử tự động và kịch bản kiểm thử hồi quy cho các luồng quan trọng.
-  \item \textbf{Đánh giá hiệu năng và trải nghiệm trên thiết bị thực.} Tiến hành đo đạc thực tế độ trễ cập nhật trạng thái, khả năng chịu tải đồng thời và thao tác trên điện thoại của nhân viên phục vụ trong điều kiện mạng biến động.
-  \item \textbf{Mở rộng chức năng quản trị và tích hợp.} Bổ sung phân tích doanh thu, tồn kho chi tiết hơn cho vai trò Quản lý, hoàn thiện cơ chế sao lưu/phục hồi dữ liệu và chuẩn bị giao diện tích hợp với các dịch vụ thanh toán hoặc quản lý tài chính bên ngoài.
-\end{itemize}
+\begin{enumerate}
+  \item \textbf{Hoàn thiện tính nhất quán của đặc tả và bản triển khai.} Trước hết, nhóm cần xử lý sai lệch đã ghi nhận ở \texttt{BR19}. Hồ sơ nghiệm thu cần phân biệt từng trường hợp chuyển trạng thái và ghi rõ kết quả mong đợi, kết quả quan sát được cùng bằng chứng tương ứng.
 
+  \item \textbf{Bổ sung căn cứ đánh giá.} Nhóm dự kiến ghi nhận số lần chạm, độ trễ thông báo và khả năng cập nhật lại dữ liệu sau khi mất kết nối trên thiết bị thực. Mỗi kết quả cần gắn với điều kiện mạng và thiết bị sử dụng để người đọc có thể đánh giá phạm vi áp dụng của số liệu. Chẳng hạn, sau khi kết nối lại, màn hình có thể hiển thị đúng trạng thái mới nhất dù thiết bị đã bỏ lỡ thông báo ban đầu. Vì vậy, khả năng khôi phục dữ liệu và thời gian nhận thông báo cần được đánh giá riêng.
+
+  \item \textbf{Xác định phạm vi mở rộng.} Các nhu cầu về báo cáo quản trị, sao lưu và phục hồi dữ liệu cần được khảo sát thêm. Việc tích hợp với dịch vụ tài chính bên ngoài còn phụ thuộc vào yêu cầu trao đổi dữ liệu và trách nhiệm của các bên liên quan.
+\end{enumerate}
+
+Qua đề tài, nhóm nhận thấy giá trị của việc theo dõi một yêu cầu xuyên suốt các bước phân tích và thiết kế. Trường hợp \texttt{BR19} cho thấy khi đặt quy tắc nghiệp vụ, hành vi trên giao diện và tiêu chí nghiệm thu cạnh nhau, nhóm có thể nhận ra cả sai lệch của bản triển khai lẫn khoảng trống trong cách đánh giá.
+
+\endgroup
 \end{document}

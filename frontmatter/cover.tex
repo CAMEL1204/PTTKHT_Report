@@ -1,127 +1,75 @@
-
-\documentclass[../main.tex]{subfiles}
+\IfFileExists{../main.tex}{%
+    \documentclass[../main.tex]{subfiles}
+}{%
+    % Xem riêng bìa tại thư mục gốc của dự án.
+    \documentclass[a4paper,12pt]{report}
+    \usepackage[T5]{fontenc}
+    \usepackage[utf8]{inputenc}
+    \usepackage{lmodern,tikz,setspace}
+    \input{tmp/erd17/config.tex}
+    \newcommand{\coverFigures}{tmp/erd17/figures}
+}
 
 \begin{document}
 \begin{titlepage}
+\providecommand{\coverFigures}{\subfix{../figures}}
 \thispagestyle{empty}
-
-% ==================================================
-% KHUNG VIỀN TRANG BÌA
-% ==================================================
-\begin{tikzpicture}[overlay,remember picture]
-    \draw[line width=2.4pt]
-        ($(current page.north west)+(1.75cm,-1.75cm)$)
-        rectangle
-        ($(current page.south east)+(-1.75cm,1.75cm)$);
-
-    \draw[line width=0.5pt]
-        ($(current page.north west)+(1.87cm,-1.87cm)$)
-        rectangle
-        ($(current page.south east)+(-1.87cm,1.87cm)$);
-\end{tikzpicture}
-
-% Thiết lập riêng cho trang bìa
-\centering
-\setstretch{1.0}
+\setstretch{1}
 \setlength{\parskip}{0pt}
-\setlength{\parindent}{0pt}
 
-% ==================================================
-% THÔNG TIN TRƯỜNG, KHOA
-% ==================================================
-\vspace*{0.5cm}
+\begin{tikzpicture}[overlay,remember picture]
+    \draw[line width=3pt]
+        ([xshift=2cm,yshift=-2cm]current page.north west)
+        rectangle
+        ([xshift=-2cm,yshift=2cm]current page.south east);
+    \draw[line width=0.5pt]
+        ([xshift=2.1cm,yshift=-2.1cm]current page.north west)
+        rectangle
+        ([xshift=-2.1cm,yshift=2.1cm]current page.south east);
 
-{\large\bfseries \UniversityName\par}
+    % Căn giữa theo khung bìa, kể cả khi lề trái và phải khác nhau.
+    \node[inner sep=0pt] at (current page.center) {%
+    \begin{minipage}[c][22.6cm][s]{15.8cm}
+        \centering
+        {\large\bfseries \UniversityName\par}
+        \vspace{0.5cm}
+        {\large\bfseries \FacultyName\par}
+        \vspace{0.5cm}
 
-\vspace{0.25cm}
+        \includegraphics[height=3.2cm]{\coverFigures/hust.png}%
+        \hspace{0.8cm}%
+        \includegraphics[height=3.05cm]{\coverFigures/fami.png}\par
+        \vspace{0.6cm}
 
-{\large\bfseries \FacultyName\par}
+        {\huge\bfseries BÁO CÁO HỌC PHẦN\par}
+        \vspace{0.35cm}
+        {\LARGE\bfseries \CourseName\par}
+        \vspace{0.25cm}
+        {\Large\bfseries \CourseCode\par}
+        \vspace{1cm}
 
-% ==================================================
-% LOGO
-% ==================================================
-\vspace{0.55cm}
+        {\bfseries ĐỀ TÀI BÁO CÁO\par}
+        \vspace{0.2cm}
+        {\Large\bfseries \MakeUppercase{\ProjectTitle}\par}
+        \vspace{1cm}
 
-\includegraphics[height=3.2cm]
-    {\subfix{../figures/hust.png}}
-\hspace{1cm}
-\includegraphics[height=2.85cm]
-    {\subfix{../figures/fami.png}}
-\par
+        {\Large\bfseries Mã lớp: \ClassCode\par}
+        \vspace{0.55cm}
+        {\Large\bfseries NHÓM \ReportGroup\par}
+        \vspace{0.55cm}
 
-% ==================================================
-% THÔNG TIN HỌC PHẦN
-% ==================================================
-\vspace{0.65cm}
+        {\large
+        \begin{tabular}{rll}
+            Sinh viên: & \textbf{\StudentOne}   & \StudentOneID\\[0.15cm]
+                       & \textbf{\StudentTwo}   & \StudentTwoID\\[0.15cm]
+                       & \textbf{\StudentThree} & \StudentThreeID\\[0.15cm]
+                       & \textbf{\StudentFour}  & \StudentFourID\\[0.25cm]
+            Giảng viên giảng dạy: & \multicolumn{2}{l}{\textbf{\LecturerName}}
+        \end{tabular}\par}
 
-{\huge\bfseries BÁO CÁO HỌC PHẦN\par}
-
-\vspace{0.3cm}
-
-{\Large\bfseries \CourseName\par}
-
-\vspace{0.25cm}
-
-{\large\bfseries \CourseCode\par}
-
-% ==================================================
-% TÊN ĐỀ TÀI
-% ==================================================
-\vspace{0.65cm}
-
-{\large\bfseries ĐỀ TÀI BÁO CÁO\par}
-
-\vspace{0.25cm}
-
-\begin{minipage}{0.94\textwidth}
-    \centering
-    \LARGE\bfseries
-    \ProjectTitle\par
-\end{minipage}
-
-% ==================================================
-% THÔNG TIN LỚP VÀ NHÓM
-% ==================================================
-\vspace{0.65cm}
-
-{\large\bfseries Mã lớp: \ClassCode\par}
-
-\vspace{0.2cm}
-
-{\Large\bfseries NHÓM \ReportGroup\par}
-
-% ==================================================
-% DANH SÁCH SINH VIÊN VÀ GIẢNG VIÊN
-% ==================================================
-\vspace{0.55cm}
-
-{
-    \normalsize
-    \renewcommand{\arraystretch}{1.25}
-
-    \begin{tabularx}{0.94\textwidth}{@{}lY@{}}
-        Sinh viên thực hiện:
-            & \textbf{\StudentOne\ -- \StudentOneID} \\
-
-            & \textbf{\StudentTwo\ -- \StudentTwoID} \\
-
-            & \textbf{\StudentThree\ -- \StudentThreeID} \\
-
-            & \textbf{\StudentFour\ -- \StudentFourID} \\[0.2cm]
-
-        Giảng viên hướng dẫn:
-            & \textbf{\LecturerName} \\
-    \end{tabularx}
-}
-
-% ==================================================
-% THỜI GIAN BÁO CÁO
-% ==================================================
-\vfill
-
-{\large\bfseries \ReportDate\par}
-
-\vspace*{0.5cm}
-
+        \vfill
+        {\large\bfseries \ReportDate\par}
+    \end{minipage}};
+\end{tikzpicture}
 \end{titlepage}
 \end{document}

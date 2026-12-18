@@ -1,51 +1,190 @@
-    \documentclass[../main.tex]{subfiles}
-    \begin{document}
-    \cleardoublepage
-    \chapter*{Phụ lục: Phân công công việc}
-    \phantomsection
-    \addcontentsline{toc}{chapter}{PHỤ LỤC: PHÂN CÔNG CÔNG VIỆC}
-    \markboth{Phụ lục: Phân công công việc}{}
-    \thispagestyle{appendixpage}
+% Dùng cấu hình báo cáo khi đặt trong chapters/, hoặc xem riêng tại thư mục gốc.
+\IfFileExists{../main.tex}{\def\UseParentReport{}}{}
+\ifdefined\UseParentReport
+\documentclass[../main.tex]{subfiles}
+\else
+\documentclass[a4paper,12pt,oneside]{report}
+\usepackage{iftex}
+\ifdefined\pdftexversion
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[left=3cm,right=2cm,top=2cm,bottom=2cm,includeheadfoot,headheight=16pt,headsep=10pt,footskip=23pt]{geometry}
+\usepackage{indentfirst,setspace,graphicx,float,array,tabularx,xltabular,booktabs,tikz,caption,titlesec,fancyhdr,listings}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setstretch{1.1}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\titleformat{\chapter}[display]{\bfseries\Large\centering}{CHƯƠNG \thechapter:}{1ex}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}\fancyfoot[R]{\thepage}
+\renewcommand{\footrulewidth}{.5pt}
+\renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter. #1}{}}
+\usepackage[unicode,hidelinks]{hyperref}
+\fancypagestyle{appendixpage}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fi
+\begin{document}
+\begingroup
+\newcommand{\PLstart}[2]{%
+  \clearpage
+  \chapter*{Phụ lục #1. #2}%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{Phụ lục #1. #2}%
+  \markboth{Phụ lục #1. #2}{}%
+  \thispagestyle{appendixpage}%
+  \setcounter{table}{0}%
+  \renewcommand{\thetable}{#1.\arabic{table}}%
+  \renewcommand{\theHtable}{appendix.#1.\arabic{table}}}
+\setlength{\tabcolsep}{5pt}
+\setlength{\arrayrulewidth}{.45pt}
+\setlength{\extrarowheight}{3pt}
+\setlength{\intextsep}{12pt}
+\renewcommand{\arraystretch}{1.22}
+\captionsetup[table]{position=bottom,font=small,labelfont=bf,skip=6pt}
 
-    \setcounter{table}{0}
-    \renewcommand{\thetable}{A.\arabic{table}}
-    \renewcommand{\theHtable}{appendix.\arabic{table}}
+\PLstart{A}{Phân công công việc}
 
-    \begingroup
-    \small
-    \renewcommand{\arraystretch}{1.35}
-    \begin{xltabular}{\linewidth}{@{}c p{0.24\linewidth} Y c@{}}
-    \caption{Phân công công việc và kết quả đánh giá của nhóm}\label{tab:assignment}\\
-    \toprule
-    \textbf{STT} & \textbf{Thành viên} & \textbf{Nội dung phụ trách} & \textbf{Xếp loại} \\
-    \midrule
-    \endfirsthead
-    \toprule
-    \textbf{STT} & \textbf{Thành viên} & \textbf{Nội dung phụ trách} & \textbf{Xếp loại} \\
-    \midrule
-    \endhead
-    \bottomrule
-    \endfoot
-    1 & Bùi Nhật Minh &
-    \textbf{Chương 1--3.} Giới thiệu bài toán, khảo sát hiện trạng và xác định yêu cầu hệ thống.\par
-    \textbf{Mục 4.1 và 4.3.} Phân cấp chức năng và phân tích dữ liệu.
-    & A \\
-    \midrule
-    2 & Dương Tiến Dũng &
-    \textbf{Mục 4.2.} Xây dựng biểu đồ luồng dữ liệu (DFD).\par
-    \textbf{Chương 5.} Phân tích hướng đối tượng.
-    & A \\
-    \midrule
-    3 & Trần Hoàng Đức Linh &
-    \textbf{Chương 6.} Thiết kế hệ thống.\par
-    \textbf{Chương 7.} Thiết kế cơ sở dữ liệu.
-    & A \\
-    \midrule
-    4 & Mai Đức Hiếu &
-    \textbf{Chương 8.} Trình bày các mẫu thiết kế áp dụng trong hệ thống.\par
-    \textbf{Chương 9.} Thiết kế giao diện.\par
-    \textbf{Chương 10.} Tổng hợp kết quả và viết kết luận.
-    & A \\
-    \end{xltabular}
-    \endgroup
-    \end{document}
+Nhóm phân công theo chương, riêng Chương~4 được chia theo từng nội dung phân tích. Bảng~\ref{tab:assignment} ghi rõ phạm vi phụ trách và xếp loại của từng thành viên.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{|c|>{\centering\arraybackslash}m{.21\linewidth}|Y|c|}
+\hline
+\textbf{STT} & \textbf{Thành viên} & \textbf{Nội dung phụ trách} & \shortstack{\textbf{Xếp}\\\textbf{loại}} \\ \hline
+1 & Bùi Nhật Minh &
+\textbf{Chương 1--3.} Giới thiệu bài toán, khảo sát hiện trạng và xác định yêu cầu hệ thống.\par\smallskip
+\textbf{Mục 4.1 và 4.3.} Phân cấp chức năng và phân tích dữ liệu.
+& A \\ \hline
+2 & Dương Tiến Dũng &
+\textbf{Mục 4.2.} Xây dựng biểu đồ luồng dữ liệu (DFD).\par\smallskip
+\textbf{Chương 5.} Phân tích hướng đối tượng.
+& A \\ \hline
+3 & Trần Hoàng Đức Linh &
+\textbf{Chương 6.} Thiết kế hệ thống.\par\smallskip
+\textbf{Chương 7.} Thiết kế cơ sở dữ liệu.
+& A \\ \hline
+4 & Mai Đức Hiếu &
+\textbf{Chương 8.} Trình bày các mẫu thiết kế áp dụng trong hệ thống.\par\smallskip
+\textbf{Chương 9.} Thiết kế giao diện.\par\smallskip
+\textbf{Chương 10.} Tổng hợp kết quả và viết kết luận.
+& A \\ \hline
+\end{tabularx}
+\caption{Phân công công việc và kết quả đánh giá của nhóm}\label{tab:assignment}
+\end{table}
+
+\PLstart{B}{Thuật ngữ và từ viết tắt}
+
+\noindent\textbf{Ký hiệu dùng để tra cứu.} Các mã dưới đây được giữ nguyên theo cách đánh số trong các chương của báo cáo.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{|l|Y|Y|}
+\hline
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} & \textbf{Ví dụ trong báo cáo} \\ \hline
+FR & Yêu cầu chức năng (Functional Requirement) & \texttt{FR06.1} thuộc nhóm \texttt{FR06}. \\ \hline
+NFR & Yêu cầu phi chức năng (Non-functional Requirement) & \texttt{NFR04} quy định tính khả dụng của giao diện. \\ \hline
+BR & Quy tắc nghiệp vụ (Business Rule) & \texttt{BR19} quy định vòng đời phiếu chế biến. \\ \hline
+UC & Ca sử dụng (Use Case) & \texttt{UC-09} mô tả việc gọi món. \\ \hline
+UI & Giao diện người dùng (User Interface) & \texttt{UI-06} là màn hình gọi món. \\ \hline
+NT & Tiêu chí nghiệm thu & \texttt{NT12} liên quan đến trạng thái phiếu và thông báo. \\ \hline
+\end{tabularx}
+\caption{Ký hiệu và cách đọc mã tham chiếu}\label{tab:pl-codes}
+\end{table}
+
+\noindent\textbf{Thuật ngữ phân tích và thiết kế.} Các từ viết tắt được sắp xếp theo thứ tự chữ cái.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{|l|Y|Y|}
+\hline
+\textbf{Viết tắt} & \textbf{Tên tiếng Anh} & \textbf{Nghĩa tiếng Việt} \\ \hline
+AI & Artificial Intelligence & Trí tuệ nhân tạo \\ \hline
+API & Application Programming Interface & Giao diện lập trình ứng dụng \\ \hline
+BFD & Business Function Diagram & Biểu đồ phân cấp chức năng \\ \hline
+DFD & Data Flow Diagram & Biểu đồ luồng dữ liệu \\ \hline
+ERD & Entity Relationship Diagram & Sơ đồ thực thể và mối liên kết \\ \hline
+KDS & Kitchen Display System & Hệ thống hiển thị tại quầy chế biến \\ \hline
+LAN & Local Area Network & Mạng cục bộ \\ \hline
+POS & Point of Sale & Điểm bán hàng \\ \hline
+PWA & Progressive Web App & Ứng dụng web tiến bộ \\ \hline
+RTM & Requirements Traceability Matrix & Ma trận truy vết yêu cầu \\ \hline
+SQL & Structured Query Language & Ngôn ngữ truy vấn có cấu trúc \\ \hline
+UML & Unified Modeling Language & Ngôn ngữ mô hình hóa thống nhất \\ \hline
+\end{tabularx}
+\caption{Thuật ngữ mô hình hóa và công nghệ}\label{tab:pl-terms}
+\end{table}
+
+\PLstart{C}{Ma trận truy vết yêu cầu}
+
+\noindent\textbf{C.1. Yêu cầu chức năng}
+
+Bảng~\ref{tab:pl-fr} tổng hợp theo tám nhóm yêu cầu ở Chương~3. Cột ca sử dụng dựa trên danh mục của Chương~5. Cột màn hình lấy từ các mã UC trong danh mục giao diện ở Chương~9. Cột cuối liệt kê những tiêu chí ở Chương~3 có dẫn chiếu trực tiếp đến yêu cầu con của từng nhóm.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|c|Y|>{\raggedright\arraybackslash}p{.15\linewidth}|>{\raggedright\arraybackslash}p{.15\linewidth}|>{\raggedright\arraybackslash}p{.17\linewidth}|}
+\hline
+\textbf{Mã} & \textbf{Phân hệ} & \textbf{Ca sử dụng} & \textbf{Màn hình} & \textbf{Nghiệm thu} \\ \hline
+\texttt{FR01} & Quản lý khu vực và sơ đồ bàn & \texttt{UC-01} & \texttt{UI-01} & \texttt{NT01}, \texttt{NT02} \\ \hline
+\texttt{FR02} & Quản lý đặt bàn và phân bổ bàn & \texttt{UC-02}, \texttt{UC-03} & \texttt{UI-02} & \texttt{NT03}, \texttt{NT04} \\ \hline
+\texttt{FR03} & Quản lý phiên phục vụ, gộp và tách phiên & \texttt{UC-03}, \texttt{UC-04}, \texttt{UC-05}, \texttt{UC-06} & \texttt{UI-01}, \texttt{UI-02}, \texttt{UI-03} & \texttt{NT05}, \texttt{NT06}, \texttt{NT07}, \texttt{NT08} \\ \hline
+\texttt{FR04} & Quản lý nhân viên, tài khoản và phân công phục vụ & \texttt{UC-07} & \texttt{UI-04} & \texttt{NT09} \\ \hline
+\texttt{FR05} & Quản lý thực đơn và quầy xử lý & \texttt{UC-08} & \texttt{UI-05} & \texttt{NT10} \\ \hline
+\texttt{FR06} & Gọi món, phân quầy và cập nhật phiếu chế biến & \texttt{UC-09}, \texttt{UC-10} & \texttt{UI-06}, \texttt{UI-07} & \texttt{NT10}, \texttt{NT11}, \texttt{NT12}, \texttt{NT13} \\ \hline
+\texttt{FR07} & Quản lý và áp dụng khuyến mãi & \texttt{UC-11} & \texttt{UI-08} & \texttt{NT14}, \texttt{NT15} \\ \hline
+\texttt{FR08} & Lập hóa đơn, thanh toán, giám sát và báo cáo AI cuối ngày & \texttt{UC-12}, \texttt{UC-13} & \texttt{UI-09}, \texttt{UI-10} & \texttt{NT16}, \texttt{NT17}, \texttt{NT18} \\ \hline
+\end{tabularx}
+\caption{Truy vết theo nhóm yêu cầu chức năng}\label{tab:pl-fr}
+\end{table}
+
+\noindent\textbf{Cách đọc.} Các mã trên cùng một dòng thuộc cùng nhóm yêu cầu. Chẳng hạn, trong nhóm \texttt{FR08}, \texttt{NT17} dẫn đến \texttt{FR08.2} về giao dịch thanh toán, còn \texttt{NT18} dẫn đến \texttt{FR08.4} về báo cáo cuối ngày. Mỗi tiêu chí chỉ phản ánh một phần của nhóm.
+
+\medskip
+\noindent\textbf{Phạm vi của danh mục.} Chương~5 liệt kê các ca sử dụng từ \texttt{UC-01} đến \texttt{UC-13}. Chương~9 dùng thêm \texttt{UC-00} cho màn hình đăng nhập \texttt{UI-00}. Phần xác thực được đối chiếu với \texttt{NFR06} trong Bảng~\ref{tab:pl-nfr}.
+
+\clearpage
+\noindent\textbf{C.2. Yêu cầu phi chức năng}
+
+Các yêu cầu phi chức năng có thể liên quan đến nhiều phân hệ. Bảng~\ref{tab:pl-nfr} chỉ rõ nơi trình bày từng yêu cầu và các mã nghiệm thu trực tiếp tương ứng. Dấu gạch ngang cho biết bảng nghiệm thu ở Chương~3 chưa dẫn chiếu trực tiếp đến mã đó.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{|c|>{\raggedright\arraybackslash}p{.24\linewidth}|Y|>{\raggedright\arraybackslash}p{.145\linewidth}|}
+\hline
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Nội dung đối chiếu} & \textbf{Nghiệm thu} \\ \hline
+\texttt{NFR01} & Hiệu năng và tốc độ phản hồi & Chương~9 nêu ngưỡng thời gian nhận thông báo và liên hệ với tình huống \texttt{NT12}. & \texttt{NT02} \\ \hline
+\texttt{NFR02} & Toàn vẹn giao dịch & Chương~8 trình bày phạm vi giao dịch khi đổi món. Chương~9 mô tả lịch sử giao dịch trên \texttt{UI-09}. & \texttt{NT17}, \texttt{NT20} \\ \hline
+\texttt{NFR03} & Lưu vết lịch sử & Chương~3 đề cập việc giữ nguyên giá trị lịch sử khi đơn giá thay đổi. Chương~9 minh họa lịch sử thanh toán. & \texttt{NT10} \\ \hline
+\texttt{NFR04} & Khả dụng của giao diện Web App PWA & Chương~9 trình bày hai bố cục của \texttt{UI-06} và tiêu chí về số lần chạm. & --- \\ \hline
+\texttt{NFR05} & Độ tin cậy và sao lưu & Chương~9 mô tả việc kết nối lại và hiển thị trang ngoại tuyến. Phần này chỉ đề cập khía cạnh kết nối. & \texttt{NT19} \\ \hline
+\texttt{NFR06} & Xác thực, phân quyền và bảo mật & Chương~9 giới thiệu màn hình \texttt{UI-00} và danh mục điều hướng theo vai trò. & \texttt{NT09} \\ \hline
+\texttt{NFR07} & Khả năng bảo trì và mở rộng & Chương~8 phân biệt các mẫu đã áp dụng với các phương án thiết kế đề xuất. & --- \\ \hline
+\texttt{NFR08} & An toàn, bất đồng bộ và dự phòng cho mô-đun AI cuối ngày & Chương~8 đối chiếu phạm vi đọc dữ liệu và cơ chế dự phòng của báo cáo cuối ngày. Chương~9 minh họa \texttt{UI-10}. & \texttt{NT18} \\ \hline
+\end{tabularx}
+\caption{Truy vết yêu cầu phi chức năng}\label{tab:pl-nfr}
+\end{table}
+
+\noindent\textbf{Phân biệt các nguồn tham chiếu.} Chương~9 liên hệ \texttt{NT12} với độ trễ thông báo của \texttt{NFR01}. Trong bảng nghiệm thu ở Chương~3, mã \texttt{NFR01} được ghi trực tiếp ở \texttt{NT02}. Hai bảng trong phụ lục giữ cách dẫn chiếu của Chương~3 để người đọc có thể tra lại từng mã.
+
+\medskip
+\noindent\textbf{Giới hạn của ma trận.} Một mã nghiệm thu cho biết nơi mô tả tình huống và kết quả mong đợi. Kết luận đạt hay chưa đạt còn phụ thuộc vào bằng chứng thực hiện. Chương~10 tổng hợp những giới hạn của dữ liệu đánh giá hiện có.
+
+\clearpage
+\endgroup
+\end{document}

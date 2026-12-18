@@ -1,0 +1,26 @@
+\begin{tikzpicture}[x=1mm,y=-1mm,>=Stealth,
+ every node/.style={font=\sffamily\small,align=center},
+ panel/.style={draw=blue!40!black,fill=blue!4,rounded corners=2mm},
+ block/.style={draw=blue!40!black,fill=white,rounded corners=1mm,inner sep=1mm,minimum height=14mm},
+ link/.style={->,thick,blue!40!black},
+ labeltext/.style={outer sep=1mm,font=\sffamily\footnotesize,fill=white,inner sep=1mm}]
+
+\node[panel,minimum width=216mm,minimum height=13mm] (ui) at (108,7) {\bfseries PresentationSubsystem $\cdot$ Web App PWA (Mobile LAN và Desktop)};
+\draw[panel] (0,28) rectangle (171,123);
+\node[anchor=west] at (2,34) {\bfseries 8 phân hệ nghiệp vụ};
+\node[block,font=\sffamily\footnotesize] (s8) at (83,47) {\bfseries Sub8. BillingPayment\\HOA\_DON, CHI\_TIET\_HOA\_DON, GIAO\_DICH};
+\node[block,font=\sffamily\footnotesize] (s3) at (25,78) {\bfseries Sub3. SessionLifecycle\\PHIEN\_PHUC\_VU\\NHOM\_GOP, TACH\_PHIEN};
+\node[block,font=\sffamily\footnotesize] (s7) at (75,78) {\bfseries Sub7. Promotion\\KHUYEN\_MAI\\AP\_DUNG\_KHUYEN\_MAI};
+\node[block,font=\sffamily\footnotesize] (s6) at (133,78) {\bfseries Sub6. OrderKitchen\\DON\_GOI\_MON, CHI\_TIET\_ORDER\\PHIEU\_CHE\_BIEN};
+\node[block,font=\sffamily\footnotesize] (s2) at (22,108) {\bfseries Sub2. ReservationAlloc\\PHIEU\_DAT\_BAN\\PHAN\_BO\_BAN};
+\node[block,font=\sffamily\footnotesize] at (63,108) {\bfseries Sub1. TableSpace\\KHU\_VUC, BAN};
+\node[block,font=\sffamily\footnotesize] (s4) at (104,108) {\bfseries Sub4. StaffAssignment\\NHAN\_VIEN\\PHAN\_CONG\_PHUC\_VU};
+\node[block,font=\sffamily\footnotesize] (s5) at (148,108) {\bfseries Sub5. MenuStation\\DANH\_MUC\_MON, MON\\QUAY\_XU\_LY};
+\node[block,font=\sffamily\footnotesize] (s9) at (194,47) {\bfseries Sub9. AIAnalytics\\READ-ONLY: Doanh thu,\\món hết, đơn quá lâu};
+\node[panel,minimum width=216mm,minimum height=13mm] at (108,147) {\bfseries SharedPersistenceSubsystem $\cdot$ IUnitOfWork, Repositories, MySQL 8.0};
+\draw[link] (76,13.5)--node[right,labeltext]{Gọi các phân hệ nghiệp vụ}(76,28);
+\draw[link] (194,13.5)--node[labeltext]{Gọi Sub9}(s9);
+\foreach \a/\b in {8/7,8/6,6/4,6/5,3/2}{\draw[link] (s\a)--(s\b);}
+\draw[link] (76,123)--node[right,labeltext]{Đọc/ghi qua IUnitOfWork và Repository}(76,140.5);
+\draw[link,dashed] (s9)--node[labeltext]{SELECT\\READ-ONLY}(194,140.5);
+\end{tikzpicture}

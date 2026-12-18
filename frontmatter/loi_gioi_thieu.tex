@@ -1,8 +1,57 @@
+% Dùng cấu hình báo cáo khi đặt trong frontmatter/, hoặc xem riêng tại thư mục gốc.
+\IfFileExists{../main.tex}{\def\UseParentReport{}}{}
+\ifdefined\UseParentReport
 \documentclass[../main.tex]{subfiles}
+\else
+\documentclass[a4paper,12pt,oneside]{report}
+\usepackage{iftex}
+\ifdefined\pdftexversion
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[left=3cm,right=2cm,top=2cm,bottom=2cm,includeheadfoot,headheight=16pt,headsep=10pt,footskip=23pt]{geometry}
+\usepackage{indentfirst,setspace,titlesec,fancyhdr}
+\setstretch{1.1}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\titleformat{\chapter}[display]{\bfseries\Large\centering}{CHƯƠNG \thechapter:}{1ex}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}\fancyfoot[R]{\thepage}
+\renewcommand{\footrulewidth}{.5pt}
+\renewcommand{\chaptermark}[1]{\markboth{Chương \thechapter. #1}{}}
+\usepackage[unicode,hidelinks]{hyperref}
+\fi
 \begin{document}
 \chapter*{Lời giới thiệu}
 \phantomsection
 \addcontentsline{toc}{chapter}{LỜI GIỚI THIỆU}
 \markboth{Lời giới thiệu}{}
-\todoText{Trình bày lý do chọn đề tài, mục tiêu học phần, phạm vi báo cáo, phương pháp thực hiện và lời cảm ơn (nếu có). Nội dung khoảng nửa đến một trang.}
+
+Khi khách chuyển bàn giữa bữa ăn, số bàn thay đổi nhưng những món đã gọi vẫn thuộc cùng một phiên phục vụ. Nhân viên quầy cần biết món nào còn đang chế biến, nhân viên phục vụ cần biết phải đưa món đến đâu, còn thu ngân cần đối chiếu các lần gọi món khi lập hóa đơn. Từ tình huống này, nhóm đặt ra câu hỏi làm thế nào để các bộ phận cùng theo dõi đúng yêu cầu của khách khi thông tin về bàn, món và hóa đơn thay đổi ở những thời điểm khác nhau.
+
+Đó là lý do nhóm lựa chọn đề tài \textbf{Hệ thống Quản lý Phục vụ Bàn Nhà hàng Bia hơi} cho bài tập lớn học phần \emph{Phân tích và Thiết kế hệ thống} (MI3120) tại Khoa Toán -- Tin, Đại học Bách khoa Hà Nội. Mục tiêu của nhóm là vận dụng các phương pháp đã học để chuyển những ghi nhận từ khảo sát thành yêu cầu có thể kiểm chứng, qua đó giải thích được cơ sở của từng quyết định thiết kế.
+
+Báo cáo tập trung vào quá trình phục vụ tại một nhà hàng, từ khi tiếp nhận yêu cầu đặt bàn hoặc đón khách đến khi thanh toán và tổng kết cuối ngày. Nhóm xem xét công việc của năm vai trò gồm Phục vụ, Lễ tân, Quầy chế biến, Thu ngân và Quản lý. Với mỗi công việc, nhóm xác định người chịu trách nhiệm, thông tin cần sử dụng và kết quả mà bộ phận tiếp theo cần nhận được.
+
+Nhóm kết hợp phân tích có cấu trúc với phân tích hướng đối tượng. Biểu đồ phân cấp chức năng và biểu đồ luồng dữ liệu giúp mô tả sự phối hợp giữa các bộ phận. Các ca sử dụng và mô hình lớp giúp làm rõ cách người dùng tương tác với hệ thống và mối quan hệ giữa các đối tượng nghiệp vụ. Trên cơ sở đó, nhóm thiết kế kiến trúc, cơ sở dữ liệu và giao diện, đồng thời xây dựng bản minh họa trên nền web với dữ liệu mẫu.
+
+Báo cáo gồm mười chương. Ba chương đầu trình bày bài toán, hiện trạng và yêu cầu hệ thống. Chương~4 và Chương~5 trình bày các mô hình phân tích. Từ Chương~6 đến Chương~9, nhóm giải thích các lựa chọn thiết kế và đối chiếu với bản minh họa. Chương~10 tổng hợp kết quả, những giới hạn của việc đánh giá và hướng phát triển. Phụ lục~C giúp người đọc tra cứu mối liên hệ giữa yêu cầu, ca sử dụng, màn hình và tiêu chí nghiệm thu.
+
+Nhóm xin trân trọng cảm ơn giảng viên Lê Hải Hà đã hướng dẫn nhóm trong học phần Phân tích và Thiết kế hệ thống. Nhóm mong nhận được ý kiến đóng góp để hoàn thiện báo cáo.
+
+\begin{flushright}
+\textit{Nhóm thực hiện}
+\end{flushright}
 \end{document}

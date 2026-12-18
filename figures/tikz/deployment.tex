@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1mm,y=-1mm,>=Stealth,
+ every node/.style={font=\sffamily\small,align=center},
+ panel/.style={draw=blue!40!black,fill=blue!4,rounded corners=2mm},
+ block/.style={draw=blue!40!black,fill=white,rounded corners=1mm,inner sep=1mm,minimum height=14mm},
+ link/.style={->,thick,blue!40!black},
+ labeltext/.style={outer sep=1mm,font=\sffamily\footnotesize,fill=white,inner sep=1mm}]
+
+\draw[panel] (0,0) rectangle (63,121);
+\node at (31.5,9) {\bfseries Thiết bị Client\\Trình duyệt / App / PWA};
+\node[block,minimum height=100mm,minimum width=30mm] (lan) at (88,66) {Mạng nội bộ\\LAN / Wi-Fi\\Nhà hàng\\Bia hơi\\Bách Khoa\\[8pt]HTTP /\\WebSocket\\Port 8000+};
+\foreach \y/\role/\task in {26/{POS PC Quản lý}/{Cấp tài khoản, giám sát, báo cáo AI},46/{POS PC Lễ tân}/{Đặt bàn, xếp bàn, mở phiên},66/{Điện thoại / POS cầm tay Phục vụ}/{Gọi món, giao món, gộp/tách},86/{POS PC Quầy chế biến}/{KDS: Bếp, Bia, Đồ uống},106/{POS PC Thu ngân}/{Hóa đơn, khuyến mãi, thanh toán}}{
+\node[block,minimum width=56mm,font=\sffamily\footnotesize] (u) at (31.5,\y) {\bfseries\role\\\task};
+\draw[link,<->] (u.east)--(73,\y);}
+\draw[panel] (113,0) rectangle (172,83);
+\node at (142.5,10) {\bfseries Máy chủ nội bộ nhà hàng\\FastAPI + MySQL 8.0};
+\node[block,minimum width=51mm] (api) at (142.5,32) {FastAPI App Server\\REST API + WebSocket\\RealtimeEventBus};
+\node[block,minimum width=51mm] (db) at (142.5,67) {MySQL Server 8.0 / SQLite\\CSDL: nha\_hang\_bia\_hoi};
+\node[block,dashed,minimum width=51mm] (ai) at (142.5,110) {Dịch vụ AI ngoài\\Gemini Flash API};
+\draw[link,<->] (103,32)--(api);
+\draw[link] (api)--(db);
+\draw[link,dashed] (api.east)--(176,32)--(176,92)--(142.5,92)--(ai);
+\node[labeltext] at (142.5,88) {HTTPS chỉ đọc, cuối ngày};
+\end{tikzpicture}
